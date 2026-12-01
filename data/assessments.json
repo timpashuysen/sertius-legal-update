@@ -89575,23 +89575,128 @@
 "topics": [],
 "reason": "Title does not show its subject; needs a check of whether it touches environmental rules.",
 "confidence": "low",
+"at": "2026-12-01",
+"written": "no",
+"second_look": "Flemish decree on recognition and subsidy of OverKop youth mental-wellbeing networks; it contains no environmental obligations."
+},
+"eu:52026PC0639": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"energy-climate"
+],
+"reason": "Proposed ecodesign requirements for space heaters and solar devices; energy efficiency rules.",
+"confidence": "high",
+"at": "2026-12-01"
+},
+"eu:32026R2658": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Veterinary import rules for poultry and avian influenza; animal health and food.",
+"confidence": "high",
+"at": "2026-12-01"
+},
+"eu:32026R2634": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Sampling frequencies for veterinary residues; food safety inspection.",
+"confidence": "high",
+"at": "2026-12-01"
+},
+"eu:32026R2629": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Veterinary import entry for Ceuta and Melilla dairy products; animal health.",
+"confidence": "high",
+"at": "2026-12-01"
+},
+"eu:32026R2625": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Solvency II reporting technical information; financial services.",
+"confidence": "high",
+"at": "2026-12-01"
+},
+"eu:32026L2653": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "VAT reverse charge extension; tax law.",
+"confidence": "high",
+"at": "2026-12-01"
+},
+"eu:32026D2661": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "CFSP support for nuclear disarmament verification; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-01"
+},
+"eu:32026R2652": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Administrative change to one named biocidal product authorisation.",
+"confidence": "high",
+"at": "2026-12-01"
+},
+"eu:32026R2651": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Import authorisation information for substances of human origin; health sector.",
+"confidence": "high",
+"at": "2026-12-01"
+},
+"eu:32026D2662": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"permitting"
+],
+"reason": "Accession to Inter-American sea turtle convention; nature and biodiversity protection.",
+"confidence": "medium",
+"at": "2026-12-01"
+},
+"eu:32026D2200": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Mandate extension for EU border mission in Libya; security, not environmental.",
+"confidence": "high",
 "at": "2026-12-01"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8763,
-"assessed": 8763,
+"in_scope": 8774,
+"assessed": 8774,
 "waiting": 0,
-"relevant": 653,
-"not_relevant": 7138,
+"relevant": 655,
+"not_relevant": 7147,
 "excluded_by_rule": 972,
-"this_run": 3,
+"this_run": 11,
 "api": {
 "calls": 1,
-"input_tokens": 1013,
-"output_tokens": 776,
-"usd": 0.0005
+"input_tokens": 2461,
+"output_tokens": 1239,
+"usd": 0.0009
 },
 "key_present": true,
 "updated": "2026-12-01",
@@ -89599,14 +89704,14 @@
 },
 "writer": {
 "this_run": 0,
-"found_not_relevant_on_reading": 0,
+"found_not_relevant_on_reading": 1,
 "failed": 0,
-"waiting": 3,
+"waiting": 4,
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 19355,
+"output_tokens": 131,
+"usd": 0.04
 },
 "updated": "2026-12-01"
 },
