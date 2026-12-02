@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-01T22:55:35+00:00",
+ "ran": "2026-12-02T20:46:14+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
-   "matched": 500,
+   "matched": 546,
    "backfilled_to": "2026-12-01",
-   "seconds": 46.7
+   "seconds": 116.3
   },
   "gwh": {
    "ok": true,
@@ -16,37 +16,42 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 8.9
+   "seconds": 12.9
   },
   "codex": {
    "ok": true,
-   "total_in_codex": 39983,
+   "total_in_codex": 39985,
    "read": 4000,
-   "matched": 2691,
+   "matched": 2693,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 26.6
+   "seconds": 31.3
   },
   "wallex": {
-   "ok": true,
+   "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 9,
+   "errors": 73,
    "next_new_id": 143193,
    "known_ids_left": 0,
-   "seconds": 79.3
+   "seconds": 411.3
   },
   "staatsblad": {
    "ok": true,
    "matched": 0,
    "read": 0,
-   "backfilled_to": "2026-12-01",
+   "backfilled_to": "2026-12-02",
    "newest_day_with_items": "2026-11-23",
-   "seconds": 10.1
+   "index_stalled_since": "2026-11-23",
+   "gazette_direct": {
+    "day": "2026-12-01",
+    "error": "RemoteDisconnected('Remote end closed connection without response')"
+   },
+   "seconds": 14.5
   },
   "council": {
    "ok": true,
    "matched": 1,
-   "seconds": 0.3
+   "seconds": 0.5
   },
   "rvvb": {
    "ok": true,
@@ -76,36 +81,34 @@
     "last_error": "<urlopen error timed out> at 268567",
     "updated": "2026-12-01T22:55:34Z"
    },
-   "seconds": 1.1
+   "seconds": 0.9
   },
   "cass": {
    "ok": true,
    "listed": 145,
    "new": 0,
-   "seconds": 0.9
+   "seconds": 1.4
   },
   "editorial": {
    "ok": true,
    "sites": 7,
-   "reachable": 6,
+   "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 39.0
+   "seconds": 23.2
   }
  },
  "not_collected": {
-  "Raad van State / Conseil d'Etat judgments": "robots.txt forbids automated access to the judgment folders",
-  "Raad voor Vergunningsbetwistingen (dbrc.be)": "refuses connections from this server; read by the digest stage instead",
-  "Bruxelles Environnement": "refuses connections from this server; read by the digest stage instead",
-  "JUPORTAL": "robots.txt forbids automated access"
+  "JUPORTAL (ordinary courts)": "not included",
+  "Court of Cassation": "only the decisions the Court lists on its own website"
  },
  "texts": {
   "eurlex": {
-   "saved": 0,
+   "saved": 2,
    "failed": 0
   },
   "codex": {
-   "saved": 1,
+   "saved": 0,
    "failed": 0
   },
   "gwh": {
@@ -126,20 +129,42 @@
   },
   "given_up": 1
  },
- "texts_on_file": 5837,
+ "texts_on_file": 5839,
  "backlog": false,
- "items_total": 12468,
- "items_new": 11,
+ "items_total": 12495,
+ "items_new": 27,
  "items_by_source": {
-  "eurlex": 4682,
+  "eurlex": 4707,
+  "codex": 2693,
   "council": 2,
-  "codex": 2691,
   "gwh": 480,
   "rvs": 2295,
   "staatsblad": 611,
   "wallex": 700,
   "cass": 134,
   "rvvb": 873
+ },
+ "newest": {
+  "eurlex": "2026-12-02",
+  "codex": "2026-11-30",
+  "council": "2026-11-27",
+  "gwh": "2026-11-26",
+  "rvs": "2026-11-24",
+  "staatsblad": "2026-11-23",
+  "wallex": "2026-11-12",
+  "cass": "2026-11-12",
+  "rvvb": "2026-10-29"
+ },
+ "in_scope": {
+  "eurlex": 4131,
+  "codex": 714,
+  "council": 2,
+  "gwh": 144,
+  "rvs": 2295,
+  "staatsblad": 611,
+  "wallex": 164,
+  "cass": 50,
+  "rvvb": 690
  },
  "items_filed_for_site": 1514
 }

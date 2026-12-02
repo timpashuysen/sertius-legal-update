@@ -89588,7 +89588,8 @@
 ],
 "reason": "Proposed ecodesign requirements for space heaters and solar devices; energy efficiency rules.",
 "confidence": "high",
-"at": "2026-12-01"
+"at": "2026-12-01",
+"written": "d-eu-52026pc0639"
 },
 "eu:32026R2658": {
 "v": 4,
@@ -89671,7 +89672,9 @@
 ],
 "reason": "Accession to Inter-American sea turtle convention; nature and biodiversity protection.",
 "confidence": "medium",
-"at": "2026-12-01"
+"at": "2026-12-01",
+"written": "no",
+"second_look": "Addressed only to France; authorises its accession to a sea turtle convention, with no obligations for Belgian companies, developers or authorities."
 },
 "eu:32026D2200": {
 "v": 4,
@@ -89681,39 +89684,282 @@
 "reason": "Mandate extension for EU border mission in Libya; security, not environmental.",
 "confidence": "high",
 "at": "2026-12-01"
+},
+"eu:62025TJ0182_RES": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-02"
+},
+"eu:62025TJ0180_RES": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-02"
+},
+"eu:62026TJ0204": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU trade mark opposition case; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62026TJ0031": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Public procurement dispute over military equipment; not environmental.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62026TJ0027": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU trade mark opposition case; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62026TJ0026": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU trade mark opposition case; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62025TJ0900": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU trade mark revocation case; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62025TJ0660": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Staff termination case under EU civil service law.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62025TJ0595": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU trade mark nullity case; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62025TJ0523": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU design invalidity case; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62025TJ0512": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU trade mark revocation case; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62025TJ0182": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"energy-climate"
+],
+"reason": "Ruling interpreting ETS Article 10a benchmark and allocation rules for installations.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62025TJ0180": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"energy-climate"
+],
+"reason": "Ruling interpreting ETS Article 10a benchmark and allocation rules for installations.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62025TJ0065": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Research grant arbitration and eligible costs; not environmental.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:62024TJ0454": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EIB staff harassment procedure; not environmental.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:31996L0071R(09)": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Corrigendum to posted workers directive; labour law, not environmental.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:32026R2665": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Human rights restrictive measures listing; not environmental.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:32026R2647": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Anti-dumping import registration for a chemical; trade measure.",
+"confidence": "medium",
+"at": "2026-12-02"
+},
+"eu:32026R2644": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Feed additive market authorisation; feed rules excluded.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:32026R2641": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Feed additive market authorisation; feed rules excluded.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:32026D2664": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Human rights restrictive measures amendment; not environmental.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:32026D2639": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Work programme for plant protection active substance renewals; active-substance authorisation, not in scope.",
+"confidence": "medium",
+"at": "2026-12-02"
+},
+"codex:1042525": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Housing policy subsidy for intermunicipal projects; no environmental compliance rule.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"codex:1042526": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Programming of care housing and day-care centres; not an environmental topic.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:32026D2660": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "ECB decision on euro coin issuance volumes; monetary matter.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:32026D2659": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "ECB decision on euro coin issuance volume for 2027; monetary matter.",
+"confidence": "high",
+"at": "2026-12-02"
+},
+"eu:32026D0569": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Security rules for EU classified information; not environmental.",
+"confidence": "high",
+"at": "2026-12-02"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8774,
-"assessed": 8774,
+"in_scope": 8801,
+"assessed": 8801,
 "waiting": 0,
-"relevant": 655,
-"not_relevant": 7147,
-"excluded_by_rule": 972,
-"this_run": 11,
+"relevant": 657,
+"not_relevant": 7170,
+"excluded_by_rule": 974,
+"this_run": 27,
 "api": {
-"calls": 1,
-"input_tokens": 2461,
-"output_tokens": 1239,
-"usd": 0.0009
+"calls": 2,
+"input_tokens": 5419,
+"output_tokens": 2313,
+"usd": 0.0017
 },
 "key_present": true,
-"updated": "2026-12-01",
+"updated": "2026-12-02",
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 0,
+"this_run": 1,
 "found_not_relevant_on_reading": 1,
 "failed": 0,
 "waiting": 4,
 "api": {
-"calls": 1,
-"input_tokens": 19355,
-"output_tokens": 131,
-"usd": 0.04
+"calls": 2,
+"input_tokens": 19042,
+"output_tokens": 4426,
+"usd": 0.0823
 },
-"updated": "2026-12-01"
+"updated": "2026-12-02"
 },
 "writer_v": 2,
 "rulings_reset": 228
