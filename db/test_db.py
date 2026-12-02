@@ -90,6 +90,39 @@ with psycopg.connect(url) as con, con.cursor() as cur:
     total, applies, rejected = cur.fetchone()
     check("the client log lists every publication of the period", total == one("select count(*) from publication where published_on between '2026-10-01' and '2026-10-31'"), total)
     check("it marks what applies to the client and shows what was set aside", 0 < applies < total and rejected > 0, (applies, rejected))
+    # --- customer > site > activity, the site's own selection, and a reviewed edition
+    cur.execute("update organisation set description = 'US-owned, EU-based chemicals company in life sciences', sector = 'chemicals' where id = %s", (org,))
+    cur.execute("insert into site (organisation_id, name, municipality, level, description) values (%s,'Plant North','Antwerp','VL','Three production lines; a fourth is planned') returning id", (org,))
+    site = cur.fetchone()[0]
+    cur.execute("insert into activity (site_id, name, kind, status) values (%s,'Line A','production','running'), (%s,'Line D','production','planned') returning id", (site, site))
+    acts = [r[0] for r in cur.fetchall()]
+    cur.execute("insert into person (email, first_name, site_id, organisation_id) values ('ehs@example.org','Bo',%s,%s) returning id", (site, org))
+    bo = cur.fetchone()[0]
+    cur.execute("insert into subscription (person_id, language, confirmed_at) values (%s,'en',now())", (bo,))
+    cur.execute("select id from published_entry order by entry_date desc limit 4")
+    e1, e2, e3, e4 = [r[0] for r in cur.fetchall()]
+    cur.execute("insert into site_applicability (site_id, entry_id, applies, activity_ids, reason, decided_by) values "
+                "(%s,%s,true,%s,'bears on the planned line','model'), (%s,%s,false,'{}','other sector','model')", (site, e1, [acts[1]], site, e2))
+    sq = "select entry_id, handpicked, why from site_edition_for(%s, '2026-01-01', '2026-12-31', %s, true)"
+    cur.execute(sq, (bo, None))
+    rows = cur.fetchall()
+    check("a site subscriber gets what applies to the site, with the reason", [r[0] for r in rows] == [e1] and rows[0][2] == "bears on the planned line", rows)
+    cur.execute("insert into edition (frequency, period_start, period_end, site_id, review_status) values ('weekly','2026-11-23','2026-11-29',%s,'in review') returning id", (site,))
+    ed = cur.fetchone()[0]
+    cur.execute("insert into edition_text values (%s,'en','This week','A word from the legal department.',%s)", (ed, legal))
+    cur.execute("insert into edition_entry (edition_id, entry_id, handpicked, position, note) values (%s,%s,true,1,'Read this first')", (ed, e3))
+    cur.execute("insert into edition_entry (edition_id, entry_id, excluded) values (%s,%s,true)", (ed, e1))
+    cur.execute(sq, (bo, ed))
+    rows = cur.fetchall()
+    check("a handpicked entry is added and an excluded one taken out", [r[0] for r in rows] == [e3] and rows[0][1] is True, rows)
+    cur.execute("update site_applicability set is_current = false where site_id = %s and entry_id = %s", (site, e2))
+    cur.execute("insert into site_applicability (site_id, entry_id, applies, reason, decided_by) values (%s,%s,true,'corrected by legal',%s)", (site, e2, "person:%d" % legal))
+    check("a correction keeps the earlier decision in the site's log", one("select count(*) from site_applicability where site_id = %s and entry_id = %s", site, e2) == 2)
+    cur.execute("select count(*), count(*) filter (where applies), count(*) filter (where applies is null) from site_compliance_log(%s, '2026-01-01', '2026-12-31')", (site,))
+    total, yes, unassessed = cur.fetchone()
+    check("the site log lists every entry: applies, does not apply, not yet assessed", yes == 2 and unassessed == total - 2 and total > 100, (total, yes, unassessed))
+    check("a site-wide and a general edition can exist for the same week",
+          one("with x as (insert into edition (frequency, period_start, period_end) values ('weekly','2026-11-23','2026-11-29') returning id) select count(*) from x") == 1)
     con.rollback()
 
 print("ALL OK" if ok else "FAILURES")

@@ -22,8 +22,9 @@ Until a database is hosted somewhere, every run of the workflow builds it inside
 | Group | Tables |
 |---|---|
 | Pipeline output | `publication`, `assessment` (the compliance log, append-only), `entry`, `entry_text`, `entry_link`, `ruling_group`, `ruling_group_member`, `editorial_source`, `editorial_article`, `pipeline_run` |
-| People | `organisation` (with the topics and levels that apply to it), `person` (roles external, internal, legal), `subscription` (language, frequency, length, topics, levels, consent, double opt-in, unsubscribe) |
-| Editorial process | review fields on `entry`, `review_event` (audit trail), `edition`, `edition_entry`, `delivery` |
+| Customers and people | `organisation` (the customer, with a description), `site` (with a description and its region), `activity` (production lines, projects, remediation, with a status such as planned or phasing out), `person` (linked to a site; roles external, internal, legal), `subscription` (language, frequency, length, topics, levels, consent, double opt-in, unsubscribe) |
+| Selection per site | `site_applicability`: for each entry and site, whether it applies, to which activities and why. Append-only, so it is the site's own compliance log |
+| Editorial process | review fields on `entry`, `review_event` (audit trail), `edition` (general, per customer or per site; with or without legal review), `edition_text` (the editorial piece), `edition_entry` (handpicked or taken out, with a note and a place), `delivery` |
 
 ## Ready-made queries
 
@@ -31,6 +32,8 @@ Until a database is hosted somewhere, every run of the workflow builds it inside
 - `select * from compliance_summary` : totals per month and topic.
 - `select * from client_compliance_log(<organisation id>, '2026-10-01', '2026-10-31')` : the same log for one client, with a column saying whether each publication applies to it.
 - `select * from edition_for(<person id>, <from>, <to>, <after deadline?>)` : the entries for one subscriber's edition, in their language, for their topics and levels. Before the review deadline only reviewed entries; after it, the rest as well.
+- `select * from site_compliance_log(<site id>, <from>, <to>)` : every entry of the period for one site: applies, does not apply or not yet assessed, with the reason.
+- `select * from site_edition_for(<person id>, <from>, <to>, <edition id>, <after deadline?>)` : the mail for a subscriber linked to a site: what applies to the site, plus handpicked items, minus what legal took out.
 - `select * from published_entry` : what the site may show.
 
 ## Rules the database enforces

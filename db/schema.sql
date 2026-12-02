@@ -239,6 +239,90 @@ create table if not exists pipeline_run (
   unique (ran_at, step)
 );
 
+-- ---------------------------------------------------------------- customers, sites, activities
+-- customer (organisation) > site > activity, each with a free-text description. The descriptions are
+-- what the selection per site rests on: every relevant entry is assessed once against them.
+alter table organisation add column if not exists description text;          -- who the customer is: ownership, sector, what it makes
+alter table organisation add column if not exists sector text;
+alter table organisation add column if not exists described_at timestamptz;
+
+create table if not exists site (
+  id              bigint generated always as identity primary key,
+  organisation_id bigint not null references organisation(id) on delete cascade,
+  name            text not null,
+  address         text,
+  municipality    text,
+  level           text check (level in ('VL','BRU','WAL')),        -- the region whose rules apply to the site
+  description     text,                                             -- what happens on the site, permits, particular situations
+  status          text not null default 'active' check (status in ('active','closing','closed')),
+  described_at    timestamptz not null default now(),               -- last change of the description
+  created_at      timestamptz not null default now(),
+  unique (organisation_id, name)
+);
+
+create table if not exists activity (
+  id          bigint generated always as identity primary key,
+  site_id     bigint not null references site(id) on delete cascade,
+  name        text not null,
+  kind        text not null default 'activity'
+              check (kind in ('production','project','remediation','monitoring','laboratory','storage','office','activity')),
+  status      text not null default 'running'
+              check (status in ('planned','in preparation','running','phasing out','ended')),
+  description text,
+  starts_on   date,
+  ends_on     date,
+  position    int not null default 0,
+  unique (site_id, name)
+);
+
+-- users are linked to a site (and through it to the customer)
+alter table person add column if not exists site_id bigint references site(id) on delete set null;
+
+-- Does an entry apply to a site? Append-only, like the verdict log: a changed description or a person's
+-- correction adds a row and retires the earlier one. This is the site's own compliance log.
+create table if not exists site_applicability (
+  id            bigint generated always as identity primary key,
+  site_id       bigint not null references site(id) on delete cascade,
+  entry_id      text   not null references entry(id) on delete cascade,
+  applies       boolean not null,
+  activity_ids  bigint[] not null default '{}',     -- the activities it bears on, when it applies
+  reason        text not null default '',
+  confidence    text check (confidence in ('high','medium','low')),
+  decided_by    text not null,                      -- a model id, or 'person:<id>' for a correction
+  described_at  timestamptz,                        -- the site description the decision was based on
+  assessed_on   date not null default current_date,
+  is_current    boolean not null default true,
+  recorded_at   timestamptz not null default now()
+);
+create unique index if not exists site_applicability_current_idx on site_applicability (site_id, entry_id) where is_current;
+
+-- ---------------------------------------------------------------- editions: scope, review, editorial piece
+alter table edition add column if not exists organisation_id bigint references organisation(id) on delete cascade;  -- null: the general edition
+alter table edition add column if not exists site_id bigint references site(id) on delete cascade;
+alter table edition add column if not exists review_status text not null default 'none'
+  check (review_status in ('none','in review','approved'));          -- 'none': goes out without legal review
+alter table edition add column if not exists reviewed_by bigint references person(id);
+alter table edition add column if not exists reviewed_at timestamptz;
+alter table edition drop constraint if exists edition_frequency_period_start_key;
+create unique index if not exists edition_scope_idx on edition (frequency, period_start, coalesce(organisation_id, 0), coalesce(site_id, 0));
+
+-- the editorial piece of an edition, per language
+create table if not exists edition_text (
+  edition_id  bigint not null references edition(id) on delete cascade,
+  lang        text not null check (lang in ('en','nl','fr')),
+  title       text not null,
+  body        text not null,
+  written_by  bigint references person(id),
+  primary key (edition_id, lang)
+);
+
+-- handpicked items: added or removed by the legal department, with an optional note and a fixed place
+alter table edition_entry add column if not exists handpicked boolean not null default false;
+alter table edition_entry add column if not exists excluded   boolean not null default false;   -- taken out by hand
+alter table edition_entry add column if not exists position   int;
+alter table edition_entry add column if not exists note       text;
+alter table edition_entry alter column reviewed set default false;
+
 -- ================================================================ views
 -- The compliance log: every publication with the verdict in force.
 create or replace view compliance_log with (security_invoker = true) as
@@ -309,6 +393,47 @@ language sql stable as $$
   order by e.entry_date desc, e.id
 $$;
 
+-- The compliance log of one site: every published entry of the period, whether it applies to the site,
+-- to which activities, and why. Entries not yet assessed for the site show as null.
+create or replace function site_compliance_log(the_site bigint, date_from date, date_to date)
+returns table (entry_date date, entry_id text, headline text, levels text[], topics text[], applies boolean,
+               activities text[], reason text, confidence text, decided_by text, assessed_on date)
+language sql stable as $$
+  select e.entry_date, e.id, t.headline, e.levels, e.topics, a.applies,
+         (select array_agg(x.name order by x.position) from activity x where x.id = any (a.activity_ids)),
+         a.reason, a.confidence, a.decided_by, a.assessed_on
+  from published_entry e
+  left join entry_text t on t.entry_id = e.id and t.lang = 'en'
+  left join site_applicability a on a.entry_id = e.id and a.site_id = the_site and a.is_current
+  where e.entry_date between date_from and date_to
+  order by e.entry_date desc, e.id
+$$;
+
+-- The entries for a subscriber who is linked to a site: what applies to the site (within the person's own
+-- topic and level filters), plus what the legal department handpicked for the edition, minus what it took out.
+create or replace function site_edition_for(the_person bigint, date_from date, date_to date, the_edition bigint default null,
+                                            after_deadline boolean default false)
+returns table (entry_id text, entry_date date, headline text, summary text, why text, handpicked boolean, note text, reviewed boolean)
+language sql stable as $$
+  select e.id, e.entry_date, coalesce(t.headline, en.headline), coalesce(t.summary, en.summary),
+         a.reason, coalesce(ee.handpicked, false), ee.note, e.reviewed
+  from person p
+  join subscription s on s.person_id = p.id and s.confirmed_at is not null and s.unsubscribed_at is null
+  join published_entry e on e.entry_date between date_from and date_to
+  left join site_applicability a on a.entry_id = e.id and a.site_id = p.site_id and a.is_current
+  left join edition_entry ee on ee.edition_id = the_edition and ee.entry_id = e.id
+  left join entry_text t  on t.entry_id = e.id and t.lang = s.language
+  left join entry_text en on en.entry_id = e.id and en.lang = 'en'
+  where p.id = the_person
+    and not coalesce(ee.excluded, false)
+    and (e.reviewed or after_deadline or coalesce(ee.handpicked, false))
+    and (coalesce(ee.handpicked, false)
+         or (coalesce(a.applies, false)
+             and (cardinality(s.topics) = 0 or e.topics && s.topics)
+             and (cardinality(s.levels) = 0 or e.levels && s.levels)))
+  order by coalesce(ee.position, 1000), e.entry_date desc, e.id
+$$;
+
 -- ================================================================ access
 -- Nothing in this database is public. On a hosted service that puts an API in front of the database
 -- (Supabase does), row level security without any policy closes every table to the public keys; the
@@ -319,7 +444,7 @@ begin
   for t in select tablename from pg_tables where schemaname = 'public' and tablename in
     ('topic','source','publication','assessment','person','entry','entry_text','entry_link','review_event','ruling_group',
      'ruling_group_member','editorial_source','editorial_article','organisation','subscription','edition','edition_entry',
-     'delivery','pipeline_run')
+     'delivery','pipeline_run','site','activity','site_applicability','edition_text')
   loop
     execute format('alter table %I enable row level security', t);
   end loop;
