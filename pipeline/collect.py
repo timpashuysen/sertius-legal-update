@@ -545,18 +545,11 @@ def collect_staatsblad(state, items, budget=220):
         newest = max((i["d"] for i in items.values() if i.get("src") == "staatsblad"), default="")
         result = {"ok": error is None, "matched": matched, "read": read,
                   "backfilled_to": state.get("sb_next", SCOPE.isoformat()), "newest_day_with_items": newest}
-        # The index is run by a third party. When it has brought nothing for more than a week, say so
-        # and check whether the gazette's own daily summary can be reached from here.
+        # The index is run by a third party. When it has brought nothing for more than a week, say so.
+        # (The gazette's own site refuses automated reading, in its robots.txt and in practice, so there
+        # is no fallback from here. To do: a sanctioned route, or the production server once it exists.)
         if newest and (TODAY - dt.date.fromisoformat(newest)).days > 7:
             result["index_stalled_since"] = newest
-            probe = TODAY - dt.timedelta(days=1 if TODAY.weekday() not in (0, 6) else 3)
-            try:
-                code, raw = http("https://www.ejustice.just.fgov.be/cgi/summary.pl?language=nl&sum_date=" + probe.isoformat(),
-                                 headers=WEB_HEADERS, timeout=30)
-                result["gazette_direct"] = {"day": probe.isoformat(), "http": code, "bytes": len(raw),
-                                            "numacs": len(set(re.findall(rb"numac[_=a-z]*=?(20\d{8})", raw)))}
-            except Exception as e:
-                result["gazette_direct"] = {"day": probe.isoformat(), "error": repr(e)[:160]}
         if error:
             result["error"] = error
         return result
