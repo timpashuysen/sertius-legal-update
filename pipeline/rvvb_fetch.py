@@ -18,7 +18,7 @@ UA = "Mozilla/5.0 (compatible; SertiusLegalUpdate/1.0; +https://timpashuysen.git
 DELAY = 10
 SCOPE = "2026-01-01"   # rulings dated from here are all kept (unless a mere withdrawal); pipeline/assess.py qualifies them
 LAST_PAGE_GUESS = 1000
-RELIST_DAYS = 3
+RELIST_DAYS = 0.8
 NAME = re.compile(r"^(RVVB|HHC)\.(?:(UDN|S|A)\.)?(\d{2})(\d{2})\.(\d{4})(?:_\d+)?\.pdf$", re.I)
 MONTHS = {m: i + 1 for i, m in enumerate(
     "januari februari maart april mei juni juli augustus september oktober november december".split())}

@@ -770,10 +770,10 @@ def collect_rvvb(state, items):
     which keeps data/rvvb-index.json. This only turns the kept rulings into inbox items.
     """
     idx = load("rvvb-index.json", {"rulings": {}})
-    # The download job only works while the index says there is work. Every three days the list is
+    # The download job only works while the index says there is work. Once a day the list is
     # marked for another walk here, so that new rulings are found.
     st, sm = idx.get("list", {}), idx.get("summary", {})
-    if sm.get("finished") and st.get("done") and time.time() - st.get("walked_at", 0) > 3 * 86400:
+    if sm.get("finished") and st.get("done") and time.time() - st.get("walked_at", 0) > 20 * 3600:
         st.update({"page": 0, "jump": 0, "done": False, "walk": 0})
         sm.update({"finished": False, "list_done": False})
         (DATA / "rvvb-index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=0), "utf-8")
