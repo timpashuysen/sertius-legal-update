@@ -89789,7 +89789,8 @@
 ],
 "reason": "Ruling interpreting ETS Article 10a benchmark and allocation rules for installations.",
 "confidence": "high",
-"at": "2026-12-02"
+"at": "2026-12-02",
+"written": "d-eu-62025tj0182"
 },
 "eu:62025TJ0180": {
 "v": 4,
@@ -89800,7 +89801,8 @@
 ],
 "reason": "Ruling interpreting ETS Article 10a benchmark and allocation rules for installations.",
 "confidence": "high",
-"at": "2026-12-02"
+"at": "2026-12-02",
+"written": "d-eu-62025tj0180"
 },
 "eu:62025TJ0065": {
 "v": 4,
@@ -89927,37 +89929,46 @@
 "reason": "Security rules for EU classified information; not environmental.",
 "confidence": "high",
 "at": "2026-12-02"
+},
+"wallex:143297": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Individual financial aid to farmers for fertiliser price rises; not an environmental rule.",
+"confidence": "high",
+"at": "2026-12-02"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8801,
-"assessed": 8801,
+"in_scope": 8802,
+"assessed": 8802,
 "waiting": 0,
 "relevant": 657,
-"not_relevant": 7170,
+"not_relevant": 7171,
 "excluded_by_rule": 974,
-"this_run": 27,
+"this_run": 1,
 "api": {
-"calls": 2,
-"input_tokens": 5419,
-"output_tokens": 2313,
-"usd": 0.0017
+"calls": 1,
+"input_tokens": 889,
+"output_tokens": 148,
+"usd": 0.0002
 },
 "key_present": true,
 "updated": "2026-12-02",
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 1,
-"found_not_relevant_on_reading": 1,
+"this_run": 2,
+"found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 4,
+"waiting": 2,
 "api": {
 "calls": 2,
-"input_tokens": 19042,
-"output_tokens": 4426,
-"usd": 0.0823
+"input_tokens": 28945,
+"output_tokens": 7145,
+"usd": 0.1293
 },
 "updated": "2026-12-02"
 },
