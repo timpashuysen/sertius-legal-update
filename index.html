@@ -199,6 +199,14 @@ header.site .langs button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .flag{display:inline-flex;align-self:center;vertical-align:middle;line-height:0}
 .flag img{height:18px !important;width:27px !important}
 .flag img{width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);display:block}
+.lamp{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle}
+.lamp-g{background:#2fac66}.lamp-a{background:#f0a81c}.lamp-r{background:#d43d2a}
+table.st{width:100%;border-collapse:collapse;margin:8px 0 22px;font-size:15px}
+table.st td,table.st th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.st th{font-weight:500;font-size:13px;color:var(--muted)}
+table.st .lc{width:22px;padding-right:0}table.st td:nth-child(3){white-space:nowrap}table.st .num{text-align:right;white-space:nowrap}
+.status h2{font-size:20px;margin-top:8px}
+@media (max-width:640px){table.st{font-size:14px}table.st td,table.st th{padding:8px 6px}}
 .also{font-size:13px;color:var(--muted,#5b6770);margin:2px 0 6px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:6px 0 16px;padding:12px 14px;background:var(--sky-20);border-radius:8px;font-size:14px}
 .facts b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -416,6 +424,7 @@ var ITEMS = [
  b:"Member states must set up soil districts and soil units, monitor soil health against common descriptors, and take a risk-based approach to contaminated sites. The directive sets no uniform EU thresholds for contamination. Flemish, Brussels and Walloon soil legislation will each have to be aligned, which is the backdrop to several 2026 items here, including the Flemish guide-value amendment and the Walloon soil index.",
  u:[["European Commission","https://environment.ec.europa.eu/topics/soil-health/soil-monitoring-law_en"],["EUR-Lex","https://eur-lex.europa.eu/eli/dir/2025/2360"]]}
 ];
+
 
 
 
@@ -891,6 +900,60 @@ function viewSubscribe(){
   '<fieldset><legend>'+t.lang+'</legend><div class="opts">'+rb("dlang","en","English",state.lang==="en")+rb("dlang","nl","Nederlands",state.lang==="nl")+rb("dlang","fr","Français",state.lang==="fr")+'</div></fieldset>'+
   '<div><button class="btn" type="submit" disabled>'+t.save+'</button> <span class="preview inl">'+t.preview+'</span></div><div id="submsg" role="status"></div></form></div></main>';
 }
+// ---- status page: last run, each source, the processing steps, with a light per line
+var ST = null, PROC = null, STERR = false;
+var SL = {
+ en:{h:"Status", run:"Last collection run", ago:"{n} hours ago", agoM:"{n} minutes ago", src:"Sources", proc:"Processing", newest:"Newest publication", n26:"In 2026", ok:"Up to date", none:"Nothing new since {d}", stalled:"The index we read has published nothing since {d}", err:"Failed in the last run", late:"No run for {n} hours", assess:"Assessment", write:"Summaries", waitA:"{n} publications waiting for a verdict", waitW:"{n} relevant publications waiting for a summary", done:"Nothing waiting", all:"{n} publications assessed", setaside:"{n} rulings could not be downloaded and are retried nightly", blocked:"The site refused the download", walking:"The list of rulings is being read again", texts:"Official texts", gaveup:"{n} texts could not be downloaded", log:"Compliance log (CSV)", sum:"Totals per month and topic (CSV)", dl:"Downloads", load:"Loading…", fail:"The status could not be loaded."},
+ nl:{h:"Status", run:"Laatste verzamelronde", ago:"{n} uur geleden", agoM:"{n} minuten geleden", src:"Bronnen", proc:"Verwerking", newest:"Recentste publicatie", n26:"In 2026", ok:"Bijgewerkt", none:"Niets nieuws sinds {d}", stalled:"De index die we lezen heeft niets gepubliceerd sinds {d}", err:"Mislukt in de laatste ronde", late:"Geen ronde sinds {n} uur", assess:"Beoordeling", write:"Samenvattingen", waitA:"{n} publicaties wachten op een oordeel", waitW:"{n} relevante publicaties wachten op een samenvatting", done:"Niets in de wachtrij", all:"{n} publicaties beoordeeld", setaside:"{n} arresten konden niet worden gedownload en worden elke nacht opnieuw geprobeerd", blocked:"De site weigerde de download", walking:"De lijst van uitspraken wordt opnieuw gelezen", texts:"Officiële teksten", gaveup:"{n} teksten konden niet worden gedownload", log:"Nalevingslogboek (CSV)", sum:"Totalen per maand en domein (CSV)", dl:"Downloads", load:"Laden…", fail:"De status kon niet worden geladen."},
+ fr:{h:"État", run:"Dernière collecte", ago:"il y a {n} heures", agoM:"il y a {n} minutes", src:"Sources", proc:"Traitement", newest:"Publication la plus récente", n26:"En 2026", ok:"À jour", none:"Rien de nouveau depuis le {d}", stalled:"L'index que nous lisons n'a rien publié depuis le {d}", err:"Échec lors de la dernière collecte", late:"Aucune collecte depuis {n} heures", assess:"Évaluation", write:"Résumés", waitA:"{n} publications en attente d'un verdict", waitW:"{n} publications pertinentes en attente d'un résumé", done:"Rien en attente", all:"{n} publications évaluées", setaside:"{n} arrêts n'ont pas pu être téléchargés et sont réessayés chaque nuit", blocked:"Le site a refusé le téléchargement", walking:"La liste des décisions est relue", texts:"Textes officiels", gaveup:"{n} textes n'ont pas pu être téléchargés", log:"Registre de conformité (CSV)", sum:"Totaux par mois et domaine (CSV)", dl:"Téléchargements", load:"Chargement…", fail:"L'état n'a pas pu être chargé."}
+};
+var SNAME = {eurlex:"EUR-Lex", staatsblad:"Belgisch Staatsblad / Moniteur belge", gwh:"Grondwettelijk Hof / Cour constitutionnelle", rvs:"Raad van State / Conseil d'État", cass:"Hof van Cassatie / Cour de cassation", codex:"Vlaamse Codex", rvvb:"Raad voor Vergunningsbetwistingen", wallex:"Wallex", council:"Council of the EU"};
+var SDAYS = {eurlex:7, staatsblad:10, gwh:21, rvs:14, cass:60, codex:14, rvvb:45, wallex:45, council:60};   // days without anything new before a line turns amber
+function loadStatus(){
+  if (ST || STERR) return;
+  Promise.all([fetch("data/status.json", {cache:"no-store"}).then(function(r){ return r.json(); }),
+               fetch("data/processing.json", {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })])
+    .then(function(a){ ST = a[0]; PROC = a[1] || {}; if (route() === "status") render(); })
+    .catch(function(){ STERR = true; if (route() === "status") render(); });
+}
+function statusLines(st, proc, now){
+  var L = SL[state.lang], out = {run:null, src:[], proc:[]};
+  function f(s, n, d){ return s.replace("{n}", n).replace("{d}", d ? fmt(d) : ""); }
+  var mins = Math.max(0, Math.round((now - new Date(st.ran).getTime()) / 60000)), hrs = Math.round(mins / 60);
+  out.run = {light: hrs < 6 ? "g" : hrs < 24 ? "a" : "r", name: L.run, note: hrs >= 6 ? f(L.late, hrs) : (mins < 90 ? f(L.agoM, mins) : f(L.ago, hrs)), when: st.ran};
+  ["eurlex","staatsblad","gwh","rvs","cass","codex","rvvb","wallex","council"].forEach(function(k){
+    var s = (st.sources || {})[k]; if (!s) return;
+    var newest = (st.newest || {})[k] || "", sm = s.summary || {};
+    var age = newest ? Math.floor((now - new Date(newest + "T00:00:00Z").getTime()) / 86400000) : 0;
+    var light = "g", note = L.ok;
+    if (!s.ok){ light = "r"; note = L.err; }
+    else if (s.index_stalled_since){ light = "r"; note = f(L.stalled, 0, s.index_stalled_since); }
+    else if (sm.blocked){ light = "r"; note = L.blocked; }
+    else if (k === "rvs" && sm.skipped){ light = "a"; note = f(L.setaside, sm.skipped); }
+    else if (k === "rvvb" && sm.finished === false){ light = "a"; note = L.walking; }
+    else if (newest && age > SDAYS[k]){ light = "a"; note = f(L.none, 0, newest); }
+    out.src.push({light:light, name:SNAME[k], newest:newest, n:(st.in_scope || {})[k], note:note});
+  });
+  var a = (proc && proc.assessment) || {}, w = (proc && proc.writer) || {}, t = st.texts || {};
+  if (a.in_scope !== undefined) out.proc.push({light: a.waiting ? "a" : "g", name: L.assess, note: a.waiting ? f(L.waitA, a.waiting) : f(L.all, a.assessed)});
+  if (w.waiting !== undefined) out.proc.push({light: w.waiting > 25 ? "r" : w.waiting > 5 ? "a" : "g", name: L.write, note: w.waiting ? f(L.waitW, w.waiting) : L.done});
+  if (t.given_up !== undefined) out.proc.push({light: t.given_up > 10 ? "a" : "g", name: L.texts, note: t.given_up ? f(L.gaveup, t.given_up) : L.ok});
+  return out;
+}
+function viewStatus(){
+  var L = SL[state.lang];
+  if (STERR) return '<article class="prose"><h1>'+L.h+'</h1><p>'+L.fail+'</p></article>';
+  if (!ST){ loadStatus(); return '<article class="prose"><h1>'+L.h+'</h1><p>'+L.load+'</p></article>'; }
+  var s = statusLines(ST, PROC, Date.now());
+  function dot(c){ return '<span class="lamp lamp-'+c+'" role="img" aria-label="'+({g:"OK",a:"!",r:"!!"})[c]+'"></span>'; }
+  function row(x, cols){ return '<tr><td class="lc">'+dot(x.light)+'</td><td>'+esc(x.name)+'</td>'+(cols ? '<td>'+(x.newest ? fmt(x.newest) : "")+'</td><td class="num">'+(x.n === undefined ? "" : x.n)+'</td>' : '')+'<td>'+esc(x.note)+'</td></tr>'; }
+  var d = new Date(ST.ran), when = d.toLocaleString(state.lang === "en" ? "en-GB" : state.lang + "-BE", {day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Brussels"});
+  return '<article class="prose status"><h1>'+L.h+'</h1>'+
+    '<table class="st"><tbody><tr><td class="lc">'+dot(s.run.light)+'</td><td>'+L.run+'</td><td>'+esc(when)+'</td><td>'+esc(s.run.note)+'</td></tr></tbody></table>'+
+    '<h2>'+L.src+'</h2><table class="st"><thead><tr><th></th><th></th><th>'+L.newest+'</th><th class="num">'+L.n26+'</th><th></th></tr></thead><tbody>'+s.src.map(function(x){ return row(x, true); }).join("")+'</tbody></table>'+
+    '<h2>'+L.proc+'</h2><table class="st"><tbody>'+s.proc.map(function(x){ return row(x, false); }).join("")+'</tbody></table>'+
+    '<h2>'+L.dl+'</h2><p><a href="data/compliance/compliance-log-2026.csv">'+L.log+'</a> · <a href="data/compliance/compliance-summary.csv">'+L.sum+'</a></p></article>';
+}
 function viewAbout(){
   var t = T();
   function sec(s){ return (s[0] ? '<h3>'+esc(s[0])+'</h3>' : '')+'<p>'+esc(s[1])+'</p>'; }
@@ -907,7 +970,7 @@ function chrome(){
   document.documentElement.lang = state.lang;
   document.getElementById("langs").innerHTML = Object.keys(LANGS).map(function(k){ return '<button type="button" data-lang="'+k+'" aria-pressed="'+(state.lang===k)+'">'+LANGS[k]+'</button>'; }).join("");
   document.getElementById("preview").textContent = t.preview;
-  document.getElementById("foot").innerHTML = '<a href="#latest">'+t.latest+'</a><a href="#subscribe">'+t.subscribe+'</a><a href="#official">'+XT().off+'</a><a href="#about">'+t.aboutL+'</a><a href="https://www.sertius.be/" target="_blank" rel="noopener">sertius.be</a>';
+  document.getElementById("foot").innerHTML = '<a href="#latest">'+t.latest+'</a><a href="#subscribe">'+t.subscribe+'</a><a href="#official">'+XT().off+'</a><a href="#about">'+t.aboutL+'</a><a href="#status">'+SL[state.lang].h+'</a><a href="https://www.sertius.be/" target="_blank" rel="noopener">sertius.be</a>';
   document.getElementById("footnote").textContent = t.foot;
 }
 function render(){
@@ -917,6 +980,7 @@ function render(){
   if (one) app.innerHTML = viewItem(one);
   else if (r==="subscribe") app.innerHTML = viewSubscribe();
   else if (r==="about") app.innerHTML = viewAbout();
+  else if (r==="status") app.innerHTML = viewStatus();
   else if (r==="official") app.innerHTML = viewOfficial();
   else { state.topic = isTopic(r) ? r : ""; app.innerHTML = viewList(); }
 }

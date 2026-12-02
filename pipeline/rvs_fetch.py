@@ -108,7 +108,52 @@ def main():
             idx["skipped"].append(n)
         idx["next"] = n + 1
 
-    while time.time() < deadline and in_window() and errors < 5:
+    def take(n, url, raw):
+        idx["read"] += 1
+        try:
+            text = pdf_text(raw)
+        except Exception:
+            return
+        flat = re.sub(r"\s+", " ", text)
+        score = len(set(x.lower() for x in ENV.findall(flat)))
+        d = ruling_date(text)
+        trivial = len(flat) < 3500 or TRIVIAL.search(flat[-2500:])
+        if d >= SCOPE and not trivial:        # no subject filter: pipeline/assess.py qualifies every ruling
+            idx["kept"][str(n)] = {"d": d, "url": url, "score": score, "subject": subject(flat),
+                                   "lang": "fr" if re.search(r"\bCONSEIL D'[EÉ]TAT\b", text[:600]) else "nl"}
+            (tdir / ("rvs_%d.txt" % n)).write_text("SOURCE: %s\nTITLE: arrest / arrêt nr. %d van / du %s\n\n%s" % (url, n, d, excerpt(text)), "utf-8")
+
+    # Numbers past the newest ruling found do not exist yet: they are probed again every night, so
+    # they do not belong on the list of numbers set aside.
+    last = idx.get("last_hit", 0)
+    idx["skipped"] = sorted(n for n in set(idx["skipped"]) if n <= last)
+    # Each night starts again right after the newest ruling found.
+    today = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 12 * 3600))      # one "night" spans midnight
+    if idx.get("caught_up") and idx.get("night") != today and last:
+        idx["next"], idx["misses"] = last + 1, 0
+    # Numbers set aside earlier after repeated errors are tried once more each night, a few per run.
+    retried = idx.setdefault("retried", {})
+    for n in [n for n in idx["skipped"] if retried.get(str(n)) != today][:8]:
+        if time.time() > deadline or not in_window():
+            break
+        retried[str(n)] = today
+        url = url_for(n, URLS[idx.get("pattern", 0)])
+        try:
+            raw = get(url)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                idx["skipped"].remove(n)      # there is no ruling with this number
+            elif e.code in (403, 429):
+                idx["last_error"], idx["blocked"] = "HTTP %d at %d" % (e.code, n), True
+                break
+            continue
+        except Exception:
+            continue
+        idx["skipped"].remove(n)
+        take(n, url, raw)
+    idx["night"] = today
+
+    while time.time() < deadline and in_window() and errors < 5 and not idx.get("blocked"):
         n = idx["next"]
         if idx["misses"] >= MISS_LIMIT:
             # past the newest ruling: go back to the last one found and wait for the next night
@@ -132,23 +177,16 @@ def main():
             failed(n, "HTTP %d" % e.code)
             continue
         except Exception as e:
+            if idx.get("last_hit") and n > idx["last_hit"] and idx["misses"] >= 10:
+                idx["last_error"] = "%s at %d" % (str(e)[:80], n)   # probably no such ruling yet: counts as a miss
+                idx["misses"] += 1
+                idx["next"] = n + 1
+                continue
             failed(n, str(e)[:80])
             continue
         errors = tries = 0
         idx["next"], idx["misses"], idx["last_hit"], idx["caught_up"] = n + 1, 0, n, False
-        idx["read"] += 1
-        try:
-            text = pdf_text(raw)
-        except Exception:
-            continue
-        flat = re.sub(r"\s+", " ", text)
-        score = len(set(x.lower() for x in ENV.findall(flat)))
-        d = ruling_date(text)
-        trivial = len(flat) < 3500 or TRIVIAL.search(flat[-2500:])
-        if d >= SCOPE and not trivial:        # no subject filter: pipeline/assess.py qualifies every ruling
-            idx["kept"][str(n)] = {"d": d, "url": url, "score": score, "subject": subject(flat),
-                                   "lang": "fr" if re.search(r"\bCONSEIL D'[EÉ]TAT\b", text[:600]) else "nl"}
-            (tdir / ("rvs_%d.txt" % n)).write_text("SOURCE: %s\nTITLE: arrest / arrêt nr. %d van / du %s\n\n%s" % (url, n, d, excerpt(text)), "utf-8")
+        take(n, url, raw)
     idx["summary"] = {"next": idx["next"], "read": idx["read"], "kept": len(idx["kept"]), "caught_up": bool(idx.get("caught_up")), "blocked": bool(idx.get("blocked") or errors >= 5), "skipped": len(idx["skipped"]),
                       "last_error": idx.get("last_error", ""), "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     INDEX.write_text(json.dumps(idx, ensure_ascii=False, indent=0), "utf-8")

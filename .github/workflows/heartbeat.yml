@@ -1,0 +1,36 @@
+name: Heartbeat
+# GitHub's own timer skips runs, sometimes for a whole day. This workflow keeps time itself:
+# it waits, starts the collection, and starts itself again. One copy runs at a time.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 */6 * * *"          # restarts the chain if it ever breaks
+  push:
+    branches: [main]
+    paths: [".github/workflows/heartbeat.yml"]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - name: Wait, then start the collection and the next beat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # every 105 minutes by day; every 20 minutes between 22:00 and 05:00 Belgian time,
+          # when the Council of State allows automated reading
+          hour=$(TZ=Europe/Brussels date +%H)
+          if [ "$hour" -ge 22 ] || [ "$hour" -lt 5 ]; then wait=1200; else wait=6300; fi
+          sleep "$wait"
+          gh workflow run collect.yml --repo "$REPO" --ref main || true
+          gh workflow run heartbeat.yml --repo "$REPO" --ref main || true

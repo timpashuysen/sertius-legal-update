@@ -13,7 +13,9 @@ python db/load.py
 python db/test_db.py
 ```
 
-The workflow runs `load.py` by itself once the repository has a secret named `DATABASE_URL`.
+Until a database is hosted somewhere, every run of the workflow builds it inside the run, checks it, writes the compliance log to `data/compliance/` (CSV, linked from the site's status page) and keeps a full dump with the run for 90 days (Actions, the run, "sertius-database"). That copy holds no personal data and does not persist between runs, so subscribers and review cannot live there. Once the repository has a secret named `DATABASE_URL`, the workflow also loads that hosted database.
+
+- `export.py`: writes the compliance log files.
 
 ## What is in it
 

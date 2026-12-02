@@ -122,6 +122,9 @@ def main():
                      "api": client.report(), "updated": today}
     (DATA / "digest.json").write_text(json.dumps(digest, ensure_ascii=False, indent=1), "utf-8")
     (DATA / "assessments.json").write_text(json.dumps(log, ensure_ascii=False, indent=0), "utf-8")
+    # a small file for the status page: the state of the assessment and of the writing
+    (DATA / "processing.json").write_text(json.dumps({"assessment": log.get("summary", {}), "writer": log["writer"],
+                                                      "last_error": log.get("last_error", "")}, ensure_ascii=False, indent=1), "utf-8")
     print(json.dumps(log["writer"]))
 
 

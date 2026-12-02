@@ -21,6 +21,14 @@ jobs:
     timeout-minutes: 45
     env:
       HAS_DB: ${{ secrets.DATABASE_URL != '' }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sertius
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,14 +59,34 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
         run: python pipeline/group_rulings.py
-      - name: Load the database (only when the secret DATABASE_URL exists)
+      # The database is rebuilt in this run from the files, checked, and exported. Without a hosted
+      # database (secret DATABASE_URL) it lives only for the run: the compliance log goes to data/compliance
+      # and a full dump is kept with the run for 90 days. It holds no personal data.
+      - name: Build the database, check it and export the compliance log
+        continue-on-error: true
+        env:
+          LOCAL_DB: postgresql://postgres:postgres@localhost:5432/sertius
+        run: |
+          pip install -q "psycopg[binary]==3.2.*"
+          export DATABASE_URL="$LOCAL_DB"
+          python db/load.py
+          python db/test_db.py
+          python db/export.py
+          PGPASSWORD=postgres pg_dump -h localhost -U postgres -Fc sertius -f /tmp/sertius.dump
+      - name: Keep the database dump with this run
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: sertius-database
+          path: /tmp/sertius.dump
+          retention-days: 90
+          if-no-files-found: ignore
+      - name: Load the hosted database (only when the secret DATABASE_URL exists)
         if: env.HAS_DB == 'true'
         continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: |
-          pip install -q "psycopg[binary]==3.2.*"
-          python db/load.py
+        run: python db/load.py
       - name: Commit data
         if: github.ref == 'refs/heads/main'
         run: |

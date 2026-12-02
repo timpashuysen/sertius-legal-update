@@ -1,0 +1,35 @@
+{
+ "assessment": {
+  "scope_from": "2026-01-01",
+  "in_scope": 8774,
+  "assessed": 8774,
+  "waiting": 0,
+  "relevant": 655,
+  "not_relevant": 7147,
+  "excluded_by_rule": 972,
+  "this_run": 11,
+  "api": {
+   "calls": 1,
+   "input_tokens": 2461,
+   "output_tokens": 1239,
+   "usd": 0.0009
+  },
+  "key_present": true,
+  "updated": "2026-12-01",
+  "rulings_to_rescreen": 0
+ },
+ "writer": {
+  "this_run": 0,
+  "found_not_relevant_on_reading": 1,
+  "failed": 0,
+  "waiting": 4,
+  "api": {
+   "calls": 1,
+   "input_tokens": 19355,
+   "output_tokens": 131,
+   "usd": 0.04
+  },
+  "updated": "2026-12-01"
+ },
+ "last_error": ""
+}

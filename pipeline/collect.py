@@ -542,9 +542,21 @@ def collect_staatsblad(state, items, budget=220):
                 except Exception as e:
                     error = error or "refresh %s: %s" % (recent.isoformat(), repr(e)[:250])
             recent += dt.timedelta(days=1)
+        newest = max((i["d"] for i in items.values() if i.get("src") == "staatsblad"), default="")
         result = {"ok": error is None, "matched": matched, "read": read,
-                  "backfilled_to": state.get("sb_next", SCOPE.isoformat()),
-                  "newest_day_with_items": max((i["d"] for i in items.values() if i.get("src") == "staatsblad"), default="")}
+                  "backfilled_to": state.get("sb_next", SCOPE.isoformat()), "newest_day_with_items": newest}
+        # The index is run by a third party. When it has brought nothing for more than a week, say so
+        # and check whether the gazette's own daily summary can be reached from here.
+        if newest and (TODAY - dt.date.fromisoformat(newest)).days > 7:
+            result["index_stalled_since"] = newest
+            probe = TODAY - dt.timedelta(days=1 if TODAY.weekday() not in (0, 6) else 3)
+            try:
+                code, raw = http("https://www.ejustice.just.fgov.be/cgi/summary.pl?language=nl&sum_date=" + probe.isoformat(),
+                                 headers=WEB_HEADERS, timeout=30)
+                result["gazette_direct"] = {"day": probe.isoformat(), "http": code, "bytes": len(raw),
+                                            "numacs": len(set(re.findall(rb"numac[_=a-z]*=?(20\d{8})", raw)))}
+            except Exception as e:
+                result["gazette_direct"] = {"day": probe.isoformat(), "error": repr(e)[:160]}
         if error:
             result["error"] = error
         return result
@@ -968,10 +980,8 @@ def main():
         res["seconds"] = round(time.time() - t0, 1)
         status["sources"][name] = res
     status["not_collected"] = {
-        "Raad van State / Conseil d'Etat judgments": "robots.txt forbids automated access to the judgment folders",
-        "Raad voor Vergunningsbetwistingen (dbrc.be)": "refuses connections from this server; read by the digest stage instead",
-        "Bruxelles Environnement": "refuses connections from this server; read by the digest stage instead",
-        "JUPORTAL": "robots.txt forbids automated access",
+        "JUPORTAL (ordinary courts)": "not included",
+        "Court of Cassation": "only the decisions the Court lists on its own website",
     }
     try:
         status["texts"] = save_texts(items, state)
@@ -993,6 +1003,9 @@ def main():
     for i in out:
         by[i["src"]] = by.get(i["src"], 0) + 1
     status["items_by_source"] = by
+    # per source: the date of the newest publication on file, and how many of the current scope
+    status["newest"] = {src: max(i["d"] for i in out if i["src"] == src) for src in by}
+    status["in_scope"] = {src: sum(1 for i in out if i["src"] == src and i["d"] >= SCOPE.isoformat()) for src in by}
     # inbox.json: everything collected, for the digest stage. feed.json: the keyword-filed subset, for the site.
     (DATA / "inbox.json").write_text(json.dumps({"updated": status["ran"], "items": out}, ensure_ascii=False, separators=(",", ":")), "utf-8")
     filed = [{k: v for k, v in i.items() if k != "lab"} for i in out if i.get("k")]
