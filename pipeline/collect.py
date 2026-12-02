@@ -963,6 +963,7 @@ def main():
         state.pop("sb_next", None)
         state["sb_rules"] = SB_RULES
     before = len(items)
+    before_ids = set(items)
     status = {"ran": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "sources": {}}
     for name, fn in (("eurlex", collect_eu), ("gwh", collect_gwh), ("codex", collect_codex), ("wallex", collect_wallex), ("staatsblad", collect_staatsblad), ("council", collect_council), ("rvvb", collect_rvvb), ("rvs", collect_rvs), ("cass", collect_cass), ("editorial", collect_editorial)):
         t0 = time.time()
@@ -996,6 +997,12 @@ def main():
     for i in out:
         by[i["src"]] = by.get(i["src"], 0) + 1
     status["items_by_source"] = by
+    # what this run brought in, per source (0 means: checked, nothing new)
+    new_by = {src: 0 for src in by}
+    for i in out:
+        if i["id"] not in before_ids:
+            new_by[i["src"]] = new_by.get(i["src"], 0) + 1
+    status["new_by_source"] = new_by
     # per source: the date of the newest publication on file, and how many of the current scope
     status["newest"] = {src: max(i["d"] for i in out if i["src"] == src) for src in by}
     status["in_scope"] = {src: sum(1 for i in out if i["src"] == src and i["d"] >= SCOPE.isoformat()) for src in by}

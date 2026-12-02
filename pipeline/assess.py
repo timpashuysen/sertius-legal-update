@@ -241,14 +241,23 @@ def main():
     log["version"] = VERSION
     client = llm.Client(cap_usd=6.0)
     today = dt.date.today().isoformat()
+    was = {k: (a.get("v"), a.get("verdict"), a.get("rv")) for k, a in log["items"].items()}
     done, left = assess(inbox, log, client, today)
     scope = [i for i in inbox if i["d"] >= SCOPE_START]
+    # what this run decided, per source (0 means: nothing new to assess)
+    last = {}
+    for i in scope:
+        a = log["items"].get(i["id"])
+        r = last.setdefault(i["src"], {"assessed": 0, "relevant": 0})
+        if a and was.get(i["id"]) != (a.get("v"), a.get("verdict"), a.get("rv")):
+            r["assessed"] += 1
+            r["relevant"] += a.get("verdict") == "relevant"
     cur = [log["items"][i["id"]] for i in scope if log["items"].get(i["id"], {}).get("v") == VERSION]
     log["summary"] = {"scope_from": SCOPE_START, "in_scope": len(scope), "assessed": len(cur), "waiting": left,
                       "relevant": sum(1 for a in cur if a["verdict"] == "relevant"),
                       "not_relevant": sum(1 for a in cur if a["verdict"] == "not relevant"),
                       "excluded_by_rule": sum(1 for a in cur if a["verdict"] == "excluded"),
-                      "this_run": done, "api": client.report(), "key_present": bool(client.key), "updated": today}
+                      "this_run": done, "last_run": last, "api": client.report(), "key_present": bool(client.key), "updated": today}
     (DATA / "assessments.json").write_text(json.dumps(log, ensure_ascii=False, indent=0), "utf-8")
     # what the site needs: the ids found relevant, and whether the whole scope has a verdict.
     # A ruling counts only once it has passed the current test for rulings, so the site never shows
@@ -262,6 +271,8 @@ def main():
                                                 and not ruling_current(log["items"][i["id"]]))
     log["summary"]["relevant"] = sum(1 for i in scope if shown(i))
     (DATA / "assessments.json").write_text(json.dumps(log, ensure_ascii=False, indent=0), "utf-8")
+    (DATA / "processing.json").write_text(json.dumps({"assessment": log["summary"], "writer": log.get("writer", {}),
+                                                      "last_error": log.get("last_error", "")}, ensure_ascii=False, indent=1), "utf-8")
     (DATA / "qualified.json").write_text(json.dumps({
         "version": VERSION, "ruling_version": RULING_VERSION, "scope_from": SCOPE_START, "active": bool(by_model and unread == 0),
         "summary": log["summary"], "relevant": sorted(i["id"] for i in scope if shown(i))}, ensure_ascii=False), "utf-8")
