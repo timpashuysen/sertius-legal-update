@@ -199,6 +199,11 @@ header.site .langs button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .flag{display:inline-flex;align-self:center;vertical-align:middle;line-height:0}
 .flag img{height:18px !important;width:27px !important}
 .flag img{width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);display:block}
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:26px 0 8px}
+.pager .pg{font:inherit;font-size:14px;min-width:38px;height:38px;padding:0 10px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;cursor:pointer}
+.pager .pg.wide{padding:0 16px}.pager .pg.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pager .pg:disabled{opacity:.4;cursor:default}.pager .pg:hover:not(:disabled):not(.on){border-color:var(--leaf)}
+.pager .gap{color:var(--muted);padding:0 2px}.pager .pgof{margin-left:auto;font-size:13px;color:var(--muted)}
 .lamp{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle}
 .lamp-g{background:#2fac66}.lamp-a{background:#f0a81c}.lamp-r{background:#d43d2a}
 table.st{width:100%;border-collapse:collapse;margin:8px 0 22px;font-size:15px}
@@ -424,6 +429,7 @@ var ITEMS = [
  b:"Member states must set up soil districts and soil units, monitor soil health against common descriptors, and take a risk-based approach to contaminated sites. The directive sets no uniform EU thresholds for contamination. Flemish, Brussels and Walloon soil legislation will each have to be aligned, which is the backdrop to several 2026 items here, including the Flemish guide-value amendment and the Walloon soil index.",
  u:[["European Commission","https://environment.ec.europa.eu/topics/soil-health/soil-monitoring-law_en"],["EUR-Lex","https://eur-lex.europa.eu/eli/dir/2025/2360"]]}
 ];
+
 
 
 
@@ -779,16 +785,36 @@ function itemHTML(it){
       : '<div class="rowact"><a class="linkbtn" href="#'+it.id+'">'+T().more+'</a></div>')+
     '</div></article>';
 }
+var PAGE = 25, pageSig = "";
+var PG = {en:{prev:"Previous", next:"Next", of:"Page {p} of {n}", nav:"Pages"}, nl:{prev:"Vorige", next:"Volgende", of:"Pagina {p} van {n}", nav:"Pagina's"}, fr:{prev:"Précédent", next:"Suivant", of:"Page {p} sur {n}", nav:"Pages"}};
+function pagerHTML(page, pages){
+  if (pages < 2) return "";
+  var g = PG[state.lang], nums = [], i;
+  for (i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i);
+  var mid = "", prev = 0;
+  nums.forEach(function(k){
+    if (prev && k - prev > 1) mid += '<span class="gap">…</span>';
+    mid += '<button type="button" class="pg'+(k === page ? ' on' : '')+'" data-page="'+k+'"'+(k === page ? ' aria-current="page"' : '')+'>'+k+'</button>';
+    prev = k;
+  });
+  return '<nav class="pager" aria-label="'+g.nav+'"><button type="button" class="pg wide" data-page="'+(page-1)+'"'+(page <= 1 ? ' disabled' : '')+'>‹ '+g.prev+'</button>'+mid+
+    '<button type="button" class="pg wide" data-page="'+(page+1)+'"'+(page >= pages ? ' disabled' : '')+'>'+g.next+' ›</button>'+
+    '<span class="pgof">'+g.of.replace("{p}", page).replace("{n}", pages)+'</span></nav>';
+}
 function listHTML(){
-  var out = "", last = "", n = 0;
-  ITEMS.forEach(function(it){
-    if (!matches(it)) return;
-    n++;
+  var all = ITEMS.filter(matches), n = all.length, out = "", last = "";
+  // a change of filter, topic or search goes back to the first page
+  var sig = [state.topic, state.q, on(state.jur).join(","), on(state.type).join(","), on(state.year).join(",")].join("|");
+  if (sig !== pageSig){ pageSig = sig; state.page = 1; }
+  var pages = Math.max(1, Math.ceil(n / PAGE));
+  state.page = Math.min(Math.max(1, state.page || 1), pages);
+  all.slice((state.page - 1) * PAGE, state.page * PAGE).forEach(function(it){
     var m = it.d.slice(0,7);
     if (m !== last){ last = m; var p=m.split("-"); out += '<div class="month">'+mon(parseInt(p[1],10)-1)+' '+p[0]+'</div>'; }
     out += itemHTML(it);
   });
   if (!n) out = '<div class="empty">'+T().none+' <button class="linkbtn" id="clear" type="button">'+T().clear+'</button></div>';
+  else out += pagerHTML(state.page, pages);
   return {html:out, n:n};
 }
 function total(){ return ITEMS.filter(function(it){ return !state.topic || it.k.indexOf(state.topic) >= 0; }).length; }
@@ -998,6 +1024,7 @@ document.addEventListener("click", function(e){
   else if (ds.len){ state.len = ds.len; render(); }
   else if (ds.fjur || ds.ftopic){ var fk = ds.fjur ? "jur" : "topic", fv = ds.fjur || ds.ftopic; state.f[fk][fv] = !state.f[fk][fv]; state.f.n = 150; el.setAttribute("aria-pressed", state.f[fk][fv]); refreshOff(); }
   else if (ds.more){ state.f.n += 150; refreshOff(); }
+  else if (ds.page){ state.page = parseInt(ds.page, 10) || 1; refreshList(); var top = document.getElementById("count") || document.getElementById("list"); if (top && top.scrollIntoView) top.scrollIntoView({block:"start"}); }
   else if (el.id === "clear"){ state.q=""; state.jur={}; state.type={}; state.year={}; render(); }
 });
 document.addEventListener("input", function(e){ if (e.target.id === "q"){ state.q = e.target.value; refreshList(); } else if (e.target.id === "fq"){ state.f.q = e.target.value; state.f.n = 150; refreshOff(); } });
