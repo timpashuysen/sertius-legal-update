@@ -253,11 +253,15 @@ def main():
             r["assessed"] += 1
             r["relevant"] += a.get("verdict") == "relevant"
     cur = [log["items"][i["id"]] for i in scope if log["items"].get(i["id"], {}).get("v") == VERSION]
+    now = dt.datetime.now(dt.timezone.utc)
+    cut = (now - dt.timedelta(hours=24)).isoformat(timespec="seconds")
+    recent = [r for r in log.get("summary", {}).get("recent", []) if r.get("at", "") >= cut]
+    recent.append({"at": now.isoformat(timespec="seconds"), "by": {k: v for k, v in last.items() if v["assessed"]}})
     log["summary"] = {"scope_from": SCOPE_START, "in_scope": len(scope), "assessed": len(cur), "waiting": left,
                       "relevant": sum(1 for a in cur if a["verdict"] == "relevant"),
                       "not_relevant": sum(1 for a in cur if a["verdict"] == "not relevant"),
                       "excluded_by_rule": sum(1 for a in cur if a["verdict"] == "excluded"),
-                      "this_run": done, "last_run": last, "api": client.report(), "key_present": bool(client.key), "updated": today}
+                      "this_run": done, "last_run": last, "recent": recent, "api": client.report(), "key_present": bool(client.key), "updated": today}
     (DATA / "assessments.json").write_text(json.dumps(log, ensure_ascii=False, indent=0), "utf-8")
     # what the site needs: the ids found relevant, and whether the whole scope has a verdict.
     # A ruling counts only once it has passed the current test for rulings, so the site never shows

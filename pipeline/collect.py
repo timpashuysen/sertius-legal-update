@@ -1003,6 +1003,13 @@ def main():
         if i["id"] not in before_ids:
             new_by[i["src"]] = new_by.get(i["src"], 0) + 1
     status["new_by_source"] = new_by
+    # the same per run for the last 24 hours, so the status page can add them up
+    try:
+        recent = json.loads((DATA / "status.json").read_text("utf-8")).get("recent", [])
+    except Exception:
+        recent = []
+    cut = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=24)).isoformat(timespec="seconds")
+    status["recent"] = [r for r in recent if r.get("ran", "") >= cut] + [{"ran": status["ran"], "new": {k: v for k, v in new_by.items() if v}}]
     # per source: the date of the newest publication on file, and how many of the current scope
     status["newest"] = {src: max(i["d"] for i in out if i["src"] == src) for src in by}
     status["in_scope"] = {src: sum(1 for i in out if i["src"] == src and i["d"] >= SCOPE.isoformat()) for src in by}
