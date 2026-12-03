@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-02T23:53:55+00:00",
+ "ran": "2026-12-03T00:17:44+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
    "matched": 546,
    "backfilled_to": "2026-12-01",
-   "seconds": 108.7
+   "seconds": 150.9
   },
   "gwh": {
    "ok": true,
@@ -16,7 +16,7 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 8.4
+   "seconds": 12.7
   },
   "codex": {
    "ok": true,
@@ -24,30 +24,30 @@
    "read": 4000,
    "matched": 2693,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 25.2
+   "seconds": 38.0
   },
   "wallex": {
    "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 60,
+   "errors": 50,
    "next_new_id": 143193,
    "known_ids_left": 0,
-   "seconds": 333.6
+   "seconds": 289.1
   },
   "staatsblad": {
    "ok": true,
    "matched": 0,
    "read": 0,
-   "backfilled_to": "2026-12-02",
+   "backfilled_to": "2026-12-03",
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
-   "seconds": 11.6
+   "seconds": 14.3
   },
   "council": {
    "ok": true,
    "matched": 1,
-   "seconds": 0.5
+   "seconds": 0.2
   },
   "rvvb": {
    "ok": true,
@@ -68,14 +68,14 @@
    "new": 0,
    "kept": 2295,
    "summary": {
-    "next": 268477,
+    "next": 268486,
     "read": 2754,
     "kept": 2295,
     "caught_up": true,
     "blocked": false,
-    "skipped": 2,
-    "last_error": "<urlopen error timed out> at 268596",
-    "updated": "2026-12-02T23:53:55Z"
+    "skipped": 3,
+    "last_error": "<urlopen error timed out> at 268486",
+    "updated": "2026-12-03T00:17:44Z"
    },
    "seconds": 1.1
   },
@@ -83,7 +83,7 @@
    "ok": true,
    "listed": 145,
    "new": 0,
-   "seconds": 0.9
+   "seconds": 1.6
   },
   "editorial": {
    "ok": true,
@@ -91,7 +91,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 19.3
+   "seconds": 21.9
   }
  },
  "not_collected": {
@@ -182,6 +182,10 @@
   },
   {
    "ran": "2026-12-02T23:53:55+00:00",
+   "new": {}
+  },
+  {
+   "ran": "2026-12-03T00:17:44+00:00",
    "new": {}
   }
  ],
