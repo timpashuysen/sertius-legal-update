@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-03T12:59:52+00:00",
+ "ran": "2026-12-03T14:45:02+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
-   "matched": 574,
+   "matched": 576,
    "backfilled_to": "2026-12-01",
-   "seconds": 261.5
+   "seconds": 296.7
   },
   "gwh": {
    "ok": true,
@@ -16,7 +16,7 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 10.9
+   "seconds": 16.0
   },
   "codex": {
    "ok": true,
@@ -24,16 +24,16 @@
    "read": 4000,
    "matched": 2693,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 30.4
+   "seconds": 31.7
   },
   "wallex": {
    "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 55,
+   "errors": 71,
    "next_new_id": 143337,
    "known_ids_left": 0,
-   "seconds": 311.1
+   "seconds": 397.5
   },
   "staatsblad": {
    "ok": true,
@@ -42,12 +42,12 @@
    "backfilled_to": "2026-12-03",
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
-   "seconds": 13.8
+   "seconds": 15.4
   },
   "council": {
    "ok": true,
    "matched": 0,
-   "seconds": 0.3
+   "seconds": 0.8
   },
   "rvvb": {
    "ok": true,
@@ -77,13 +77,13 @@
     "last_error": "<urlopen error timed out> at 268525",
     "updated": "2026-12-03T03:59:30Z"
    },
-   "seconds": 1.1
+   "seconds": 0.9
   },
   "cass": {
    "ok": true,
    "listed": 145,
    "new": 0,
-   "seconds": 1.2
+   "seconds": 1.4
   },
   "editorial": {
    "ok": true,
@@ -91,7 +91,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 21.8
+   "seconds": 21.1
   }
  },
  "not_collected": {
@@ -100,7 +100,7 @@
  },
  "texts": {
   "eurlex": {
-   "saved": 0,
+   "saved": 1,
    "failed": 0
   },
   "codex": {
@@ -125,10 +125,10 @@
   },
   "given_up": 1
  },
- "texts_on_file": 5841,
+ "texts_on_file": 5842,
  "backlog": false,
  "items_total": 12514,
- "items_new": 16,
+ "items_new": 0,
  "items_by_source": {
   "eurlex": 4723,
   "codex": 2693,
@@ -141,7 +141,7 @@
   "rvvb": 873
  },
  "new_by_source": {
-  "eurlex": 16,
+  "eurlex": 0,
   "codex": 0,
   "council": 0,
   "gwh": 0,
@@ -259,6 +259,10 @@
    "new": {
     "eurlex": 16
    }
+  },
+  {
+   "ran": "2026-12-03T14:45:02+00:00",
+   "new": {}
   }
  ],
  "newest": {

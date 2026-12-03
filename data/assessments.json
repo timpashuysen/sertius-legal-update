@@ -89980,7 +89980,9 @@
 ],
 "reason": "Court ruling on Directive 2002/49/EC: noise action plans for major roads not drawn up.",
 "confidence": "high",
-"at": "2026-12-03"
+"at": "2026-12-03",
+"written": "no",
+"second_look": "Infringement ruling against France on missing noise action plans; applies settled case law to French facts only."
 },
 "eu:62025CJ0149": {
 "v": 4,
@@ -90108,11 +90110,11 @@
 "relevant": 658,
 "not_relevant": 7186,
 "excluded_by_rule": 976,
-"this_run": 16,
+"this_run": 0,
 "last_run": {
 "eurlex": {
-"assessed": 16,
-"relevant": 1
+"assessed": 0,
+"relevant": 0
 },
 "codex": {
 "assessed": 0,
@@ -90261,13 +90263,17 @@
 "relevant": 1
 }
 }
+},
+{
+"at": "2026-12-03T14:58:10+00:00",
+"by": {}
 }
 ],
 "api": {
-"calls": 1,
-"input_tokens": 3147,
-"output_tokens": 1203,
-"usd": 0.0009
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0
 },
 "key_present": true,
 "updated": "2026-12-03",
@@ -90275,14 +90281,14 @@
 },
 "writer": {
 "this_run": 0,
-"found_not_relevant_on_reading": 0,
+"found_not_relevant_on_reading": 1,
 "failed": 0,
-"waiting": 3,
+"waiting": 2,
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 8247,
+"output_tokens": 548,
+"usd": 0.022
 },
 "updated": "2026-12-03"
 },
