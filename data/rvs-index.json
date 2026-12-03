@@ -1,6 +1,6 @@
 {
-"next": 268502,
-"misses": 24,
+"next": 268540,
+"misses": 62,
 "kept": {
 "265318": {
 "d": "2026-01-05",
@@ -16072,16 +16072,16 @@
 "pattern": 0,
 "last_hit": 268476,
 "caught_up": true,
-"last_error": "<urlopen error timed out> at 268500",
+"last_error": "<urlopen error timed out> at 268525",
 "summary": {
-"next": 268502,
+"next": 268540,
 "read": 2754,
 "kept": 2295,
 "caught_up": true,
 "blocked": false,
 "skipped": 2,
-"last_error": "<urlopen error timed out> at 268500",
-"updated": "2026-12-03T03:39:35Z"
+"last_error": "<urlopen error timed out> at 268525",
+"updated": "2026-12-03T03:59:30Z"
 },
 "blocked": false,
 "skipped": [
