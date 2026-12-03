@@ -1,10 +1,10 @@
 {
- "ran": "2026-12-03T22:51:35+00:00",
+ "ran": "2026-12-03T23:11:39+00:00",
  "sources": {
   "eurlex": {
    "ok": false,
-   "error": "TimeoutError('The read operation timed out')",
-   "seconds": 293.8
+   "error": "<HTTPError 502: 'Bad Gateway'>",
+   "seconds": 159.0
   },
   "gwh": {
    "ok": true,
@@ -15,7 +15,7 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 9.1
+   "seconds": 9.8
   },
   "codex": {
    "ok": true,
@@ -23,16 +23,16 @@
    "read": 4000,
    "matched": 2693,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 28.8
+   "seconds": 26.2
   },
   "wallex": {
    "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 56,
+   "errors": 66,
    "next_new_id": 143337,
    "known_ids_left": 0,
-   "seconds": 312.0
+   "seconds": 366.9
   },
   "staatsblad": {
    "ok": true,
@@ -41,12 +41,12 @@
    "backfilled_to": "2026-12-03",
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
-   "seconds": 12.8
+   "seconds": 13.0
   },
   "council": {
    "ok": true,
    "matched": 0,
-   "seconds": 0.3
+   "seconds": 0.4
   },
   "rvvb": {
    "ok": true,
@@ -60,29 +60,29 @@
     "finished": true,
     "updated": "2026-12-03T21:07:21Z"
    },
-   "seconds": 0.2
+   "seconds": 0.1
   },
   "rvs": {
    "ok": true,
    "new": 0,
    "kept": 2296,
    "summary": {
-    "next": 268555,
+    "next": 268568,
     "read": 2755,
     "kept": 2296,
     "caught_up": true,
     "blocked": false,
     "skipped": 0,
-    "last_error": "<urlopen error timed out> at 268554",
-    "updated": "2026-12-03T22:51:35Z"
+    "last_error": "<urlopen error timed out> at 268566",
+    "updated": "2026-12-03T23:11:39Z"
    },
-   "seconds": 1.1
+   "seconds": 0.6
   },
   "cass": {
    "ok": true,
    "listed": 145,
    "new": 0,
-   "seconds": 1.0
+   "seconds": 0.8
   },
   "editorial": {
    "ok": true,
@@ -90,7 +90,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 18.7
+   "seconds": 17.5
   }
  },
  "not_collected": {
@@ -151,10 +151,6 @@
   "rvvb": 0
  },
  "recent": [
-  {
-   "ran": "2026-12-02T23:17:05+00:00",
-   "new": {}
-  },
   {
    "ran": "2026-12-02T23:37:02+00:00",
    "new": {}
@@ -276,6 +272,10 @@
   },
   {
    "ran": "2026-12-03T22:51:35+00:00",
+   "new": {}
+  },
+  {
+   "ran": "2026-12-03T23:11:39+00:00",
    "new": {}
   }
  ],
