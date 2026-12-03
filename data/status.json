@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-03T04:14:04+00:00",
+ "ran": "2026-12-03T05:59:14+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
    "matched": 546,
    "backfilled_to": "2026-12-01",
-   "seconds": 274.6
+   "seconds": 260.1
   },
   "gwh": {
    "ok": true,
@@ -16,7 +16,7 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 9.5
+   "seconds": 10.5
   },
   "codex": {
    "ok": true,
@@ -24,16 +24,16 @@
    "read": 4000,
    "matched": 2693,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 33.1
+   "seconds": 28.4
   },
   "wallex": {
-   "ok": true,
+   "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 0,
+   "errors": 55,
    "next_new_id": 143337,
    "known_ids_left": 0,
-   "seconds": 35.3
+   "seconds": 307.7
   },
   "staatsblad": {
    "ok": true,
@@ -47,7 +47,7 @@
   "council": {
    "ok": true,
    "matched": 1,
-   "seconds": 0.1
+   "seconds": 0.5
   },
   "rvvb": {
    "ok": true,
@@ -77,13 +77,13 @@
     "last_error": "<urlopen error timed out> at 268525",
     "updated": "2026-12-03T03:59:30Z"
    },
-   "seconds": 0.8
+   "seconds": 0.6
   },
   "cass": {
    "ok": true,
    "listed": 145,
    "new": 0,
-   "seconds": 1.5
+   "seconds": 1.2
   },
   "editorial": {
    "ok": true,
@@ -91,7 +91,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 19.7
+   "seconds": 21.3
   }
  },
  "not_collected": {
@@ -236,6 +236,10 @@
   },
   {
    "ran": "2026-12-03T04:14:04+00:00",
+   "new": {}
+  },
+  {
+   "ran": "2026-12-03T05:59:14+00:00",
    "new": {}
   }
  ],
