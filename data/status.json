@@ -1,10 +1,11 @@
 {
- "ran": "2026-12-03T11:14:48+00:00",
+ "ran": "2026-12-03T12:59:52+00:00",
  "sources": {
   "eurlex": {
-   "ok": false,
-   "error": "TimeoutError('The read operation timed out')",
-   "seconds": 180.6
+   "ok": true,
+   "matched": 574,
+   "backfilled_to": "2026-12-01",
+   "seconds": 261.5
   },
   "gwh": {
    "ok": true,
@@ -15,7 +16,7 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 9.4
+   "seconds": 10.9
   },
   "codex": {
    "ok": true,
@@ -23,16 +24,16 @@
    "read": 4000,
    "matched": 2693,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 32.0
+   "seconds": 30.4
   },
   "wallex": {
-   "ok": true,
+   "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 0,
+   "errors": 55,
    "next_new_id": 143337,
    "known_ids_left": 0,
-   "seconds": 37.6
+   "seconds": 311.1
   },
   "staatsblad": {
    "ok": true,
@@ -41,12 +42,12 @@
    "backfilled_to": "2026-12-03",
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
-   "seconds": 13.9
+   "seconds": 13.8
   },
   "council": {
    "ok": true,
-   "matched": 1,
-   "seconds": 0.1
+   "matched": 0,
+   "seconds": 0.3
   },
   "rvvb": {
    "ok": true,
@@ -60,7 +61,7 @@
     "finished": true,
     "updated": "2026-12-02T23:04:39Z"
    },
-   "seconds": 0.1
+   "seconds": 0.2
   },
   "rvs": {
    "ok": true,
@@ -76,13 +77,13 @@
     "last_error": "<urlopen error timed out> at 268525",
     "updated": "2026-12-03T03:59:30Z"
    },
-   "seconds": 0.8
+   "seconds": 1.1
   },
   "cass": {
    "ok": true,
    "listed": 145,
    "new": 0,
-   "seconds": 1.8
+   "seconds": 1.2
   },
   "editorial": {
    "ok": true,
@@ -90,7 +91,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 20.5
+   "seconds": 21.8
   }
  },
  "not_collected": {
@@ -126,10 +127,10 @@
  },
  "texts_on_file": 5841,
  "backlog": false,
- "items_total": 12498,
- "items_new": 0,
+ "items_total": 12514,
+ "items_new": 16,
  "items_by_source": {
-  "eurlex": 4707,
+  "eurlex": 4723,
   "codex": 2693,
   "council": 2,
   "gwh": 480,
@@ -140,7 +141,7 @@
   "rvvb": 873
  },
  "new_by_source": {
-  "eurlex": 0,
+  "eurlex": 16,
   "codex": 0,
   "council": 0,
   "gwh": 0,
@@ -252,10 +253,16 @@
   {
    "ran": "2026-12-03T11:14:48+00:00",
    "new": {}
+  },
+  {
+   "ran": "2026-12-03T12:59:52+00:00",
+   "new": {
+    "eurlex": 16
+   }
   }
  ],
  "newest": {
-  "eurlex": "2026-12-02",
+  "eurlex": "2026-12-03",
   "codex": "2026-11-30",
   "council": "2026-11-27",
   "gwh": "2026-11-26",
@@ -266,7 +273,7 @@
   "rvvb": "2026-10-29"
  },
  "in_scope": {
-  "eurlex": 4131,
+  "eurlex": 4147,
   "codex": 714,
   "council": 2,
   "gwh": 144,

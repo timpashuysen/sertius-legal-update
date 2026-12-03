@@ -89956,21 +89956,163 @@
 "reason": "Recognition of a natural disaster for aid purposes; not a compliance rule.",
 "confidence": "medium",
 "at": "2026-12-03"
+},
+"eu:62025CJ0017_RES": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-03"
+},
+"eu:62023CJ0770_RES": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-03"
+},
+"eu:62025CJ0728": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"permitting"
+],
+"reason": "Court ruling on Directive 2002/49/EC: noise action plans for major roads not drawn up.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:62025CJ0149": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Airport slot allocation and VFR flight exclusion; aviation rules, not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:62025CJ0017": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Motor third-party liability insurance clause; not environmental.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:62024CJ0394": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Late payment in commercial transactions; not environmental.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:62024CJ0156": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Late payment in commercial transactions; not environmental.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:62023CJ0770": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Commission contract debt recovery dispute; not environmental.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:52026PC0699": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Schengen border control equivalence decision; not environmental.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:52026PC0651": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Researcher admission directive amendment; migration rules, not environmental.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:52026PC0646": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Cybercrime Convention accession position; not environmental.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:32026D2678": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "CSDP mission head appointment; defence and foreign policy.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:32026D2667": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Avian influenza emergency measures; animal health, not environmental.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:32026R2648": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Medicinal products authorisation and EMA rules; health, not environmental.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:32026L2649": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Union code for human medicinal products; health, not environmental.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"eu:32026D2686": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU monitoring mission in Georgia mandate; foreign policy.",
+"confidence": "high",
+"at": "2026-12-03"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8804,
-"assessed": 8804,
+"in_scope": 8820,
+"assessed": 8820,
 "waiting": 0,
-"relevant": 657,
-"not_relevant": 7173,
-"excluded_by_rule": 974,
-"this_run": 0,
+"relevant": 658,
+"not_relevant": 7186,
+"excluded_by_rule": 976,
+"this_run": 16,
 "last_run": {
 "eurlex": {
-"assessed": 0,
-"relevant": 0
+"assessed": 16,
+"relevant": 1
 },
 "codex": {
 "assessed": 0,
@@ -90110,13 +90252,22 @@
 {
 "at": "2026-12-03T11:19:45+00:00",
 "by": {}
+},
+{
+"at": "2026-12-03T13:10:49+00:00",
+"by": {
+"eurlex": {
+"assessed": 16,
+"relevant": 1
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 3147,
+"output_tokens": 1203,
+"usd": 0.0009
 },
 "key_present": true,
 "updated": "2026-12-03",
@@ -90126,7 +90277,7 @@
 "this_run": 0,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 2,
+"waiting": 3,
 "api": {
 "calls": 0,
 "input_tokens": 0,
