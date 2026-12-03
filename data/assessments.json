@@ -90100,17 +90100,173 @@
 "reason": "EU monitoring mission in Georgia mandate; foreign policy.",
 "confidence": "high",
 "at": "2026-12-03"
+},
+"rvs:268311": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Individual civil servant's pay and sick-leave dispute under a public employer's statute; not environmental, planning or permit law, and applies settled reasonable-time and non-retroactivity principles",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"rvvb:RVVB.2627.0206": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Manifest lack of jurisdiction for skipping mandatory administrative appeal to the deputation; applies settled competence rules, Article 18 BWGH point not a new general rule.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"rvvb:RVVB.2627.0202": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Suspension rejected for lack of urgency because the permittee undertook not to implement the permit; application of settled urgency principles to one permit, no new general rule.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"rvvb:RVVB.2627.0197": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Applies Raad van State arrest 266.349 on wind-turbine sectoral conditions and settled principles on reasons, plan-MER and water test; no instrument annulled and no new interpretation.",
+"confidence": "medium",
+"at": "2026-12-03"
+},
+"rvvb:RVVB.2627.0196": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Applies settled principles: rejects the challenge to VLAREM wind-turbine noise norms, and applies existing case law on expert studies, individual health claims and species protection. Nothing new or o",
+"confidence": "medium",
+"at": "2026-12-03"
+},
+"rvvb:RVVB.2627.0195": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [
+"permitting",
+"energy-climate"
+],
+"ground": "",
+"provision": "",
+"reason": "Annulment refused on application of settled principles: standing, noise, safety, shadow-flicker assessment and planning reasoning in one permit; no new general rule on a provision.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"rvvb:RVVB.2627.0194": {
+"v": 4,
+"rv": 2,
+"verdict": "relevant",
+"by": "claude-sonnet-5-5",
+"basis": "full text",
+"topics": [
+"environmental-law",
+"permitting",
+"energy-climate"
+],
+"ground": "B",
+"provision": "Artikel 4.3.1 DABM en bijlage IIbis DABM, in het licht van artikel 3.1 Project-MER-richtlijn (indirecte klimaateffecten, scope 2 en 3)",
+"reason": "Raad onderzoekt of upstream- en downstream-broeikasgasemissies (scope 2/3) indirecte effecten zijn in een project-MER; nieuwe interpretatiekwestie, prejudiciële vraag aan het Hof van Justitie lijkt no",
+"confidence": "medium",
+"at": "2026-12-03",
+"written": "d-rvvb-rvvb-2627-0194"
+},
+"rvvb:RVVB.2627.0193": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Annuls one permit because a single PRIAK's motivation was insufficient under settled principles; the Woonreservegebieden transitional rule is only quoted, not newly interpreted.",
+"confidence": "medium",
+"at": "2026-12-03"
+},
+"rvvb:RVVB.2627.0192": {
+"v": 4,
+"rv": 2,
+"verdict": "relevant",
+"by": "claude-sonnet-5-5",
+"basis": "full text",
+"topics": [
+"environmental-law",
+"permitting",
+"energy-climate"
+],
+"ground": "B",
+"provision": "Artikel 8 Stikstofdecreet (decreet van 26 januari 2024 over de programmatische aanpak stikstof)",
+"reason": "Court settles disputed meaning of art. 8 Stikstofdecreet: the 5% ammonia reduction for cattle farms is measured against the permitted situation, not the Mestbank 2015 declaration or actual grazing; de",
+"confidence": "medium",
+"at": "2026-12-03",
+"written": "d-rvvb-rvvb-2627-0192"
+},
+"rvvb:RVVB.2627.0191": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-sonnet-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Annuls one permit for inadequate assessment of the buffer zone under art. 7, 2.0 Inrichtingsbesluit; the distinction from art. 14, 4.5 buffer is applied settled case law, not new.",
+"confidence": "medium",
+"at": "2026-12-03"
+},
+"rvvb:RVVB.2627.0189": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-sonnet-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Appeal rejected: single refusal upheld. The Council applies art. 4.4.12 VCRO and settled case law on regularisation and volume calculation of zone-alien dwellings; no new interpretation or general ins",
+"confidence": "medium",
+"at": "2026-12-03"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8820,
-"assessed": 8820,
+"in_scope": 8831,
+"assessed": 8831,
 "waiting": 0,
-"relevant": 658,
-"not_relevant": 7186,
+"relevant": 660,
+"not_relevant": 7195,
 "excluded_by_rule": 976,
-"this_run": 0,
+"this_run": 11,
 "last_run": {
 "eurlex": {
 "assessed": 0,
@@ -90129,7 +90285,7 @@
 "relevant": 0
 },
 "rvs": {
-"assessed": 0,
+"assessed": 1,
 "relevant": 0
 },
 "staatsblad": {
@@ -90145,15 +90301,11 @@
 "relevant": 0
 },
 "rvvb": {
-"assessed": 0,
-"relevant": 0
+"assessed": 10,
+"relevant": 2
 }
 },
 "recent": [
-{
-"at": "2026-12-02T21:41:31+00:00",
-"by": {}
-},
 {
 "at": "2026-12-02T21:55:16+00:00",
 "by": {}
@@ -90279,28 +90431,41 @@
 {
 "at": "2026-12-03T20:10:20+00:00",
 "by": {}
+},
+{
+"at": "2026-12-03T21:52:52+00:00",
+"by": {
+"rvs": {
+"assessed": 1,
+"relevant": 0
+},
+"rvvb": {
+"assessed": 10,
+"relevant": 2
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 15,
+"input_tokens": 197582,
+"output_tokens": 6709,
+"usd": 0.132
 },
 "key_present": true,
 "updated": "2026-12-03",
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 0,
+"this_run": 2,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
 "waiting": 2,
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 2,
+"input_tokens": 30160,
+"output_tokens": 6514,
+"usd": 0.1255
 },
 "updated": "2026-12-03"
 },

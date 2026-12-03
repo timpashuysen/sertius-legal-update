@@ -1,6 +1,6 @@
 {
-"next": 268540,
-"misses": 62,
+"next": 268492,
+"misses": 14,
 "kept": {
 "265318": {
 "d": "2026-01-05",
@@ -16066,36 +16066,42 @@
 "score": 0,
 "subject": "I. Objet des requêtes Par une requête introduite le 18 septembre 2026, la partie requérante dans la première affaire demande, d’une part, la suspens ion de l’exécution de l’arrêté du Gouvernement de la Communauté française du 17 juillet 2026 ‘relatif aux emplois de ECLI:BE:RVSCE:2026:ARR.268.476 VIIIr - 13.550 & 13.561 - 2/7 haut",
 "lang": "nl"
+},
+"268311": {
+"d": "2026-11-10",
+"url": "https://www.raadvst-consetat.be/arresten/268311",
+"score": 0,
+"subject": "Par une requête introduite le 3 septembre 2026, la partie requérante demande, d’une part, la suspension de l’exécution d e : « - la décision du 3 juillet 2026 du Conseil d’adm inistration de la partie adverse par laquelle elle est mise en position administrative de disponibilité pour maladie à compter du 1 er mai 2023 ; - la décision du 3 juillet 2026 du Conseil d’admin istration de la partie adverse par laquelle il",
+"lang": "nl"
 }
 },
-"read": 2754,
+"read": 2755,
 "pattern": 0,
 "last_hit": 268476,
 "caught_up": true,
-"last_error": "<urlopen error timed out> at 268525",
+"last_error": "<urlopen error timed out> at 268491",
 "summary": {
-"next": 268540,
-"read": 2754,
-"kept": 2295,
+"next": 268492,
+"read": 2755,
+"kept": 2296,
 "caught_up": true,
 "blocked": false,
-"skipped": 2,
-"last_error": "<urlopen error timed out> at 268525",
-"updated": "2026-12-03T03:59:30Z"
+"skipped": 1,
+"last_error": "<urlopen error timed out> at 268491",
+"updated": "2026-12-03T21:42:58Z"
 },
 "blocked": false,
 "skipped": [
-266696,
-268311
+268486
 ],
 "retried": {
 "266215": "2026-12-02",
 "266537": "2026-12-02",
-"266696": "2026-12-02",
-"268311": "2026-12-02",
+"266696": "2026-12-03",
+"268311": "2026-12-03",
 "268322": "2026-12-02",
 "268454": "2026-12-02",
 "268473": "2026-12-02"
 },
-"night": "2026-12-02"
+"night": "2026-12-03"
 }
