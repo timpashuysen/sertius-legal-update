@@ -20362,9 +20362,9 @@
 }
 },
 "list": {
-"page": 998,
-"jump": 1,
-"done": true,
+"page": 0,
+"jump": 0,
+"done": false,
 "walk": 0,
 "walked_at": 1796252679.431166
 },
@@ -20372,8 +20372,8 @@
 "names": 3552,
 "read": 3552,
 "kept": 873,
-"list_done": true,
-"finished": true,
+"list_done": false,
+"finished": false,
 "updated": "2026-12-02T23:04:39Z"
 }
 }
