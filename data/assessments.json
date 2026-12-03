@@ -89966,7 +89966,7 @@
 "relevant": 657,
 "not_relevant": 7173,
 "excluded_by_rule": 974,
-"this_run": 2,
+"this_run": 0,
 "last_run": {
 "eurlex": {
 "assessed": 0,
@@ -89993,7 +89993,7 @@
 "relevant": 0
 },
 "wallex": {
-"assessed": 2,
+"assessed": 0,
 "relevant": 0
 },
 "cass": {
@@ -90058,13 +90058,17 @@
 "relevant": 0
 }
 }
+},
+{
+"at": "2026-12-03T01:47:02+00:00",
+"by": {}
 }
 ],
 "api": {
-"calls": 1,
-"input_tokens": 1006,
-"output_tokens": 254,
-"usd": 0.0002
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0
 },
 "key_present": true,
 "updated": "2026-12-03",
