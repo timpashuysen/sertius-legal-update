@@ -89938,17 +89938,35 @@
 "reason": "Individual financial aid to farmers for fertiliser price rises; not an environmental rule.",
 "confidence": "high",
 "at": "2026-12-02"
+},
+"wallex:143296": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Social housing rental rules; no environmental compliance content.",
+"confidence": "high",
+"at": "2026-12-03"
+},
+"wallex:143336": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Recognition of a natural disaster for aid purposes; not a compliance rule.",
+"confidence": "medium",
+"at": "2026-12-03"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8802,
-"assessed": 8802,
+"in_scope": 8804,
+"assessed": 8804,
 "waiting": 0,
 "relevant": 657,
-"not_relevant": 7171,
+"not_relevant": 7173,
 "excluded_by_rule": 974,
-"this_run": 0,
+"this_run": 2,
 "last_run": {
 "eurlex": {
 "assessed": 0,
@@ -89975,7 +89993,7 @@
 "relevant": 0
 },
 "wallex": {
-"assessed": 0,
+"assessed": 2,
 "relevant": 0
 },
 "cass": {
@@ -90031,13 +90049,22 @@
 {
 "at": "2026-12-03T01:05:59+00:00",
 "by": {}
+},
+{
+"at": "2026-12-03T01:25:02+00:00",
+"by": {
+"wallex": {
+"assessed": 2,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 1006,
+"output_tokens": 254,
+"usd": 0.0002
 },
 "key_present": true,
 "updated": "2026-12-03",
