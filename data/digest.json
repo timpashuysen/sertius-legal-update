@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T10:28:20Z",
+ "updated": "2026-12-04T11:17:35Z",
  "items": [
   {
    "id": "d-eu-32026r1703",
@@ -46122,6 +46122,86 @@
    ],
    "by": "claude-sonnet-5-5",
    "written": "2026-12-03"
+  },
+  {
+   "id": "d-eu-52026pc1160",
+   "d": "2026-12-02",
+   "j": [
+    "EU"
+   ],
+   "t": "prop",
+   "s": "Proposal",
+   "k": [
+    "energy-climate"
+   ],
+   "h": "Commission proposes liquid fuels security-of-supply Regulation to replace Directive 2009/119/EC on oil stocks",
+   "a": "The Commission proposes a Regulation replacing Directive 2009/119/EC. It keeps the minimum emergency stock rule, lets renewable and low-carbon fuels count towards it, and adds risk assessments, crisis plans and rules on critical infrastructure.",
+   "b": "The proposal would apply to Member States and their competent authorities, central stockholding entities, liquid fuels undertakings (production, transport, distribution, supply, storage) and critical infrastructure operators. It covers oil products as well as renewable and low-carbon fuels, while military stocks stay outside its scope. The minimum emergency stock would remain at 90 days of average daily net imports or 61 days of inland consumption, whichever is greater. At least one third would have to be held in products other than crude oil, and renewable and low-carbon fuels would count if they can be blended or used directly. Stockholding obligations could be delegated to central stockholding entities or to other undertakings. Cross-border stocks and tickets (minimum three months) would have to be registered in the Commission's XEOS platform. Member States would have to draw up national risk assessments, including on ownership risks in critical infrastructure, and preparedness and response plans with three crisis levels (early warning, alarm, emergency), priority customers and biennial crisis simulations. Infrastructure operators would have to notify authorities in advance of a sale, closure or conversion. Risk assessments and plans are due 12 months after entry into force and every five years thereafter, and Directive 2009/119/EC would be repealed.",
+   "nl": [
+    "Commissie stelt verordening over bevoorradingszekerheid van vloeibare brandstoffen voor ter vervanging van Richtlijn 2009/119/EG",
+    "De Commissie stelt een verordening voor ter vervanging van Richtlijn 2009/119/EG. Ze behoudt de minimale noodvoorraadregel, laat hernieuwbare en koolstofarme brandstoffen meetellen en voegt risicobeoordelingen, crisisplannen en regels voor kritieke infrastructuur toe.",
+    "Het voorstel zou gelden voor de lidstaten en hun bevoegde autoriteiten, centrale voorraadentiteiten, ondernemingen voor vloeibare brandstoffen (productie, vervoer, distributie, levering, opslag) en exploitanten van kritieke infrastructuur. Het bestrijkt aardolieproducten en hernieuwbare en koolstofarme brandstoffen; militaire voorraden vallen erbuiten. De minimale noodvoorraad blijft 90 dagen van de gemiddelde dagelijkse nettoinvoer of 61 dagen van het binnenlands verbruik, naargelang welke hoeveelheid het grootst is. Minstens een derde moet worden aangehouden in andere producten dan ruwe aardolie, en hernieuwbare en koolstofarme brandstoffen tellen mee indien ze kunnen worden bijgemengd of rechtstreeks gebruikt. Voorraadverplichtingen kunnen worden gedelegeerd aan centrale voorraadentiteiten of aan andere ondernemingen. Grensoverschrijdende voorraden en tickets (minimumduur drie maanden) moeten worden geregistreerd in het XEOS-platform van de Commissie. De lidstaten moeten nationale risicobeoordelingen opstellen, ook over eigendomsrisico's bij kritieke infrastructuur, en paraatheids- en responsplannen met drie crisisniveaus (vroegtijdige waarschuwing, alarm, noodsituatie), prioritaire afnemers en tweejaarlijkse crisissimulaties. Exploitanten van infrastructuur moeten de autoriteiten vooraf informeren over verkoop, stopzetting of omschakeling. Risicobeoordelingen en plannen moeten 12 maanden na de inwerkingtreding worden ingediend en nadien om de vijf jaar worden bijgewerkt. Richtlijn 2009/119/EG zou worden ingetrokken."
+   ],
+   "fr": [
+    "La Commission propose un règlement sur la sécurité d'approvisionnement en combustibles liquides, remplaçant la directive 2009/119/CE",
+    "La Commission propose un règlement remplaçant la directive 2009/119/CE. Il maintient la règle du stock d'urgence minimal, admet les combustibles renouvelables et bas carbone dans le calcul et ajoute des évaluations des risques, des plans de crise et des règles sur les infrastructures critiques.",
+    "La proposition s'appliquerait aux États membres et à leurs autorités compétentes, aux entités centrales de stockage, aux entreprises de combustibles liquides (production, transport, distribution, fourniture, stockage) et aux exploitants d'infrastructures critiques. Elle couvre les produits pétroliers ainsi que les combustibles renouvelables et bas carbone, tandis que les stocks militaires restent hors de son champ. Le stock d'urgence minimal resterait de 90 jours d'importations nettes moyennes journalières ou de 61 jours de consommation intérieure, selon la quantité la plus élevée. Au moins un tiers devrait être détenu sous forme de produits autres que le pétrole brut, et les combustibles renouvelables et bas carbone seraient pris en compte s'ils peuvent être mélangés ou utilisés directement. Les obligations de stockage pourraient être déléguées à des entités centrales de stockage ou à d'autres entreprises. Les stocks transfrontaliers et les tickets (durée minimale de trois mois) devraient être enregistrés dans la plateforme XEOS de la Commission. Les États membres devraient établir des évaluations nationales des risques, y compris sur les risques liés à la propriété des infrastructures critiques, ainsi que des plans de préparation et de réaction comportant trois niveaux de crise (alerte précoce, alarme, urgence), des clients prioritaires et des simulations de crise biennales. Les exploitants d'infrastructures devraient informer les autorités à l'avance d'une vente, d'un arrêt ou d'une reconversion. Les évaluations des risques et les plans sont à remettre 12 mois après l'entrée en vigueur, puis tous les cinq ans, et la directive 2009/119/CE serait abrogée."
+   ],
+   "scope": "Proposal for a Regulation on the security of supply of liquid fuels, repealing Directive 2009/119/EC (COM(2026) 1160): Articles 1–17 (scope, responsibilities, risk assessment, preparedness plans, stockholding)",
+   "dates": {
+    "adopted": "2026-12-02"
+   },
+   "u": [
+    [
+     "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on the security of supply of liquid fuels, repealing Council Directi",
+     "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026PC1160"
+    ]
+   ],
+   "inbox": [
+    "eu:52026PC1160"
+   ],
+   "by": "claude-sonnet-5-5",
+   "written": "2026-12-04"
+  },
+  {
+   "id": "d-eu-52026pc1150",
+   "d": "2026-12-02",
+   "j": [
+    "EU"
+   ],
+   "t": "prop",
+   "s": "Proposal",
+   "k": [
+    "energy-climate"
+   ],
+   "h": "Commission proposes EU energy security Regulation for electricity and gas, replacing 2017/1938 and 2019/941",
+   "a": "The Commission proposes a single Regulation on energy security in the electricity and gas sectors, replacing the current gas security of supply and electricity risk-preparedness Regulations. It sets common planning, crisis-level and coordination rules and adds resilience requirements for critical energy infrastructure, including hydrogen.",
+   "b": "The proposal concerns electricity and gas undertakings, transmission and distribution system operators, regulatory and competent authorities and, for hydrogen, critical energy infrastructure protection, ownership risks and imports from third countries. It repeals Regulations (EU) 2017/1938 and (EU) 2019/941 and amends Regulations (EU) 2019/942 and (EU) 2024/1789. It introduces a common preparedness and response planning cycle of about two years, from high-level risk scenarios through Union-wide and regional crisis scenarios and risk assessments to national preparedness and response plans. Each Member State must designate a single competent authority for electricity and gas, and must identify protected customers. Regulators must draw up national implementation plans for the network codes on operational security. Non-market-based measures may be used only temporarily, in an emergency and as a last resort, and must be communicated to stakeholders, neighbouring Member States and the Commission. The proposal also defines 'resilience by design' (physical, cyber and climate-risk considerations in planning and investment of critical infrastructure), sets up Electricity and Gas Coordination Groups, and provides for joint exercises that include climate-risk scenarios. It is a Commission proposal of 2 December 2026 that still has to be adopted by the Parliament and the Council; the text available gives no entry-into-force date.",
+   "nl": [
+    "Commissie stelt EU-verordening energiezekerheid voor elektriciteit en gas voor, ter vervanging van 2017/1938 en 2019/941",
+    "De Commissie stelt één verordening voor over energiezekerheid in de elektriciteits- en gassector, ter vervanging van de huidige verordeningen over gasvoorzieningszekerheid en risicoparaatheid in de elektriciteitssector. Ze bevat gemeenschappelijke regels voor planning, crisisniveaus en coördinatie en voegt weerbaarheidsvereisten toe voor kritieke energie-infrastructuur, ook voor waterstof.",
+    "Het voorstel betreft elektriciteits- en gasbedrijven, transmissie- en distributiesysteembeheerders, regulerende en bevoegde autoriteiten en, voor waterstof, de bescherming van kritieke energie-infrastructuur, eigendomsrisico's en invoer uit derde landen. Het voorstel heft Verordeningen (EU) 2017/1938 en (EU) 2019/941 op en wijzigt Verordeningen (EU) 2019/942 en (EU) 2024/1789. Het voert een gemeenschappelijke planningscyclus voor paraatheid en respons in van ongeveer twee jaar, van risicoscenario's op hoog niveau via Uniebrede en regionale crisisscenario's en risicobeoordelingen tot nationale paraatheids- en responsplannen. Elke lidstaat moet één bevoegde autoriteit voor elektriciteit en gas aanwijzen en beschermde afnemers identificeren. Regulatoren moeten nationale uitvoeringsplannen opstellen voor de netcodes inzake operationele veiligheid. Niet-marktconforme maatregelen mogen alleen tijdelijk, in een noodsituatie en als laatste redmiddel worden gebruikt en moeten worden meegedeeld aan belanghebbenden, naburige lidstaten en de Commissie. Het voorstel definieert ook 'resilience by design' (fysieke, cyber- en klimaatrisico's bij planning en investering van kritieke infrastructuur), richt een Coördinatiegroep Elektriciteit en een Coördinatiegroep Gas op en voorziet in gezamenlijke oefeningen met klimaatrisicoscenario's. Het gaat om een voorstel van de Commissie van 2 december 2026 dat nog door het Parlement en de Raad moet worden aangenomen; de beschikbare tekst vermeldt geen datum van inwerkingtreding."
+   ],
+   "fr": [
+    "La Commission propose un règlement européen sur la sécurité énergétique (électricité, gaz) remplaçant 2017/1938 et 2019/941",
+    "La Commission propose un règlement unique sur la sécurité énergétique dans les secteurs de l'électricité et du gaz, qui remplace les règlements actuels sur la sécurité de l'approvisionnement en gaz et sur la préparation aux risques dans le secteur de l'électricité. Il fixe des règles communes de planification, de niveaux de crise et de coordination et ajoute des exigences de résilience pour les infrastructures énergétiques critiques, y compris l'hydrogène.",
+    "La proposition concerne les entreprises d'électricité et de gaz, les gestionnaires de réseau de transport et de distribution, les régulateurs et les autorités compétentes et, pour l'hydrogène, la protection des infrastructures énergétiques critiques, les risques liés à la propriété et les importations en provenance de pays tiers. Elle abroge les règlements (UE) 2017/1938 et (UE) 2019/941 et modifie les règlements (UE) 2019/942 et (UE) 2024/1789. Elle instaure un cycle commun de planification de la préparation et de la réponse d'environ deux ans, depuis des scénarios de risque de haut niveau jusqu'aux plans nationaux de préparation et de réponse, en passant par des scénarios de crise et des évaluations des risques à l'échelle de l'Union et régionale. Chaque État membre doit désigner une autorité compétente unique pour l'électricité et le gaz et identifier les clients protégés. Les régulateurs doivent établir des plans nationaux de mise en œuvre des codes de réseau relatifs à la sécurité opérationnelle. Les mesures non fondées sur le marché ne peuvent être utilisées que temporairement, en situation d'urgence et en dernier recours, et doivent être communiquées aux parties prenantes, aux États membres voisins et à la Commission. La proposition définit aussi la « résilience dès la conception » (risques physiques, cyber et climatiques dans la planification et l'investissement des infrastructures critiques), crée un groupe de coordination pour l'électricité et un groupe de coordination pour le gaz et prévoit des exercices conjoints comportant des scénarios de risques climatiques. Il s'agit d'une proposition de la Commission du 2 décembre 2026, qui doit encore être adoptée par le Parlement et le Conseil ; le texte disponible ne mentionne pas de date d'entrée en vigueur."
+   ],
+   "scope": "Proposal for a Regulation on strengthening energy security in the electricity and gas sectors (COM(2026) 1150), repealing Regulations (EU) 2017/1938 and 2019/941 and amending Regulations (EU) 2019/942 and 2024/1789",
+   "dates": {
+    "published": "2026-12-02"
+   },
+   "u": [
+    [
+     "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on strengthening energy security in the electricity and gas sectors,",
+     "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026PC1150"
+    ]
+   ],
+   "inbox": [
+    "eu:52026PC1150"
+   ],
+   "by": "claude-sonnet-5-5",
+   "written": "2026-12-04"
   }
  ]
 }

@@ -90401,7 +90401,8 @@
 ],
 "reason": "Proposal on liquid fuel security of supply, stockholding rules; energy security, marginal environmental link.",
 "confidence": "medium",
-"at": "2026-12-04"
+"at": "2026-12-04",
+"written": "d-eu-52026pc1160"
 },
 "eu:52026PC1150": {
 "v": 4,
@@ -90412,7 +90413,8 @@
 ],
 "reason": "Proposal on electricity and gas supply security; energy regulation with some climate relevance.",
 "confidence": "medium",
-"at": "2026-12-04"
+"at": "2026-12-04",
+"written": "d-eu-52026pc1150"
 },
 "eu:32026D2690": {
 "v": 4,
@@ -90458,21 +90460,56 @@
 "reason": "Interpol border security cooperation agreement signature; border management.",
 "confidence": "high",
 "at": "2026-12-04"
+},
+"eu:62025TJ0493_INF": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-04"
+},
+"eu:62025TJ0468_INF": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-04"
+},
+"eu:62025TJ0119_INF": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-04"
+},
+"eu:62024TJ0355_INF": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-04"
+},
+"eu:62022TJ0593_INF": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-04"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8853,
-"assessed": 8853,
+"in_scope": 8858,
+"assessed": 8858,
 "waiting": 0,
 "relevant": 662,
 "not_relevant": 7215,
-"excluded_by_rule": 976,
-"this_run": 20,
+"excluded_by_rule": 981,
+"this_run": 5,
 "last_run": {
 "eurlex": {
-"assessed": 20,
-"relevant": 2
+"assessed": 5,
+"relevant": 0
 },
 "codex": {
 "assessed": 0,
@@ -90655,28 +90692,37 @@
 "relevant": 2
 }
 }
+},
+{
+"at": "2026-12-04T11:16:46+00:00",
+"by": {
+"eurlex": {
+"assessed": 5,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
-"calls": 1,
-"input_tokens": 3907,
-"output_tokens": 2018,
-"usd": 0.0014
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0
 },
 "key_present": true,
 "updated": "2026-12-04",
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 0,
+"this_run": 2,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 4,
+"waiting": 2,
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 2,
+"input_tokens": 27797,
+"output_tokens": 7762,
+"usd": 0.1332
 },
 "updated": "2026-12-04"
 },
