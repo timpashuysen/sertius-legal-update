@@ -1,10 +1,11 @@
 {
- "ran": "2026-12-04T02:34:50+00:00",
+ "ran": "2026-12-04T02:54:47+00:00",
  "sources": {
   "eurlex": {
-   "ok": false,
-   "error": "TimeoutError('The read operation timed out')",
-   "seconds": 180.4
+   "ok": true,
+   "matched": 566,
+   "backfilled_to": "2026-12-01",
+   "seconds": 258.6
   },
   "gwh": {
    "ok": true,
@@ -15,7 +16,7 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 12.5
+   "seconds": 9.5
   },
   "codex": {
    "ok": true,
@@ -23,16 +24,16 @@
    "read": 4000,
    "matched": 2696,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 29.4
+   "seconds": 25.3
   },
   "wallex": {
    "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 65,
+   "errors": 56,
    "next_new_id": 143337,
    "known_ids_left": 0,
-   "seconds": 352.7
+   "seconds": 312.7
   },
   "staatsblad": {
    "ok": true,
@@ -41,12 +42,12 @@
    "backfilled_to": "2026-12-04",
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
-   "seconds": 15.3
+   "seconds": 14.0
   },
   "council": {
    "ok": true,
    "matched": 0,
-   "seconds": 0.5
+   "seconds": 0.6
   },
   "rvvb": {
    "ok": true,
@@ -60,29 +61,29 @@
     "finished": true,
     "updated": "2026-12-03T21:07:21Z"
    },
-   "seconds": 0.1
+   "seconds": 0.2
   },
   "rvs": {
    "ok": true,
    "new": 0,
    "kept": 2296,
    "summary": {
-    "next": 268517,
+    "next": 268537,
     "read": 2755,
     "kept": 2296,
     "caught_up": true,
     "blocked": false,
     "skipped": 0,
-    "last_error": "<urlopen error timed out> at 268516",
-    "updated": "2026-12-04T02:34:50Z"
+    "last_error": "<urlopen error timed out> at 268536",
+    "updated": "2026-12-04T02:54:47Z"
    },
-   "seconds": 0.9
+   "seconds": 1.2
   },
   "cass": {
    "ok": true,
    "listed": 145,
    "new": 0,
-   "seconds": 1.3
+   "seconds": 0.9
   },
   "editorial": {
    "ok": true,
@@ -90,7 +91,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 20.0
+   "seconds": 17.3
   }
  },
  "not_collected": {
@@ -151,10 +152,6 @@
   "rvvb": 0
  },
  "recent": [
-  {
-   "ran": "2026-12-03T02:53:33+00:00",
-   "new": {}
-  },
   {
    "ran": "2026-12-03T03:18:51+00:00",
    "new": {}
@@ -276,6 +273,10 @@
   },
   {
    "ran": "2026-12-04T02:34:50+00:00",
+   "new": {}
+  },
+  {
+   "ran": "2026-12-04T02:54:47+00:00",
    "new": {}
   }
  ],
