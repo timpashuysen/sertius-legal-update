@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-04T01:14:00+00:00",
+ "ran": "2026-12-04T01:33:38+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
    "matched": 566,
    "backfilled_to": "2026-12-01",
-   "seconds": 310.5
+   "seconds": 273.5
   },
   "gwh": {
    "ok": true,
@@ -16,7 +16,7 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 9.5
+   "seconds": 12.7
   },
   "codex": {
    "ok": true,
@@ -24,16 +24,16 @@
    "read": 4000,
    "matched": 2696,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 33.5
+   "seconds": 30.3
   },
   "wallex": {
    "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 64,
+   "errors": 56,
    "next_new_id": 143337,
    "known_ids_left": 0,
-   "seconds": 360.9
+   "seconds": 312.5
   },
   "staatsblad": {
    "ok": true,
@@ -42,7 +42,7 @@
    "backfilled_to": "2026-12-04",
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
-   "seconds": 13.9
+   "seconds": 15.2
   },
   "council": {
    "ok": true,
@@ -68,22 +68,22 @@
    "new": 0,
    "kept": 2296,
    "summary": {
-    "next": 268579,
+    "next": 268477,
     "read": 2755,
     "kept": 2296,
     "caught_up": true,
     "blocked": false,
     "skipped": 0,
-    "last_error": "<urlopen error timed out> at 268578",
-    "updated": "2026-12-04T01:14:00Z"
+    "last_error": "<urlopen error timed out> at 268593",
+    "updated": "2026-12-04T01:33:38Z"
    },
-   "seconds": 0.9
+   "seconds": 0.6
   },
   "cass": {
    "ok": true,
    "listed": 145,
    "new": 0,
-   "seconds": 0.9
+   "seconds": 1.3
   },
   "editorial": {
    "ok": true,
@@ -91,7 +91,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 17.7
+   "seconds": 19.2
   }
  },
  "not_collected": {
@@ -152,10 +152,6 @@
   "rvvb": 0
  },
  "recent": [
-  {
-   "ran": "2026-12-03T01:38:14+00:00",
-   "new": {}
-  },
   {
    "ran": "2026-12-03T01:58:12+00:00",
    "new": {}
@@ -277,6 +273,10 @@
   },
   {
    "ran": "2026-12-04T01:14:00+00:00",
+   "new": {}
+  },
+  {
+   "ran": "2026-12-04T01:33:38+00:00",
    "new": {}
   }
  ],
