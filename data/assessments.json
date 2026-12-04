@@ -90274,21 +90274,205 @@
 "reason": "Amends GP (huisartsen) zones; health care, not environmental.",
 "confidence": "high",
 "at": "2026-12-04"
+},
+"eu:32026D2003R(01)": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Corrigendum on radio equipment harmonised standards; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32025R2653R(01)": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Corrigendum on EU budget and defence investment; not environmental.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32025R1914R(01)": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Corrigendum on cohesion fund programme adjustments; funding rules, not environmental compliance.",
+"confidence": "medium",
+"at": "2026-12-04"
+},
+"eu:32018R0858R(10)": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Corrigendum on motor vehicle type approval; vehicle rules are out of scope.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026R2657": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Fishing quota deductions; fisheries quotas are out of scope.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026R2656": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Countervailing duty on thermal paper imports; trade measure.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026R2650": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Countervailing duty on tyre imports; trade measure.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026D2705": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Defence products derogation for Ukraine financial assistance; not environmental.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026D2700": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "CFSP mission decision on EUMM Georgia; foreign policy.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026D2693": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Emergency animal health measures for sheep pox in Romania.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026D2691": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Emergency animal health measures for peste des petits ruminants in Romania.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026D2689": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Appointment of a naval operation commander; defence.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026D2687": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Amendment to European Security and Defence College decision; education.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:52026PC1160": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"energy-climate"
+],
+"reason": "Proposal on liquid fuel security of supply, stockholding rules; energy security, marginal environmental link.",
+"confidence": "medium",
+"at": "2026-12-04"
+},
+"eu:52026PC1150": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"energy-climate"
+],
+"reason": "Proposal on electricity and gas supply security; energy regulation with some climate relevance.",
+"confidence": "medium",
+"at": "2026-12-04"
+},
+"eu:32026D2690": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Council position on olive oil trade standard at International Olive Council; food standards.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026D2681": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Appointment of Committee of the Regions member; institutional.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026D2679": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Appointment of Committee of the Regions members; institutional.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026D2674": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Interpol law enforcement cooperation agreement signature; criminal justice.",
+"confidence": "high",
+"at": "2026-12-04"
+},
+"eu:32026D2673": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Interpol border security cooperation agreement signature; border management.",
+"confidence": "high",
+"at": "2026-12-04"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8833,
-"assessed": 8833,
+"in_scope": 8853,
+"assessed": 8853,
 "waiting": 0,
-"relevant": 660,
-"not_relevant": 7197,
+"relevant": 662,
+"not_relevant": 7215,
 "excluded_by_rule": 976,
-"this_run": 0,
+"this_run": 20,
 "last_run": {
 "eurlex": {
-"assessed": 0,
-"relevant": 0
+"assessed": 20,
+"relevant": 2
 },
 "codex": {
 "assessed": 0,
@@ -90324,10 +90508,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-03T09:40:01+00:00",
-"by": {}
-},
 {
 "at": "2026-12-03T11:19:45+00:00",
 "by": {}
@@ -90466,13 +90646,22 @@
 {
 "at": "2026-12-04T09:32:39+00:00",
 "by": {}
+},
+{
+"at": "2026-12-04T10:28:20+00:00",
+"by": {
+"eurlex": {
+"assessed": 20,
+"relevant": 2
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 3907,
+"output_tokens": 2018,
+"usd": 0.0014
 },
 "key_present": true,
 "updated": "2026-12-04",
@@ -90482,7 +90671,7 @@
 "this_run": 0,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 2,
+"waiting": 4,
 "api": {
 "calls": 0,
 "input_tokens": 0,
