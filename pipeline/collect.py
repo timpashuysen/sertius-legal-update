@@ -311,7 +311,12 @@ def collect_wallex(state, items, budget=420, chunk=90, ahead=180):
     state["wallex_old"] = sorted(old)
     state["wallex_known_left"] = len(todo)
     lo = len(todo)
-    return {"ok": ok or kept > 0, "probed": probed, "matched": kept, "errors": errs,
+    # Numbers past the newest act do not exist yet and often answer with an error instead of "not found".
+    # So errors there do not mean the source is down: that is decided by asking for an act known to exist.
+    up = ok or kept > 0
+    if not up and hi > WALLEX_SEED:
+        up = wallex_one(hi - 1)[1] != "err"
+    return {"ok": up, "probed": probed, "matched": kept, "errors": errs,
             "next_new_id": state.get("wallex_hi", hi), "known_ids_left": state.get("wallex_known_left")}
 
 
@@ -1005,9 +1010,16 @@ def main():
     status["new_by_source"] = new_by
     # the same per run for the last 24 hours, so the status page can add them up
     try:
-        recent = json.loads((DATA / "status.json").read_text("utf-8")).get("recent", [])
+        previous = json.loads((DATA / "status.json").read_text("utf-8"))
     except Exception:
-        recent = []
+        previous = {}
+    recent = previous.get("recent", [])
+    # a source that fails keeps the moment it first failed, and how many runs in a row, until it works again
+    for src, r in status["sources"].items():
+        if isinstance(r, dict) and not r.get("ok", True):
+            was = previous.get("sources", {}).get(src, {})
+            r["failing_since"] = was.get("failing_since") or status["ran"]
+            r["failed_runs"] = int(was.get("failed_runs", 0)) + 1
     cut = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=24)).isoformat(timespec="seconds")
     status["recent"] = [r for r in recent if r.get("ran", "") >= cut] + [{"ran": status["ran"], "new": {k: v for k, v in new_by.items() if v}}]
     # per source: the date of the newest publication on file, and how many of the current scope
