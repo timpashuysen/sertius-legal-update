@@ -90537,20 +90537,29 @@
 "by": "rule",
 "reason": "summary of a judgment that is listed itself",
 "at": "2026-12-04"
+},
+"eu:52026PC1166": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU research area regulation; no environmental compliance rules.",
+"confidence": "high",
+"at": "2026-12-04"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8864,
-"assessed": 8864,
+"in_scope": 8865,
+"assessed": 8865,
 "waiting": 0,
 "relevant": 662,
-"not_relevant": 7215,
+"not_relevant": 7216,
 "excluded_by_rule": 987,
-"this_run": 0,
+"this_run": 1,
 "last_run": {
 "eurlex": {
-"assessed": 0,
+"assessed": 1,
 "relevant": 0
 },
 "council": {
@@ -90587,10 +90596,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-03T20:10:20+00:00",
-"by": {}
-},
 {
 "at": "2026-12-03T21:52:52+00:00",
 "by": {
@@ -90747,13 +90752,22 @@
 {
 "at": "2026-12-04T20:07:01+00:00",
 "by": {}
+},
+{
+"at": "2026-12-04T21:07:07+00:00",
+"by": {
+"eurlex": {
+"assessed": 1,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 935,
+"output_tokens": 57,
+"usd": 0.0001
 },
 "key_present": true,
 "updated": "2026-12-04",
