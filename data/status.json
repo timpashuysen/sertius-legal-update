@@ -1,11 +1,12 @@
 {
- "ran": "2026-12-04T11:19:50+00:00",
+ "ran": "2026-12-04T12:55:38+00:00",
  "sources": {
   "eurlex": {
-   "ok": true,
-   "matched": 606,
-   "backfilled_to": "2026-12-01",
-   "seconds": 133.5
+   "ok": false,
+   "error": "<HTTPError 502: 'Bad Gateway'>",
+   "seconds": 0.4,
+   "failing_since": "2026-12-04T12:55:38+00:00",
+   "failed_runs": 1
   },
   "gwh": {
    "ok": true,
@@ -16,7 +17,7 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 9.3
+   "seconds": 9.4
   },
   "codex": {
    "ok": true,
@@ -24,18 +25,18 @@
    "read": 4000,
    "matched": 2696,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 24.8
+   "seconds": 26.3
   },
   "wallex": {
    "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 48,
+   "errors": 60,
    "next_new_id": 143337,
    "known_ids_left": 0,
-   "seconds": 295.0,
+   "seconds": 350.1,
    "failing_since": "2026-12-04T11:19:50+00:00",
-   "failed_runs": 1
+   "failed_runs": 2
   },
   "staatsblad": {
    "ok": true,
@@ -44,7 +45,7 @@
    "backfilled_to": "2026-12-04",
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
-   "seconds": 14.3
+   "seconds": 14.0
   },
   "council": {
    "ok": true,
@@ -79,7 +80,7 @@
     "last_error": "<urlopen error timed out> at 268486",
     "updated": "2026-12-04T03:55:13Z"
    },
-   "seconds": 1.1
+   "seconds": 0.9
   },
   "cass": {
    "ok": true,
@@ -154,12 +155,6 @@
   "rvvb": 0
  },
  "recent": [
-  {
-   "ran": "2026-12-03T12:59:52+00:00",
-   "new": {
-    "eurlex": 16
-   }
-  },
   {
    "ran": "2026-12-03T14:45:02+00:00",
    "new": {}
@@ -291,6 +286,10 @@
   },
   {
    "ran": "2026-12-04T11:19:50+00:00",
+   "new": {}
+  },
+  {
+   "ran": "2026-12-04T12:55:38+00:00",
    "new": {}
   }
  ],
