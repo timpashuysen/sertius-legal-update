@@ -90505,10 +90505,10 @@
 "relevant": 662,
 "not_relevant": 7215,
 "excluded_by_rule": 981,
-"this_run": 5,
+"this_run": 0,
 "last_run": {
 "eurlex": {
-"assessed": 5,
+"assessed": 0,
 "relevant": 0
 },
 "codex": {
@@ -90545,10 +90545,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-03T11:19:45+00:00",
-"by": {}
-},
 {
 "at": "2026-12-03T13:10:49+00:00",
 "by": {
@@ -90701,6 +90697,10 @@
 "relevant": 0
 }
 }
+},
+{
+"at": "2026-12-04T11:28:06+00:00",
+"by": {}
 }
 ],
 "api": {
@@ -90714,15 +90714,15 @@
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 2,
+"this_run": 0,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
 "waiting": 2,
 "api": {
-"calls": 2,
-"input_tokens": 27797,
-"output_tokens": 7762,
-"usd": 0.1332
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0
 },
 "updated": "2026-12-04"
 },
