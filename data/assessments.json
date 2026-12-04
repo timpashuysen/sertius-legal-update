@@ -90547,10 +90547,10 @@
 "relevant": 662,
 "not_relevant": 7215,
 "excluded_by_rule": 987,
-"this_run": 6,
+"this_run": 0,
 "last_run": {
 "eurlex": {
-"assessed": 6,
+"assessed": 0,
 "relevant": 0
 },
 "codex": {
@@ -90587,10 +90587,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-03T14:58:10+00:00",
-"by": {}
-},
 {
 "at": "2026-12-03T16:41:47+00:00",
 "by": {}
@@ -90747,6 +90743,10 @@
 "relevant": 0
 }
 }
+},
+{
+"at": "2026-12-04T16:37:46+00:00",
+"by": {}
 }
 ],
 "api": {
