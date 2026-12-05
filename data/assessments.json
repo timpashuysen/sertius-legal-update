@@ -90568,7 +90568,8 @@
 ],
 "reason": "Amends Flemish environmental policy and waste decrees, implements EU rules, strengthens asbestos phase-out.",
 "confidence": "high",
-"at": "2026-12-05"
+"at": "2026-12-05",
+"written": "d-codex-1042530"
 }
 },
 "summary": {
@@ -90579,7 +90580,7 @@
 "relevant": 663,
 "not_relevant": 7217,
 "excluded_by_rule": 987,
-"this_run": 2,
+"this_run": 0,
 "last_run": {
 "eurlex": {
 "assessed": 0,
@@ -90590,8 +90591,8 @@
 "relevant": 0
 },
 "codex": {
-"assessed": 2,
-"relevant": 1
+"assessed": 0,
+"relevant": 0
 },
 "gwh": {
 "assessed": 0,
@@ -90619,15 +90620,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-04T00:19:27+00:00",
-"by": {
-"codex": {
-"assessed": 2,
-"relevant": 0
-}
-}
-},
 {
 "at": "2026-12-04T00:42:30+00:00",
 "by": {}
@@ -90780,28 +90772,32 @@
 "relevant": 1
 }
 }
+},
+{
+"at": "2026-12-05T00:39:55+00:00",
+"by": {}
 }
 ],
 "api": {
-"calls": 1,
-"input_tokens": 1000,
-"output_tokens": 442,
-"usd": 0.0003
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0
 },
 "key_present": true,
 "updated": "2026-12-05",
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 0,
+"this_run": 1,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 3,
+"waiting": 2,
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 19071,
+"output_tokens": 4903,
+"usd": 0.0872
 },
 "updated": "2026-12-05"
 },
