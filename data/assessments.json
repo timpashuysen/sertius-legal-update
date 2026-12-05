@@ -90546,17 +90546,40 @@
 "reason": "EU research area regulation; no environmental compliance rules.",
 "confidence": "high",
 "at": "2026-12-04"
+},
+"codex:1042531": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Housing decree amendments; no clear environmental compliance rules in the title.",
+"confidence": "medium",
+"at": "2026-12-05"
+},
+"codex:1042530": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"environmental-law",
+"permitting",
+"environmental-safety",
+"circular-products"
+],
+"reason": "Amends Flemish environmental policy and waste decrees, implements EU rules, strengthens asbestos phase-out.",
+"confidence": "high",
+"at": "2026-12-05"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8865,
-"assessed": 8865,
+"in_scope": 8867,
+"assessed": 8867,
 "waiting": 0,
-"relevant": 662,
-"not_relevant": 7216,
+"relevant": 663,
+"not_relevant": 7217,
 "excluded_by_rule": 987,
-"this_run": 0,
+"this_run": 2,
 "last_run": {
 "eurlex": {
 "assessed": 0,
@@ -90567,8 +90590,8 @@
 "relevant": 0
 },
 "codex": {
-"assessed": 0,
-"relevant": 0
+"assessed": 2,
+"relevant": 1
 },
 "gwh": {
 "assessed": 0,
@@ -90596,10 +90619,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-04T00:01:57+00:00",
-"by": {}
-},
 {
 "at": "2026-12-04T00:19:27+00:00",
 "by": {
@@ -90752,30 +90771,39 @@
 {
 "at": "2026-12-04T23:56:29+00:00",
 "by": {}
+},
+{
+"at": "2026-12-05T00:18:44+00:00",
+"by": {
+"codex": {
+"assessed": 2,
+"relevant": 1
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 1000,
+"output_tokens": 442,
+"usd": 0.0003
 },
 "key_present": true,
-"updated": "2026-12-04",
+"updated": "2026-12-05",
 "rulings_to_rescreen": 0
 },
 "writer": {
 "this_run": 0,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 2,
+"waiting": 3,
 "api": {
 "calls": 0,
 "input_tokens": 0,
 "output_tokens": 0,
 "usd": 0.0
 },
-"updated": "2026-12-04"
+"updated": "2026-12-05"
 },
 "writer_v": 2,
 "rulings_reset": 228
