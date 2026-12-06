@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-06T04:00:00+00:00",
+ "ran": "2026-12-06T04:15:06+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
    "matched": 453,
    "backfilled_to": "2026-12-01",
-   "seconds": 61.3
+   "seconds": 152.0
   },
   "gwh": {
    "ok": true,
@@ -16,7 +16,7 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 13.1
+   "seconds": 8.8
   },
   "codex": {
    "ok": true,
@@ -24,18 +24,16 @@
    "read": 4000,
    "matched": 2698,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 31.2
+   "seconds": 26.4
   },
   "wallex": {
-   "ok": false,
+   "ok": true,
    "probed": 180,
    "matched": 0,
-   "errors": 54,
+   "errors": 29,
    "next_new_id": 143337,
    "known_ids_left": 0,
-   "seconds": 324.2,
-   "failing_since": "2026-12-06T04:00:00+00:00",
-   "failed_runs": 1
+   "seconds": 178.1
   },
   "staatsblad": {
    "ok": true,
@@ -44,12 +42,12 @@
    "backfilled_to": "2026-12-07",
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
-   "seconds": 15.3
+   "seconds": 14.6
   },
   "council": {
    "ok": true,
    "matched": 1,
-   "seconds": 0.3
+   "seconds": 0.1
   },
   "rvvb": {
    "ok": true,
@@ -79,13 +77,13 @@
     "last_error": "",
     "updated": "2026-12-06T04:00:00Z"
    },
-   "seconds": 0.9
+   "seconds": 1.1
   },
   "cass": {
    "ok": true,
    "listed": 145,
    "new": 0,
-   "seconds": 1.5
+   "seconds": 1.2
   },
   "editorial": {
    "ok": true,
@@ -93,7 +91,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 22.1
+   "seconds": 18.7
   }
  },
  "not_collected": {
@@ -154,10 +152,6 @@
   "rvvb": 0
  },
  "recent": [
-  {
-   "ran": "2026-12-05T04:09:28+00:00",
-   "new": {}
-  },
   {
    "ran": "2026-12-05T05:49:19+00:00",
    "new": {}
@@ -264,6 +258,10 @@
   },
   {
    "ran": "2026-12-06T04:00:00+00:00",
+   "new": {}
+  },
+  {
+   "ran": "2026-12-06T04:15:06+00:00",
    "new": {}
   }
  ],
