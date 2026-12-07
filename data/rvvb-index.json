@@ -20480,18 +20480,18 @@
 }
 },
 "list": {
-"page": 0,
-"jump": 0,
-"done": false,
+"page": 999,
+"jump": 1,
+"done": true,
 "walk": 0,
-"walked_at": 1796580249.9237406
+"walked_at": 1796659497.3627791
 },
 "summary": {
 "names": 3570,
 "read": 3570,
 "kept": 883,
-"list_done": false,
-"finished": false,
-"updated": "2026-12-06T18:04:09Z"
+"list_done": true,
+"finished": true,
+"updated": "2026-12-07T16:04:57Z"
 }
 }
