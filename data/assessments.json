@@ -90597,24 +90597,42 @@
 "reason": "Ruling on execution of a European arrest warrant; criminal procedure, not environmental law.",
 "confidence": "high",
 "at": "2026-12-07"
+},
+"eu:52026PC0659": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Trade Agreement rules-of-origin position on battery accounting; trade, not environmental compliance.",
+"confidence": "medium",
+"at": "2026-12-07"
+},
+"eu:32026D06409": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Appointment of Europol's Executive Director; police cooperation, not environmental rules.",
+"confidence": "high",
+"at": "2026-12-07"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8870,
-"assessed": 8870,
+"in_scope": 8872,
+"assessed": 8872,
 "waiting": 0,
 "relevant": 663,
-"not_relevant": 7220,
+"not_relevant": 7222,
 "excluded_by_rule": 987,
-"this_run": 0,
+"this_run": 2,
 "last_run": {
 "council": {
 "assessed": 0,
 "relevant": 0
 },
 "eurlex": {
-"assessed": 0,
+"assessed": 2,
 "relevant": 0
 },
 "codex": {
@@ -90647,14 +90665,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-06T13:08:40+00:00",
-"by": {}
-},
-{
-"at": "2026-12-06T13:44:06+00:00",
-"by": {}
-},
 {
 "at": "2026-12-06T14:48:54+00:00",
 "by": {}
@@ -90787,13 +90797,22 @@
 {
 "at": "2026-12-07T13:06:27+00:00",
 "by": {}
+},
+{
+"at": "2026-12-07T14:48:48+00:00",
+"by": {
+"eurlex": {
+"assessed": 2,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 1054,
+"output_tokens": 342,
+"usd": 0.0003
 },
 "key_present": true,
 "updated": "2026-12-07",
