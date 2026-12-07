@@ -44,17 +44,17 @@
 "https://www.lexgo.be": {
 "checked": "2026-12-07",
 "ok": true,
-"listed": 47,
+"listed": 45,
 "matched": 0,
 "how": "feed",
 "last_ok": "2026-12-07"
 },
 "https://www.uvcw.be": {
 "checked": "2026-12-07",
-"ok": true,
-"listed": 2506,
-"matched": 2,
-"how": "feed",
+"ok": false,
+"listed": 0,
+"matched": 0,
+"error": "URLError(TimeoutError('timed out'))",
 "last_ok": "2026-12-07"
 }
 },
