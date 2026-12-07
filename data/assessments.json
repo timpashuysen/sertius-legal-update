@@ -90570,28 +90570,59 @@
 "confidence": "high",
 "at": "2026-12-05",
 "written": "d-codex-1042530"
+},
+"council:153051": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Plant reproductive material rules are agricultural seed law, outside the listed environmental topics.",
+"confidence": "high",
+"at": "2026-12-07"
+},
+"cass:P.26.0638.F": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Criminal court ruling on encrypted-communication evidence; concerns criminal law, not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-07"
+},
+"cass:P.23.1516.F": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Ruling on execution of a European arrest warrant; criminal procedure, not environmental law.",
+"confidence": "high",
+"at": "2026-12-07"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8867,
-"assessed": 8867,
+"in_scope": 8870,
+"assessed": 8870,
 "waiting": 0,
 "relevant": 663,
-"not_relevant": 7217,
+"not_relevant": 7220,
 "excluded_by_rule": 987,
-"this_run": 0,
+"this_run": 3,
 "last_run": {
-"eurlex": {
-"assessed": 0,
+"council": {
+"assessed": 1,
 "relevant": 0
 },
-"council": {
+"eurlex": {
 "assessed": 0,
 "relevant": 0
 },
 "codex": {
 "assessed": 0,
+"relevant": 0
+},
+"cass": {
+"assessed": 2,
 "relevant": 0
 },
 "gwh": {
@@ -90610,24 +90641,12 @@
 "assessed": 0,
 "relevant": 0
 },
-"cass": {
-"assessed": 0,
-"relevant": 0
-},
 "rvvb": {
 "assessed": 0,
 "relevant": 0
 }
 },
 "recent": [
-{
-"at": "2026-12-06T07:54:04+00:00",
-"by": {}
-},
-{
-"at": "2026-12-06T09:33:15+00:00",
-"by": {}
-},
 {
 "at": "2026-12-06T11:23:51+00:00",
 "by": {}
@@ -90751,13 +90770,26 @@
 {
 "at": "2026-12-07T07:46:32+00:00",
 "by": {}
+},
+{
+"at": "2026-12-07T09:33:39+00:00",
+"by": {
+"council": {
+"assessed": 1,
+"relevant": 0
+},
+"cass": {
+"assessed": 2,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 1245,
+"output_tokens": 318,
+"usd": 0.0003
 },
 "key_present": true,
 "updated": "2026-12-07",
