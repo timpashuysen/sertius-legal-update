@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-08T23:02:25+00:00",
+ "ran": "2026-12-08T23:22:54+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
    "matched": 552,
    "backfilled_to": "2026-12-01",
-   "seconds": 118.9
+   "seconds": 34.6
   },
   "gwh": {
    "ok": true,
@@ -16,7 +16,7 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 6.7
+   "seconds": 7.2
   },
   "codex": {
    "ok": true,
@@ -24,18 +24,18 @@
    "read": 4000,
    "matched": 2698,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 25.9
+   "seconds": 25.2
   },
   "wallex": {
    "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 67,
+   "errors": 53,
    "next_new_id": 143574,
    "known_ids_left": 0,
-   "seconds": 392.1,
+   "seconds": 308.4,
    "failing_since": "2026-12-08T23:02:25+00:00",
-   "failed_runs": 1
+   "failed_runs": 2
   },
   "staatsblad": {
    "ok": true,
@@ -44,12 +44,12 @@
    "backfilled_to": "2026-12-08",
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
-   "seconds": 17.3
+   "seconds": 17.1
   },
   "council": {
    "ok": true,
    "matched": 3,
-   "seconds": 0.7
+   "seconds": 0.4
   },
   "rvvb": {
    "ok": true,
@@ -63,23 +63,23 @@
     "finished": true,
     "updated": "2026-12-08T14:04:05Z"
    },
-   "seconds": 0.1
+   "seconds": 0.2
   },
   "rvs": {
    "ok": true,
    "new": 0,
    "kept": 2296,
    "summary": {
-    "next": 268577,
+    "next": 268588,
     "read": 2755,
     "kept": 2296,
     "caught_up": true,
     "blocked": false,
     "skipped": 0,
-    "last_error": "<urlopen error timed out> at 268574",
-    "updated": "2026-12-08T23:02:24Z"
+    "last_error": "<urlopen error timed out> at 268587",
+    "updated": "2026-12-08T23:22:54Z"
    },
-   "seconds": 0.7
+   "seconds": 1.2
   },
   "cass": {
    "ok": true,
@@ -93,7 +93,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 22.9
+   "seconds": 16.4
   }
  },
  "not_collected": {
@@ -154,10 +154,6 @@
   "rvvb": 0
  },
  "recent": [
-  {
-   "ran": "2026-12-07T23:27:43+00:00",
-   "new": {}
-  },
   {
    "ran": "2026-12-07T23:47:51+00:00",
    "new": {}
@@ -291,6 +287,10 @@
   },
   {
    "ran": "2026-12-08T23:02:25+00:00",
+   "new": {}
+  },
+  {
+   "ran": "2026-12-08T23:22:54+00:00",
    "new": {}
   }
  ],
