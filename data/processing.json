@@ -1,20 +1,20 @@
 {
  "assessment": {
   "scope_from": "2026-01-01",
-  "in_scope": 8885,
-  "assessed": 8885,
+  "in_scope": 8886,
+  "assessed": 8886,
   "waiting": 0,
   "relevant": 664,
   "not_relevant": 7234,
-  "excluded_by_rule": 987,
-  "this_run": 0,
+  "excluded_by_rule": 988,
+  "this_run": 1,
   "last_run": {
    "council": {
     "assessed": 0,
     "relevant": 0
    },
    "eurlex": {
-    "assessed": 0,
+    "assessed": 1,
     "relevant": 0
    },
    "codex": {
@@ -47,19 +47,6 @@
    }
   },
   "recent": [
-   {
-    "at": "2026-12-07T14:48:48+00:00",
-    "by": {
-     "eurlex": {
-      "assessed": 2,
-      "relevant": 0
-     }
-    }
-   },
-   {
-    "at": "2026-12-07T15:50:27+00:00",
-    "by": {}
-   },
    {
     "at": "2026-12-07T16:33:16+00:00",
     "by": {}
@@ -207,6 +194,15 @@
    {
     "at": "2026-12-08T14:46:21+00:00",
     "by": {}
+   },
+   {
+    "at": "2026-12-08T16:26:55+00:00",
+    "by": {
+     "eurlex": {
+      "assessed": 1,
+      "relevant": 0
+     }
+    }
    }
   ],
   "api": {
