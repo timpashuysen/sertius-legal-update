@@ -1,16 +1,16 @@
 {
  "assessment": {
   "scope_from": "2026-01-01",
-  "in_scope": 8883,
-  "assessed": 8883,
+  "in_scope": 8884,
+  "assessed": 8884,
   "waiting": 0,
   "relevant": 664,
-  "not_relevant": 7232,
+  "not_relevant": 7233,
   "excluded_by_rule": 987,
-  "this_run": 7,
+  "this_run": 1,
   "last_run": {
    "eurlex": {
-    "assessed": 6,
+    "assessed": 0,
     "relevant": 0
    },
    "council": {
@@ -25,6 +25,10 @@
     "assessed": 0,
     "relevant": 0
    },
+   "wallex": {
+    "assessed": 1,
+    "relevant": 0
+   },
    "gwh": {
     "assessed": 0,
     "relevant": 0
@@ -37,29 +41,12 @@
     "assessed": 0,
     "relevant": 0
    },
-   "wallex": {
-    "assessed": 1,
-    "relevant": 1
-   },
    "rvvb": {
     "assessed": 0,
     "relevant": 0
    }
   },
   "recent": [
-   {
-    "at": "2026-12-07T09:33:39+00:00",
-    "by": {
-     "council": {
-      "assessed": 1,
-      "relevant": 0
-     },
-     "cass": {
-      "assessed": 2,
-      "relevant": 0
-     }
-    }
-   },
    {
     "at": "2026-12-07T11:20:32+00:00",
     "by": {}
@@ -202,28 +189,37 @@
       "relevant": 1
      }
     }
+   },
+   {
+    "at": "2026-12-08T11:12:13+00:00",
+    "by": {
+     "wallex": {
+      "assessed": 1,
+      "relevant": 0
+     }
+    }
    }
   ],
   "api": {
    "calls": 1,
-   "input_tokens": 1630,
-   "output_tokens": 708,
-   "usd": 0.0005
+   "input_tokens": 887,
+   "output_tokens": 224,
+   "usd": 0.0002
   },
   "key_present": true,
   "updated": "2026-12-08",
   "rulings_to_rescreen": 0
  },
  "writer": {
-  "this_run": 0,
+  "this_run": 1,
   "found_not_relevant_on_reading": 0,
   "failed": 0,
-  "waiting": 3,
+  "waiting": 2,
   "api": {
-   "calls": 0,
-   "input_tokens": 0,
-   "output_tokens": 0,
-   "usd": 0.0
+   "calls": 1,
+   "input_tokens": 17455,
+   "output_tokens": 4622,
+   "usd": 0.0811
   },
   "updated": "2026-12-08"
  },
