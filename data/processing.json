@@ -7,10 +7,10 @@
   "relevant": 664,
   "not_relevant": 7234,
   "excluded_by_rule": 987,
-  "this_run": 1,
+  "this_run": 0,
   "last_run": {
    "council": {
-    "assessed": 1,
+    "assessed": 0,
     "relevant": 0
    },
    "eurlex": {
@@ -47,10 +47,6 @@
    }
   },
   "recent": [
-   {
-    "at": "2026-12-07T13:06:27+00:00",
-    "by": {}
-   },
    {
     "at": "2026-12-07T14:48:48+00:00",
     "by": {
@@ -207,13 +203,17 @@
       "relevant": 0
      }
     }
+   },
+   {
+    "at": "2026-12-08T14:46:21+00:00",
+    "by": {}
    }
   ],
   "api": {
-   "calls": 1,
-   "input_tokens": 855,
-   "output_tokens": 103,
-   "usd": 0.0001
+   "calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usd": 0.0
   },
   "key_present": true,
   "updated": "2026-12-08",
