@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-08T11:05:24+00:00",
+ "ran": "2026-12-08T11:14:58+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
    "matched": 551,
    "backfilled_to": "2026-12-01",
-   "seconds": 14.0
+   "seconds": 63.2
   },
   "gwh": {
    "ok": true,
@@ -16,7 +16,7 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 9.9
+   "seconds": 8.4
   },
   "codex": {
    "ok": true,
@@ -24,16 +24,16 @@
    "read": 4000,
    "matched": 2698,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 29.9
+   "seconds": 26.3
   },
   "wallex": {
    "ok": true,
    "probed": 180,
    "matched": 1,
-   "errors": 50,
+   "errors": 46,
    "next_new_id": 143561,
    "known_ids_left": 0,
-   "seconds": 290.2
+   "seconds": 261.4
   },
   "staatsblad": {
    "ok": true,
@@ -42,12 +42,12 @@
    "backfilled_to": "2026-12-08",
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
-   "seconds": 18.4
+   "seconds": 16.9
   },
   "council": {
    "ok": true,
    "matched": 2,
-   "seconds": 0.6
+   "seconds": 0.4
   },
   "rvvb": {
    "ok": true,
@@ -61,7 +61,7 @@
     "finished": true,
     "updated": "2026-12-07T16:04:57Z"
    },
-   "seconds": 0.1
+   "seconds": 0.2
   },
   "rvs": {
    "ok": true,
@@ -77,13 +77,13 @@
     "last_error": "",
     "updated": "2026-12-08T03:49:55Z"
    },
-   "seconds": 0.8
+   "seconds": 1.1
   },
   "cass": {
    "ok": true,
    "listed": 147,
    "new": 0,
-   "seconds": 1.3
+   "seconds": 0.9
   },
   "editorial": {
    "ok": true,
@@ -91,7 +91,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 20.7
+   "seconds": 26.0
   }
  },
  "not_collected": {
@@ -112,7 +112,7 @@
    "failed": 0
   },
   "wallex": {
-   "saved": 1,
+   "saved": 0,
    "failed": 0
   },
   "staatsblad": {
@@ -128,7 +128,7 @@
  "texts_on_file": 5857,
  "backlog": false,
  "items_total": 12579,
- "items_new": 1,
+ "items_new": 0,
  "items_by_source": {
   "eurlex": 4767,
   "council": 3,
@@ -145,7 +145,7 @@
   "council": 0,
   "codex": 0,
   "cass": 0,
-  "wallex": 1,
+  "wallex": 0,
   "gwh": 0,
   "rvs": 0,
   "staatsblad": 0,
@@ -284,6 +284,10 @@
    "new": {
     "wallex": 1
    }
+  },
+  {
+   "ran": "2026-12-08T11:14:58+00:00",
+   "new": {}
   }
  ],
  "newest": {
