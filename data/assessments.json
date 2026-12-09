@@ -90955,24 +90955,216 @@
 "reason": "Avian influenza emergency measures; animal health.",
 "confidence": "high",
 "at": "2026-12-09"
+},
+"eu:62024TJ0376_RES": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-09"
+},
+"eu:62024TJ0284_RES": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-09"
+},
+"eu:62024TJ0008_RES": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-09"
+},
+"eu:62026TJ0195": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU trade mark opposition ruling; not an environmental rule.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62026TJ0093": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU trade mark invalidity ruling on likelihood of confusion.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0904": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU trade mark revocation for genuine use; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0896": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Shape trade mark absolute ground for refusal; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0872": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU trade mark invalidity for bad faith; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0870": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Trade mark opposition and genuine use ruling; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0783": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Trade mark opposition ruling; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0721": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Trade mark opposition ruling; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0703": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Trade mark opposition ruling; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0669": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Trade mark invalidity ruling on likelihood of confusion; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0668": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Trade mark invalidity ruling on likelihood of confusion; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0667": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Trade mark invalidity ruling on likelihood of confusion; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0666": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Trade mark invalidity ruling on likelihood of confusion; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0665": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Trade mark invalidity ruling on likelihood of confusion; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62025TJ0423": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Community plant variety nullity ruling; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62024TJ0376": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Public access to Council documents on foreign policy; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62024TJ0284": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Foreign subsidies regulation inspection decision; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62024TJ0057": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Competition law cartel decision on bond sector; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:62024TJ0008": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "GDPR urgent binding decision on Meta data processing; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8909,
-"assessed": 8909,
+"in_scope": 8931,
+"assessed": 8931,
 "waiting": 0,
 "relevant": 666,
-"not_relevant": 7255,
-"excluded_by_rule": 988,
-"this_run": 16,
+"not_relevant": 7274,
+"excluded_by_rule": 991,
+"this_run": 22,
 "last_run": {
-"council": {
-"assessed": 1,
+"eurlex": {
+"assessed": 22,
 "relevant": 0
 },
-"eurlex": {
-"assessed": 15,
+"council": {
+"assessed": 0,
 "relevant": 0
 },
 "codex": {
@@ -91005,19 +91197,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-08T11:12:13+00:00",
-"by": {
-"wallex": {
-"assessed": 1,
-"relevant": 0
-}
-}
-},
-{
-"at": "2026-12-08T11:21:44+00:00",
-"by": {}
-},
 {
 "at": "2026-12-08T12:57:03+00:00",
 "by": {
@@ -91169,13 +91348,22 @@
 "relevant": 0
 }
 }
+},
+{
+"at": "2026-12-09T11:29:29+00:00",
+"by": {
+"eurlex": {
+"assessed": 22,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
 "calls": 1,
-"input_tokens": 3224,
-"output_tokens": 1330,
-"usd": 0.001
+"input_tokens": 4244,
+"output_tokens": 1366,
+"usd": 0.0011
 },
 "key_present": true,
 "updated": "2026-12-09",
