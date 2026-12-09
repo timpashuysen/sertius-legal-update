@@ -90811,24 +90811,168 @@
 "reason": "Funding of special research funds at universities; education and research.",
 "confidence": "high",
 "at": "2026-12-09"
+},
+"council:153339": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Fisheries and aquaculture funding simplification; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:52026PC0666": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Plant reproductive material marketing rules; agricultural propagation, not a listed topic.",
+"confidence": "medium",
+"at": "2026-12-09"
+},
+"eu:52026PC0654": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "OECD ship export credit terms; trade finance, not environmental rules.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026R2711": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Feed additive authorisation; food and feed rules.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026R2696": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Food contaminant sampling methods; food safety rules.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026R2695": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Maximum levels of mineral oil hydrocarbons in food; food safety.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026R2685": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Feed additive authorisation for essential oil; feed rules.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026R2684": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Designation of public health reference laboratories; health rules.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026R2683": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Feed additive authorisation for a yeast preparation; feed rules.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026R2682": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Feed additive authorisation for essential oil; feed rules.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026R2677": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Food supplement ingredient annex amendment; food rules.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026R2672": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Administrative change to one named biocidal product authorisation.",
+"confidence": "medium",
+"at": "2026-12-09"
+},
+"eu:32026R2666": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Feed additive authorisation terms for one holder; feed rules.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026D2692": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Electronic invoicing standard for public procurement; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026D2680": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "EU information systems and migration data; not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"eu:32026D2717": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Avian influenza emergency measures; animal health.",
+"confidence": "high",
+"at": "2026-12-09"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8893,
-"assessed": 8893,
+"in_scope": 8909,
+"assessed": 8909,
 "waiting": 0,
 "relevant": 666,
-"not_relevant": 7239,
+"not_relevant": 7255,
 "excluded_by_rule": 988,
-"this_run": 0,
+"this_run": 16,
 "last_run": {
 "council": {
-"assessed": 0,
+"assessed": 1,
 "relevant": 0
 },
 "eurlex": {
-"assessed": 0,
+"assessed": 15,
 "relevant": 0
 },
 "codex": {
@@ -90861,19 +91005,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-08T09:24:19+00:00",
-"by": {
-"eurlex": {
-"assessed": 6,
-"relevant": 0
-},
-"wallex": {
-"assessed": 1,
-"relevant": 1
-}
-}
-},
 {
 "at": "2026-12-08T11:12:13+00:00",
 "by": {
@@ -91025,13 +91156,26 @@
 {
 "at": "2026-12-09T07:58:38+00:00",
 "by": {}
+},
+{
+"at": "2026-12-09T09:44:29+00:00",
+"by": {
+"council": {
+"assessed": 1,
+"relevant": 0
+},
+"eurlex": {
+"assessed": 15,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 3224,
+"output_tokens": 1330,
+"usd": 0.001
 },
 "key_present": true,
 "updated": "2026-12-09",
