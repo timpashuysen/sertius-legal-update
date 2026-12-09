@@ -91157,10 +91157,10 @@
 "relevant": 666,
 "not_relevant": 7274,
 "excluded_by_rule": 991,
-"this_run": 22,
+"this_run": 0,
 "last_run": {
 "eurlex": {
-"assessed": 22,
+"assessed": 0,
 "relevant": 0
 },
 "council": {
@@ -91197,15 +91197,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-08T12:57:03+00:00",
-"by": {
-"council": {
-"assessed": 1,
-"relevant": 0
-}
-}
-},
 {
 "at": "2026-12-08T14:46:21+00:00",
 "by": {}
@@ -91357,13 +91348,17 @@
 "relevant": 0
 }
 }
+},
+{
+"at": "2026-12-09T13:12:39+00:00",
+"by": {}
 }
 ],
 "api": {
-"calls": 1,
-"input_tokens": 4244,
-"output_tokens": 1366,
-"usd": 0.0011
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0
 },
 "key_present": true,
 "updated": "2026-12-09",
