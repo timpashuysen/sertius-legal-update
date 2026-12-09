@@ -90761,7 +90761,8 @@
 ],
 "reason": "Amends cooperation agreement on packaging waste prevention and management, an EPR rule.",
 "confidence": "high",
-"at": "2026-12-09"
+"at": "2026-12-09",
+"written": "d-codex-1042532"
 },
 "codex:1042535": {
 "v": 4,
@@ -90772,7 +90773,8 @@
 ],
 "reason": "Official project implementation plan for a nature development project; nature rules with binding effect.",
 "confidence": "medium",
-"at": "2026-12-09"
+"at": "2026-12-09",
+"written": "d-codex-1042535"
 },
 "codex:1042539": {
 "v": 4,
@@ -90819,7 +90821,7 @@
 "relevant": 666,
 "not_relevant": 7239,
 "excluded_by_rule": 988,
-"this_run": 7,
+"this_run": 0,
 "last_run": {
 "council": {
 "assessed": 0,
@@ -90830,8 +90832,8 @@
 "relevant": 0
 },
 "codex": {
-"assessed": 7,
-"relevant": 2
+"assessed": 0,
+"relevant": 0
 },
 "cass": {
 "assessed": 0,
@@ -91020,28 +91022,32 @@
 "relevant": 2
 }
 }
+},
+{
+"at": "2026-12-09T00:31:30+00:00",
+"by": {}
 }
 ],
 "api": {
-"calls": 1,
-"input_tokens": 1694,
-"output_tokens": 949,
-"usd": 0.0006
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0
 },
 "key_present": true,
 "updated": "2026-12-09",
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 0,
+"this_run": 2,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 4,
+"waiting": 2,
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 2,
+"input_tokens": 3624,
+"output_tokens": 4582,
+"usd": 0.0531
 },
 "updated": "2026-12-09"
 },
