@@ -90742,17 +90742,84 @@
 "by": "rule",
 "reason": "summary of a judgment that is listed itself",
 "at": "2026-12-08"
+},
+"codex:1042536": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Population projections for care programme figures; health and social care, not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"codex:1042532": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"circular-products"
+],
+"reason": "Amends cooperation agreement on packaging waste prevention and management, an EPR rule.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"codex:1042535": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"permitting"
+],
+"reason": "Official project implementation plan for a nature development project; nature rules with binding effect.",
+"confidence": "medium",
+"at": "2026-12-09"
+},
+"codex:1042539": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Pilotage fees for shipping; not an environmental rule.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"codex:1042534": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Programme standards for acute stroke care; health sector.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"codex:1042533": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Pilotage volume discount indexation; maritime fees, not environmental.",
+"confidence": "high",
+"at": "2026-12-09"
+},
+"codex:1042537": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Funding of special research funds at universities; education and research.",
+"confidence": "high",
+"at": "2026-12-09"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8886,
-"assessed": 8886,
+"in_scope": 8893,
+"assessed": 8893,
 "waiting": 0,
-"relevant": 664,
-"not_relevant": 7234,
+"relevant": 666,
+"not_relevant": 7239,
 "excluded_by_rule": 988,
-"this_run": 0,
+"this_run": 7,
 "last_run": {
 "council": {
 "assessed": 0,
@@ -90763,8 +90830,8 @@
 "relevant": 0
 },
 "codex": {
-"assessed": 0,
-"relevant": 0
+"assessed": 7,
+"relevant": 2
 },
 "cass": {
 "assessed": 0,
@@ -90792,14 +90859,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-07T23:56:45+00:00",
-"by": {}
-},
-{
-"at": "2026-12-08T00:10:33+00:00",
-"by": {}
-},
 {
 "at": "2026-12-08T00:36:51+00:00",
 "by": {}
@@ -90952,30 +91011,39 @@
 {
 "at": "2026-12-08T23:49:54+00:00",
 "by": {}
+},
+{
+"at": "2026-12-09T00:12:39+00:00",
+"by": {
+"codex": {
+"assessed": 7,
+"relevant": 2
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 1694,
+"output_tokens": 949,
+"usd": 0.0006
 },
 "key_present": true,
-"updated": "2026-12-08",
+"updated": "2026-12-09",
 "rulings_to_rescreen": 0
 },
 "writer": {
 "this_run": 0,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 2,
+"waiting": 4,
 "api": {
 "calls": 0,
 "input_tokens": 0,
 "output_tokens": 0,
 "usd": 0.0
 },
-"updated": "2026-12-08"
+"updated": "2026-12-09"
 },
 "writer_v": 2,
 "rulings_reset": 228
