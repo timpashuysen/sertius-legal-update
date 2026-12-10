@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -100,7 +100,7 @@ jobs:
       ENV_NAME: ${{ matrix.env }}
       FROM_CHECKS: ${{ github.event.workflow_run.name == 'Dev and staging checks and preview' && 'yes' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
@@ -163,7 +163,7 @@ jobs:
         if: env.HAS_KEY != 'true'
         run: echo "No Scaleway key yet (environment 'scaleway', secrets SCW_ACCESS_KEY, SCW_SECRET_KEY, SCW_PROJECT_ID). See ops/HOSTING.md."
       # main's own code only: the stage's code arrives as an image, which is loaded and pushed, never run here
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.HAS_KEY == 'true'
         with:
           ref: main
