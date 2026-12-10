@@ -1,9 +1,9 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "4e9a62419ef86092c3f73f8453ac9aa180892cd5",
- "short": "4e9a624",
- "built_at": "2026-12-10T17:59:29Z",
+ "sha": "ad595f3979d01d5abaf3f6323998a911486b8a05",
+ "short": "ad595f3",
+ "built_at": "2026-12-10T18:54:25Z",
  "passed": false,
  "checks": {
   "pipeline": "passed",
@@ -12,10 +12,66 @@
   "security": "passed",
   "review": "failed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48610167020",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48621102597",
  "base": "4a9e1c53675bb9563b8645e43a72e539e1f59b92",
  "merge_base": "4a9e1c53675bb9563b8645e43a72e539e1f59b92",
  "commits": [
+  {
+   "sha": "3297b49a80b3729681b07a59af1e114e08adfff6",
+   "short": "3297b49",
+   "message": "Operations page: keys and passwords with expiry dates",
+   "author": "Claude",
+   "date": "2026-12-10T18:39:36Z"
+  },
+  {
+   "sha": "68180897744ebab6c79c9a23e892a84c2c587af2",
+   "short": "6818089",
+   "message": "Server: python-multipart 0.0.34 (security gate: three high CVEs in 0.0.20)",
+   "author": "Claude",
+   "date": "2026-12-10T18:16:33Z"
+  },
+  {
+   "sha": "35b782e787adb01ee2bc28b135e7320a54e0c426",
+   "short": "35b782e",
+   "message": "Hosting: pin setup-opentofu to a commit, log only counts of secrets (code scanning)",
+   "author": "Claude",
+   "date": "2026-12-10T18:15:57Z"
+  },
+  {
+   "sha": "6f5359b70555afe442af981c80faac586ca83b6a",
+   "short": "6f5359b",
+   "message": "Hosting: match the released Scaleway provider (2.94.1): public database endpoint is a load_balancer block",
+   "author": "Claude",
+   "date": "2026-12-10T18:15:30Z"
+  },
+  {
+   "sha": "160ebdce81b9ddf9b4ade6248859c1a3e2cb287f",
+   "short": "160ebdc",
+   "message": "Merge dev; keep test_release's auth stub from leaking into the other server tests",
+   "author": "Claude",
+   "date": "2026-12-10T18:14:16Z"
+  },
+  {
+   "sha": "03f0e5f588bc414897a4f9c1efc396f020bb3d82",
+   "short": "03f0e5f",
+   "message": "Hosting: keep the Scaleway key away from dev and staging code, Scaleway-only rollback, private database",
+   "author": "Claude",
+   "date": "2026-12-10T18:11:01Z"
+  },
+  {
+   "sha": "c8a37d97c852dfd24b79eb57e3e35037837a305d",
+   "short": "c8a37d9",
+   "message": "Hosting on Scaleway Paris: dev, staging and production as code, deploys wired into the release flow",
+   "author": "Claude",
+   "date": "2026-12-10T18:03:47Z"
+  },
+  {
+   "sha": "7062256eb7c4d1c9df98451cd1067a51ff0d1951",
+   "short": "7062256",
+   "message": "Claude through Amazon Bedrock EU profiles, switchable by LLM_ROUTE",
+   "author": "Claude",
+   "date": "2026-12-10T17:52:35Z"
+  },
   {
    "sha": "be5ec27a9e0a4e495df472b8c41efb685469e410",
    "short": "be5ec27",
@@ -31,14 +87,39 @@
    "date": "2026-12-10T17:10:30Z"
   },
   {
+   "sha": "3cda665d4e41f94b284ee26b55ba978b6fa51b41",
+   "short": "3cda665",
+   "message": "Two-superuser check, emergency procedure, personal data export, erasure and retention",
+   "author": "Claude",
+   "date": "2026-12-10T17:09:47Z"
+  },
+  {
    "sha": "a632b81e357477d874720f3deebbad93b25649b4",
    "short": "a632b81",
    "message": "Add software update and security checks",
    "author": "Claude",
    "date": "2026-12-10T17:07:20Z"
+  },
+  {
+   "sha": "5d32474f1514dc43bece6f02921b2a9ecef1f4ca",
+   "short": "5d32474",
+   "message": "Admin page, security review fixes",
+   "author": "Claude",
+   "date": "2026-12-10T16:57:32Z"
+  },
+  {
+   "sha": "35bc57149a8b4644d8494324e47170b6a5520fb0",
+   "short": "35bc571",
+   "message": "Add sign-in (Microsoft, Google, Apple), five roles and user and customer management",
+   "author": "Claude",
+   "date": "2026-12-10T16:47:19Z"
   }
  ],
  "files": [
+  {
+   "path": ".github/actions/scaleway-deploy/action.yml",
+   "status": "A"
+  },
   {
    "path": ".github/dependabot.yml",
    "status": "A"
@@ -52,8 +133,16 @@
    "status": "M"
   },
   {
+   "path": ".github/workflows/hosting.yml",
+   "status": "A"
+  },
+  {
    "path": ".github/workflows/maintenance.yml",
    "status": "A"
+  },
+  {
+   "path": ".github/workflows/monitor.yml",
+   "status": "M"
   },
   {
    "path": ".github/workflows/pr-checks.yml",
@@ -68,7 +157,23 @@
    "status": "M"
   },
   {
+   "path": ".github/workflows/staging.yml",
+   "status": "M"
+  },
+  {
+   "path": ".gitignore",
+   "status": "M"
+  },
+  {
    "path": "CLAUDE.md",
+   "status": "M"
+  },
+  {
+   "path": "db/schema.sql",
+   "status": "M"
+  },
+  {
+   "path": "db/test_db.py",
    "status": "M"
   },
   {
@@ -76,7 +181,55 @@
    "status": "M"
   },
   {
+   "path": "infra/scaleway/environments.json",
+   "status": "A"
+  },
+  {
+   "path": "infra/scaleway/main.tf",
+   "status": "A"
+  },
+  {
+   "path": "infra/scaleway/outputs.tf",
+   "status": "A"
+  },
+  {
+   "path": "infra/scaleway/variables.tf",
+   "status": "A"
+  },
+  {
+   "path": "infra/scaleway/versions.tf",
+   "status": "A"
+  },
+  {
+   "path": "ops.html",
+   "status": "M"
+  },
+  {
+   "path": "ops/HOSTING.md",
+   "status": "A"
+  },
+  {
    "path": "ops/MAINTENANCE.md",
+   "status": "A"
+  },
+  {
+   "path": "ops/OPS.md",
+   "status": "M"
+  },
+  {
+   "path": "ops/RELEASE.md",
+   "status": "M"
+  },
+  {
+   "path": "ops/health.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/hosting.py",
+   "status": "A"
+  },
+  {
+   "path": "ops/keys.json",
    "status": "A"
   },
   {
@@ -84,11 +237,123 @@
    "status": "A"
   },
   {
+   "path": "ops/release.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/test_health.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/test_hosting.py",
+   "status": "A"
+  },
+  {
    "path": "ops/test_maintenance.py",
    "status": "A"
   },
   {
+   "path": "pipeline/assess.py",
+   "status": "M"
+  },
+  {
+   "path": "pipeline/collect.py",
+   "status": "M"
+  },
+  {
+   "path": "pipeline/llm.py",
+   "status": "M"
+  },
+  {
    "path": "pipeline/requirements.txt",
+   "status": "A"
+  },
+  {
+   "path": "pipeline/test_llm.py",
+   "status": "A"
+  },
+  {
+   "path": "server/.env.example",
+   "status": "A"
+  },
+  {
+   "path": "server/Dockerfile",
+   "status": "A"
+  },
+  {
+   "path": "server/EMERGENCY.md",
+   "status": "A"
+  },
+  {
+   "path": "server/README.md",
+   "status": "A"
+  },
+  {
+   "path": "server/admin.py",
+   "status": "A"
+  },
+  {
+   "path": "server/app.py",
+   "status": "A"
+  },
+  {
+   "path": "server/auth.py",
+   "status": "A"
+  },
+  {
+   "path": "server/config.py",
+   "status": "A"
+  },
+  {
+   "path": "server/emergency.py",
+   "status": "A"
+  },
+  {
+   "path": "server/init_db.py",
+   "status": "A"
+  },
+  {
+   "path": "server/privacy.py",
+   "status": "A"
+  },
+  {
+   "path": "server/providers.py",
+   "status": "A"
+  },
+  {
+   "path": "server/requirements.txt",
+   "status": "A"
+  },
+  {
+   "path": "server/roles.py",
+   "status": "A"
+  },
+  {
+   "path": "server/static/admin.html",
+   "status": "A"
+  },
+  {
+   "path": "server/static/admin.js",
+   "status": "A"
+  },
+  {
+   "path": "server/store.py",
+   "status": "A"
+  },
+  {
+   "path": "server/test_admin.py",
+   "status": "A"
+  },
+  {
+   "path": "server/test_release.py",
+   "status": "M"
+  },
+  {
+   "path": "server/test_server.py",
+   "status": "A"
+  },
+  {
+   "path": "server/texts.py",
    "status": "A"
   },
   {
@@ -102,17 +367,17 @@
  ],
  "review": {
   "verdict": "not_run",
-  "summary": "The automatic review could not run: Unterminated string starting at: line 1 column 2386 (char 2385)",
+  "summary": "The automatic review could not run: no JSON in reply",
   "findings": [],
   "model": "claude-opus-5-5",
-  "at": "2026-12-10T17:59:14Z"
+  "at": "2026-12-10T18:54:08Z"
  },
  "notes": {
-  "technical": "- **New check, `ops/maintenance.py` + `maintenance.yml`:** runs at 04:17 and 16:17 UTC, on manual start, and on pushes to main that touch dependencies. It covers Python packages (OSV, PyPI), Action versions, runtime end-of-support (endoflife.date with a fallback table), a Trivy scan of the `server/Dockerfile` image, CodeQL alert counts and open Dependabot PRs. It writes `data/maintenance.json` and commits it straight to `main` (5 retries). Risk: this needs `main` to accept pushes from the workflow token, and the file is shown publicly. The script file was cut off in the diff, so its last part is unreviewed.\n- **Automatic merging into dev:** minor and patch Dependabot PRs for pip and Actions are squash-merged into `dev` only when the `tests` check from `pr-checks.yml` ran and everything passed. Major updates and Docker base images wait for a person. Actions PRs change workflow files, so they need the release app (`RELEASE_APP_ID` / `RELEASE_APP_KEY`). Without it they stay waiting. Nothing reaches production except through the release page.\n- **`dependabot.yml`:** all proposals target `dev`. Packages in `/pipeline` and `/server` are checked daily, Actions and the server Docker image weekly. Dependabot security updates are deliberately left off.\n- **`pr-checks.yml` (new):** read-only, no secrets. On every PR to dev, staging or main it runs the pipeline and ops tests, the site build and test, the DB load and checks (Postgres 16 service), the server tests, and `maintenance.py --gate .`. The gate fails on serious fixable vulnerabilities and only warns if OSV cannot be reached. Uses Node 24. Follow-up: make `tests` a required check in branch protection, otherwise the merge logic relies on it alone.\n- **`codeql.yml` (new):** scans Python, JS/TS and workflows with security-extended queries, on pushes to dev and staging, on PRs, and weekly. Only counts reach the report, not the findings.\n- **`pipeline/requirements.txt` is now the one place for package versions.** `collect.yml`, `promote.yml` and `rollback.yml` install from it, and the separate psycopg install in collect.yml is removed. Check that the file (not visible in this diff) really pins both pypdf and psycopg. If psycopg is missing, the `db/load.py` step in collect.yml breaks.\n- **Site:** `index.html` (mirrored in `site/app.js`) fetches `data/maintenance.json` and shows a \"Software and security\" row on `#status` in en/nl/fr. A missing or malformed file just hides the row. `site/test_site.py` was adjusted to match.\n- **`staging.yml` is not part of this release.** The new workflow starts it with `gh workflow run staging.yml --ref main` after a merge, and `ops/MAINTENANCE.md` says the dev and staging builds run the \"security\" gate. Until the staging work lands, that dispatch step may fail or do nothing. The ops-page signal step is skipped when `ops/report_signal.py` is absent. Docs are in `ops/MAINTENANCE.md` and `CLAUDE.md`.",
+  "technical": "- **Hosting (infra/scaleway, ops/hosting.py, hosting.yml, scaleway-deploy action):** dev, staging and production on Scaleway Paris are defined as OpenTofu code, each with its own container, private database and secrets. Deploys run after the dev/staging checks, after each collection run, and from promote.yml and rollback.yml. A failed Scaleway check rolls back Scaleway only. Nothing happens until the Scaleway key is in the GitHub environment `scaleway` (main only); every step says so and does nothing. It has not run against a real account, so expect first-apply surprises. The setup-opentofu action is pinned to a commit.\n- **Web server (server/):** sign-in with Microsoft, Google and Apple, five roles (superuser, admin, sertius, customer, site), user and customer admin page, emergency sign-in links, and personal data export, erasure and retention. It is not hosted yet. python-multipart is raised to 0.0.34 to clear three high CVEs. Follow-up: keep two superusers and read server/EMERGENCY.md.\n- **Database (db/schema.sql):** `person.role` changes from external/internal/legal to the five new roles. The migration drops the old constraint and rewrites existing roles: legal becomes sertius with `legal_reviewer=true`, and external becomes customer or site depending on whether a site is set. Adds `person_identity`, `auth_session`, `login_event`, `admin_event` and `emergency_link` (all with row-level security), a daily `privacy_cleanup()`, and `profile` and `personalised` columns. Check the migration on a copy of production data first.\n- **Claude route (pipeline/llm.py, workflows):** `LLM_ROUTE` selects `anthropic` (default) or `bedrock-eu` (EU processing, about 10% dearer). The owner chose bedrock-eu, but nothing changes until the variable is set. Bedrock also needs the AWS access key and secret and optionally `BEDROCK_REGION`. There is no automatic fallback between routes. `python pipeline/llm.py` proves a route.\n- **Software maintenance (ops/maintenance.py, maintenance.yml, dependabot.yml, codeql.yml, pr-checks.yml):** a twice-daily vulnerability, version, end-of-support and image check writes `data/maintenance.json`. Dependabot proposals go to dev, and minor and patch updates whose checks pass are merged there automatically. Major updates and base-image changes wait for a person. PR checks run tests and a vulnerability gate, and CodeQL scans on push and weekly. The maintenance workflow pushes straight to main, and merging workflow-file updates needs the release app. Package versions now live only in `pipeline/requirements.txt`.\n- **Operations (ops/keys.json, health.py, ops.html, monitor.yml):** the operations page now tracks keys and passwords with expiry dates, and an update signal feeds it. monitor.yml also runs when keys.json changes.\n- **Site (index.html, site/app.js):** only http(s) links are rendered as links, and apostrophes are escaped in output. The status page now loads the maintenance data. This is hardening with no change to the layout.\n- **Housekeeping:** `.gitignore` now excludes `.env` and `*.p8`, and has a duplicated `__pycache__/` line that does no harm. A test stub in test_release no longer leaks into the other server tests.",
   "customer": {
-   "en": "- The Status page has a new section, \"Software and security\", with one line and a traffic light.\n- It says in plain language whether the software behind Sertius Legal Update is up to date and free of known security problems.\n- The line shows when the last check took place. The check runs twice a day.\n- If no check has happened for more than two days, the line says so and turns amber.",
-   "nl": "- De statuspagina heeft een nieuw onderdeel, \"Software en beveiliging\", met één regel en een stoplicht.\n- Het zegt in gewone taal of de software achter Sertius Legal Update bijgewerkt is en vrij van gekende beveiligingsproblemen.\n- De regel toont wanneer de laatste controle plaatsvond. De controle loopt twee keer per dag.\n- Is er langer dan twee dagen niet gecontroleerd, dan staat dat er en wordt de regel oranje.",
-   "fr": "- La page d'état a une nouvelle section, « Logiciels et sécurité », avec une ligne et un feu tricolore.\n- Elle indique en langage clair si les logiciels derrière Sertius Legal Update sont à jour et sans problème de sécurité connu.\n- La ligne montre la date du dernier contrôle. Le contrôle a lieu deux fois par jour.\n- Si aucun contrôle n'a eu lieu depuis plus de deux jours, la ligne le signale et passe à l'orange."
+   "en": "- The status page now also shows the state of the software behind the site: security checks and updates.\n- Links to sources that are not proper web addresses are no longer clickable, which makes browsing the site safer.\n- Sertius staff: the operations page now lists keys and passwords with their expiry dates.",
+   "nl": "- De statuspagina toont nu ook de toestand van de software achter de site: beveiligingscontroles en updates.\n- Links naar bronnen die geen geldig webadres zijn, zijn niet meer klikbaar, zodat de site veiliger te gebruiken is.\n- Sertius-medewerkers: de operatiepagina toont nu sleutels en wachtwoorden met hun vervaldatum.",
+   "fr": "- La page d'état affiche désormais aussi l'état du logiciel qui fait tourner le site : contrôles de sécurité et mises à jour.\n- Les liens vers des sources qui ne sont pas de véritables adresses web ne sont plus cliquables, ce qui rend la navigation plus sûre.\n- Collaborateurs de Sertius : la page des opérations présente désormais les clés et mots de passe avec leur date d'expiration."
   },
   "model": "claude-sonnet-5-5"
  }
