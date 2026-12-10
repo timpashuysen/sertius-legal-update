@@ -48,6 +48,8 @@ jobs:
         shell: bash
         env:
           RELEASE: ${{ inputs.release }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           BY: ${{ inputs.by }}
           NOTE: ${{ inputs.note }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

@@ -1,13 +1,16 @@
-"""Release page on the app server: promote staging to production, or roll back, without opening GitHub.
+"""Release page on the app server: promote dev to staging or staging to production, or roll back, without
+opening GitHub.
 
 Mounted by server/app.py at /staff/release. The contract is ops/RELEASE.md; the page is release.html.
 
     GET  /             the release page (release.html from the repository root), never cached
     GET  /release.js   its script (no inline scripts under the server's Content-Security-Policy)
-    GET  /state        {"build": staging/build.json, "releases": ops/releases.json}, read from main
-                       through the GitHub API so it is current (Pages can lag by minutes)
+    GET  /state        {"builds": {"dev": dev/build.json, "staging": staging/build.json},
+                        "releases": ops/releases.json}, read from main through the GitHub API so it is
+                       current (Pages can lag by minutes). A missing build is null; a missing log is
+                       {"releases": [], "staging": []}
     GET  /run-status   ?workflow=promote|rollback: the latest 5 runs of that workflow
-    POST /promote      {"sha", "note"}: starts promote.yml
+    POST /promote      {"from": "dev"|"staging" (default "staging"), "sha", "note"}: starts promote.yml
     POST /rollback     {"release", "note"}: starts rollback.yml
 
 Who may do what. Every route except the page needs a signed-in staff member (server.auth.require_staff,
@@ -16,8 +19,9 @@ promote and rollback need the permission "deploy" (server.auth.require_permissio
 superuser role only, and only when signed in the way that gives Sertius rights). The name in the release
 history ("by") is always taken from the session, never from the request.
 
-What is checked before starting a workflow. A promotion must name exactly the staging commit in the
-current staging/build.json, and that build must have passed; otherwise 409 with the reason. A rollback
+What is checked before starting a workflow. A promotion must name exactly the commit in the current
+build.json of the stage it promotes from (dev/build.json or staging/build.json), and that build must have
+passed; otherwise 409 with the reason. A rollback
 must name an existing release that is not the newest. A note is at most 500 characters. The workflows
 check again on their side.
 
@@ -70,6 +74,8 @@ RENEW_BEFORE = 300  # seconds before expiry at which a cached installation token
 
 SHA_RE = re.compile(r"[0-9a-fA-F]{40}")
 RELEASE_RE = re.compile(r"release-[0-9]+")
+STAGES = ("dev", "staging")  # the stages that can be promoted: dev -> staging, staging -> production
+NEXT = {"dev": "staging", "staging": "production"}
 
 
 # ---------------------------------------------------------------- errors
@@ -245,12 +251,24 @@ async def _gh(coro_fn, *args, **kw):
         raise Refused(502, str(e)) from e
 
 
-async def _state(gh: GitHubApp) -> dict:
-    build = await _gh(gh.file_json, "staging/build.json")
+async def _build(gh: GitHubApp, stage: str) -> dict | None:
+    build = await _gh(gh.file_json, f"{stage}/build.json")
+    return build if isinstance(build, dict) else None
+
+
+async def _releases(gh: GitHubApp) -> dict:
     releases = await _gh(gh.file_json, "ops/releases.json")
-    if not isinstance(releases, dict) or not isinstance(releases.get("releases"), list):
-        releases = {"releases": []}
-    return {"build": build if isinstance(build, dict) else None, "releases": releases}
+    if not isinstance(releases, dict):
+        releases = {}
+    for key in ("releases", "staging"):
+        if not isinstance(releases.get(key), list):
+            releases[key] = []
+    return releases
+
+
+async def _state(gh: GitHubApp) -> dict:
+    builds = {stage: await _build(gh, stage) for stage in STAGES}
+    return {"builds": builds, "releases": await _releases(gh)}
 
 
 async def _dispatch(gh: GitHubApp, kind: str, inputs: dict) -> None:
@@ -336,24 +354,27 @@ async def promote(request: Request) -> Response:
     who = _by(person)
     try:
         body = await _body(request)
+        source = body.get("from", "staging")
+        if source not in STAGES:
+            raise Refused(400, "from must be dev or staging.")
         sha = body.get("sha")
         if not isinstance(sha, str) or not SHA_RE.fullmatch(sha):
             raise Refused(400, "sha must be a full 40-character commit id.")
         sha = sha.lower()
         note = _note(body)
         gh = _github()
-        build = (await _state(gh))["build"]
+        build = await _build(gh, source)
         if not build or not build.get("sha"):
-            raise Refused(409, "There is no staging build to promote.")
+            raise Refused(409, f"There is no {source} build to promote.")
         if str(build["sha"]).lower() != sha:
-            raise Refused(409, "Staging has changed since this page was loaded. Reload the page and review the new changes.")
+            raise Refused(409, f"{source.capitalize()} has changed since this page was loaded. Reload the page and review the new changes.")
         if build.get("passed") is not True:
-            raise Refused(409, "The checks on staging did not pass for this commit, so it cannot be promoted.")
-        await _dispatch(gh, "promote", {"sha": sha, "by": who, "note": note})
+            raise Refused(409, f"The checks on {source} did not pass for this commit, so it cannot be promoted.")
+        await _dispatch(gh, "promote", {"from": source, "sha": sha, "by": who, "note": note})
     except Refused as e:
         log.warning("promote refused: by=%s status=%s reason=%s", who, e.status, e.message)
         raise
-    log.info("promote started: by=%s sha=%s note=%r", who, sha, note)
+    log.info("promote started: by=%s from=%s to=%s sha=%s note=%r", who, source, NEXT[source], sha, note)
     return JSONResponse({"started": True}, status_code=202)
 
 
@@ -368,7 +389,7 @@ async def rollback(request: Request) -> Response:
             raise Refused(400, "release must look like release-3.")
         note = _note(body)
         gh = _github()
-        releases = (await _state(gh))["releases"]["releases"]
+        releases = (await _releases(gh))["releases"]
         ids = [r.get("id") for r in releases if isinstance(r, dict)]
         if release not in ids:
             raise Refused(409, f"{release} is not in the release history.")

@@ -1,21 +1,27 @@
-name: Staging checks and preview
-# Every change to the staging branch is checked against the newest production data and published as a
-# preview at /staging/ on the site. The result goes to staging/build.json, which the release page reads.
-# See ops/RELEASE.md. Also runs after code reaches main, so the preview follows production.
+name: Dev and staging checks and preview
+# Every change to dev or staging is checked against the newest production data, reviewed by Claude for quality
+# and security, and published as a preview at /dev/ or /staging/ on the site. The result goes to
+# <stage>/build.json, which the release page reads. See ops/RELEASE.md. Also runs after code reaches main,
+# so the previews and the "waiting" lists follow production.
 on:
   push:
-    branches: [staging, main]
-    paths-ignore: ["data/**", "staging/**", "ops/releases.json", "pipeline/NIGHT.md"]
+    branches: [dev, staging, main]
+    paths-ignore: ["data/**", "dev/**", "staging/**", "ops/releases.json", "pipeline/NIGHT.md"]
   workflow_dispatch:
 permissions:
   contents: write
-concurrency:
-  group: staging
-  cancel-in-progress: true
 jobs:
   check:
+    strategy:
+      fail-fast: false
+      max-parallel: 1          # both stages commit to main; one after the other keeps that simple
+      matrix:
+        stage: [dev, staging]
+    concurrency:
+      group: stage-${{ matrix.stage }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     services:
       postgres:
         image: postgres:16
@@ -24,6 +30,8 @@ jobs:
           POSTGRES_DB: sertius
         ports: ['5432:5432']
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      STAGE: ${{ matrix.stage }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,14 +42,21 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - name: Staging branch (created from main the first time)
+          node-version: "24"
+      - name: "Stage branch (created the first time: staging from main, dev from staging)"
         run: |
           git fetch -q origin staging || { git push -q origin origin/main:refs/heads/staging && git fetch -q origin staging; }
-          git worktree add -q stg origin/staging
-          # staging code, production data
+          git fetch -q origin dev || { git push -q origin origin/staging:refs/heads/dev && git fetch -q origin dev; }
+          # a stage that holds nothing new follows the stage above it (staging follows production, dev follows staging)
+          if git merge-base --is-ancestor origin/staging origin/main; then git push -q origin origin/main:refs/heads/staging && git fetch -q origin staging; fi
+          if git merge-base --is-ancestor origin/dev origin/staging; then git push -q origin origin/staging:refs/heads/dev && git fetch -q origin dev; fi
+          git worktree add -q stg "origin/$STAGE"
+          # the stage's code, production data
           rm -rf stg/data && cp -r data stg/data
-      - run: pip install -q pypdf==5.1.0 "psycopg[binary]==3.2.*"
+      - name: Packages
+        run: |
+          if [ -f stg/pipeline/requirements.txt ]; then pip install -q -r stg/pipeline/requirements.txt
+          else pip install -q pypdf==5.1.0 "psycopg[binary]==3.2.*"; fi
       - name: Pipeline tests
         id: pipeline
         continue-on-error: true
@@ -65,20 +80,29 @@ jobs:
         run: |
           python db/load.py
           python db/test_db.py
-      - name: Publish the preview and the result
+      - name: Known vulnerabilities in packages
+        id: security
+        continue-on-error: true
+        run: |
+          if [ -f stg/ops/maintenance.py ]; then python stg/ops/maintenance.py --gate stg
+          else echo "no security gate on this stage yet"; fi
+      - name: Review, release notes, preview and result
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          CHECKS: pipeline=${{ steps.pipeline.outcome == 'success' && 'passed' || 'failed' }},site=${{ steps.site.outcome == 'success' && 'passed' || 'failed' }},database=${{ steps.database.outcome == 'success' && 'passed' || 'failed' }},security=${{ steps.security.outcome == 'success' && 'passed' || 'failed' }}
         run: |
           git config user.name "sertius-release"
           git config user.email "actions@users.noreply.github.com"
           for i in 1 2 3 4 5; do
-            git fetch -q origin main staging
+            git fetch -q origin main staging dev
             git reset -q --hard origin/main
-            python ops/release.py preview --src stg --out staging
-            python ops/release.py report --checks "pipeline=${{ steps.pipeline.outcome == 'success' && 'passed' || 'failed' }},site=${{ steps.site.outcome == 'success' && 'passed' || 'failed' }},database=${{ steps.database.outcome == 'success' && 'passed' || 'failed' }}"
-            git add staging
+            python ops/release.py preview --stage "$STAGE" --src stg
+            python ops/release.py report --stage "$STAGE" --checks "$CHECKS"
+            git add "$STAGE"
             git diff --cached --quiet && exit 0
-            git commit -q -m "Staging build $(git rev-parse --short origin/staging)"
+            git commit -q -m "${STAGE^} build $(git rev-parse --short origin/$STAGE)"
             git push -q origin HEAD:main && exit 0
             sleep 5
           done

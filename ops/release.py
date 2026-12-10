@@ -1,22 +1,26 @@
-"""Staging and promotion steps, run by the workflows (see ops/RELEASE.md). Standard library only.
+"""Stage and release steps, run by the workflows (see ops/RELEASE.md). Standard library only.
 
-    python ops/release.py preview  --src DIR --out staging        staging preview from a staging checkout
-    python ops/release.py report   --checks pipeline=passed,...  writes staging/build.json
-    python ops/release.py promote  --sha SHA --by NAME [--note TEXT] [--can-push-workflows]
+Three stages, each a branch: dev -> staging -> main (production).
+
+    python ops/release.py preview  --stage dev|staging --src DIR      preview of a stage under /<stage>/
+    python ops/release.py report   --stage dev|staging --checks pipeline=passed,...   writes <stage>/build.json
+    python ops/release.py promote  --from dev|staging --sha SHA --by NAME [--note TEXT] [--can-push-workflows]
     python ops/release.py rollback --release release-N --by NAME [--note TEXT] [--can-push-workflows]
 
-Run from a checkout of main with full history and a remote "origin". promote and rollback commit and
-push to main themselves (retrying when the pipeline pushed data in between), tag the release, record it
-in ops/releases.json and print the changed areas as "changed=pipeline,site,..." on the last line.
+Run from a checkout of main with full history and a remote "origin". promote and rollback commit and push
+themselves (retrying when the pipeline pushed data in between), record the step in ops/releases.json with
+release notes written by Claude when ANTHROPIC_API_KEY is set, and print "changed=pipeline,site,..." last.
 """
 import argparse, datetime, json, os, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path.cwd()
 RELEASES = "ops/releases.json"
-BUILD = "staging/build.json"
-# never part of code: produced by the pipeline, by the staging workflow, or by these steps
-NOT_CODE = ("data", "staging", RELEASES)
+NEXT = {"dev": "staging", "staging": "main"}          # where each stage is promoted to
+BELOW = {"main": ["staging", "dev"], "staging": ["dev"]}
+# never part of code: produced by the pipeline, by the stage workflow, or by these steps
+NOT_CODE = ("data", "dev", "staging", RELEASES)
 PATHSPEC = ["--", "."] + [":(exclude)%s" % p for p in NOT_CODE]
+NOTES_MODEL = "claude-sonnet-5-5"
 
 
 class Stop(Exception):
@@ -28,6 +32,10 @@ def git(*args, check=True):
     if check and r.returncode:
         raise Stop("git %s failed: %s" % (" ".join(args[:2]), (r.stderr or r.stdout).strip()))
     return r.stdout.strip()
+
+
+def ok(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).returncode == 0
 
 
 def now():
@@ -43,6 +51,20 @@ def write_json(path, obj):
     p = ROOT / path
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", "utf-8")
+
+
+def log_file():
+    d = read_json(RELEASES, {})
+    d.setdefault("releases", [])
+    d.setdefault("staging", [])
+    return d
+
+
+def log_file_at(ref):
+    r = subprocess.run(["git", "show", "%s:%s" % (ref, RELEASES)], cwd=ROOT, capture_output=True, text=True)
+    d = json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else {}
+    d.setdefault("releases", [])
+    return d
 
 
 def commits(rng):
@@ -64,91 +86,191 @@ def areas(paths):
     for p in paths:
         names.add("pipeline" if p.startswith("pipeline/") else "database" if p.startswith("db/")
                   else "workflows" if p.startswith(".github/") else "server" if p.startswith("server/")
-                  else "site" if p.startswith("site/") or p.endswith(".html") else "other")
+                  else "site" if p.startswith("site/") or p.endswith(".html") or p.endswith(".js") else "other")
     return sorted(names)
 
 
-# ---------------------------------------------------------------- staging
+# ---------------------------------------------------------------- release notes
+
+NOTES_SYSTEM = """You write release notes for the Sertius Legal Update, a digest of Belgian and EU environmental \
+legal changes for an environmental consultancy and its customers. You get the commits and the code diff of one \
+release. Answer with one JSON object and nothing else:
+{"technical": "...", "customer": {"en": "...", "nl": "...", "fr": "..."}}
+technical: for the people who run the system. Markdown bullets, at most 8, each naming what changed and where \
+(pipeline, site, database, workflows, server), and any risk or follow-up. Plain English, no marketing.
+customer: for customers and Sertius staff who read the site. Only what they can see or notice: new pages, \
+changed views, new sources, better coverage, fixes they would have hit. Short bullets in English, Dutch and \
+French with the same content. Never mention AI, models, prompts, code, branches or workflows. If nothing \
+changes for them, use null instead of the object."""
 
 
-BANNER = ('<div style="position:sticky;top:0;z-index:9999;background:#b45309;color:#fff;font:600 13px/1.4 Inter,'
-          'system-ui,sans-serif;padding:6px 12px;text-align:center">STAGING %s &middot; not production &middot; '
-          '<a href="../" style="color:#fff">production site</a></div>')
+def release_notes(rng, listed, kind="promote", restores=None):
+    """Claude-written notes, or None when there is no key or the call fails: a release never waits on notes."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return None
+    try:
+        sys.path.insert(0, str(ROOT / "pipeline"))
+        import llm
+        diff = git("diff", "--stat", rng, *PATHSPEC) + "\n\n" + git("diff", "-U2", rng, *PATHSPEC)
+        head = ("This release rolls production back to %s; the diff shows what is undone.\n\n" % restores) if kind == "rollback" else ""
+        user = head + "Commits:\n" + "\n".join("- %s (%s)" % (c["message"], c["author"]) for c in listed) + \
+            "\n\nDiff (may be cut):\n" + diff[:60000]
+        out = llm.json_block(llm.Client(cap_usd=1.0).ask(NOTES_MODEL, NOTES_SYSTEM, user, max_tokens=3000))
+        return clean_notes(out)
+    except Exception as e:  # noqa: BLE001
+        print("release notes not written: %s" % e, file=sys.stderr)
+        return None
 
 
-def preview(src, out):
-    """The staging site under /staging/: staging code reading production data one level up."""
-    src, out = pathlib.Path(src), ROOT / out
+def clean_notes(out):
+    tech = str((out or {}).get("technical") or "").strip()
+    cust = (out or {}).get("customer")
+    if isinstance(cust, dict):
+        cust = {k: str(cust.get(k) or "").strip() for k in ("en", "nl", "fr")}
+        if not all(cust.values()):
+            cust = None
+    else:
+        cust = None
+    return {"technical": tech, "customer": cust, "model": NOTES_MODEL} if tech else None
+
+
+# ---------------------------------------------------------------- stages
+
+BANNER = {"dev": ("#6d28d9", "DEV"), "staging": ("#c2410c", "STAGING")}
+BANNER_HTML = ('<div role="note" style="background:%s;color:#fff;font:600 11.5px/20px Inter,system-ui,sans-serif;'
+               'letter-spacing:.06em;text-align:center;width:100%%;height:20px;overflow:hidden">%s %s &middot; '
+               'NOT PRODUCTION &middot; <a href="../" style="color:#fff">production site</a></div>')
+
+
+def preview(src, stage):
+    """The site of one stage under /<stage>/: that stage's code reading production data one level up."""
+    src, out = pathlib.Path(src), ROOT / stage
     out.mkdir(parents=True, exist_ok=True)
     sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=src, capture_output=True, text=True).stdout.strip()
+    colour, label = BANNER[stage]
     for name in ("index.html", "compliance.html"):
         if not (src / name).exists():
             continue
         h = (src / name).read_text("utf-8")
         h = re.sub(r"""(["'])(data|flags)/""", r"\1../\2/", h)
         h = h.replace("<head>", '<head>\n<meta name="robots" content="noindex,nofollow">', 1)
-        h = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + BANNER % sha, h, count=1)
+        h = re.sub(r"<title>", "<title>[%s] " % label, h, count=1)
+        h = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + BANNER_HTML % (colour, label, sha), h, count=1)
         (out / name).write_text(h, "utf-8")
-    print("preview written to %s for staging %s" % (out, sha))
+    print("%s preview written for %s" % (stage, sha))
 
 
-def report(checks, run_url):
-    st, mn = git("rev-parse", "origin/staging"), git("rev-parse", "origin/main")
-    rng = "origin/main...origin/staging"
+REVIEW_MODEL = "claude-opus-5-5"
+REVIEW_SYSTEM = """You review a code change to the Sertius Legal Update before it may move to the next stage. The \
+system: Python scripts in GitHub Actions collect official legal publications and call the Claude API; a static \
+one-file site in three languages; PostgreSQL schema and loaders; a small Starlette server with single sign-on. \
+The repository is public. Look for: security problems (secrets in code or logs, injection, unsafe HTML, \
+authorization gaps, unsafe workflow triggers or permissions, untrusted input reaching shell or SQL), bugs that \
+would break the pipeline or the site, data loss, cost blow-ups on the Claude API, and missing translations. \
+Ignore style. Answer with one JSON object and nothing else:
+{"verdict": "pass" | "concerns" | "block", "summary": "...", "findings": [{"severity": "high|medium|low", "file": "...", "text": "..."}]}
+block: only for a real security hole, likely data loss or a change that would break production.
+concerns: worth a look but not blocking. pass: nothing of note.
+summary: two or three plain sentences for a non-programmer who decides whether to promote. findings: at most 8."""
+
+
+def review(rng, listed):
+    """A Claude review of the change. None when there is no key; a 'not run' record when the call fails."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return None
+    try:
+        sys.path.insert(0, str(ROOT / "pipeline"))
+        import llm
+        diff = git("diff", "--stat", rng, *PATHSPEC) + "\n\n" + git("diff", "-U4", rng, *PATHSPEC)
+        user = "Commits:\n" + "\n".join("- %s (%s)" % (c["message"], c["author"]) for c in listed) + \
+            "\n\nDiff (may be cut):\n" + diff[:150000]
+        out = llm.json_block(llm.Client(cap_usd=3.0).ask(REVIEW_MODEL, REVIEW_SYSTEM, user, max_tokens=4000))
+        verdict = out.get("verdict") if out.get("verdict") in ("pass", "concerns", "block") else "concerns"
+        findings = [{"severity": str(f.get("severity", "")), "file": str(f.get("file", "")), "text": str(f.get("text", ""))}
+                    for f in (out.get("findings") or [])[:8] if isinstance(f, dict)]
+        return {"verdict": verdict, "summary": str(out.get("summary") or "").strip(), "findings": findings,
+                "model": REVIEW_MODEL, "at": now()}
+    except Exception as e:  # noqa: BLE001
+        print("review not run: %s" % e, file=sys.stderr)
+        return {"verdict": "not_run", "summary": "The automatic review could not run: %s" % str(e)[:200], "findings": [],
+                "model": REVIEW_MODEL, "at": now()}
+
+
+def report(stage, checks, run_url):
+    """Writes <stage>/build.json: checks, what waits for the next stage, the review and draft release notes.
+    The review and the notes are written once per commit and reused while the stage stays at that commit."""
+    nxt = NEXT[stage]
+    st, base = git("rev-parse", "origin/" + stage), git("rev-parse", "origin/" + nxt)
     chk = dict(c.split("=", 1) for c in checks.split(",") if "=" in c)
-    write_json(BUILD, {
+    rng = "origin/%s...origin/%s" % (nxt, stage)
+    listed, changed = commits("origin/%s..origin/%s" % (nxt, stage)), files(rng)
+    mb = git("merge-base", "origin/" + nxt, "origin/" + stage)
+    prev = build_of(stage)
+    same = prev.get("sha") == st and prev.get("merge_base") == mb  # main moves with every data run; the change does not
+    rev, notes = (prev.get("review"), prev.get("notes")) if same else (None, None)
+    if listed or changed:
+        if not rev or rev.get("verdict") == "not_run":
+            rev = review(rng, listed)
+        if not notes:
+            notes = release_notes(rng, listed)
+        chk["review"] = "passed" if rev and rev["verdict"] in ("pass", "concerns") else "failed"
+    else:
+        rev, notes = None, None
+    write_json("%s/build.json" % stage, {
+        "stage": stage, "next": "production" if nxt == "main" else nxt,
         "sha": st, "short": st[:7], "built_at": now(), "passed": bool(chk) and all(v == "passed" for v in chk.values()),
-        "checks": chk, "run_url": run_url, "base": mn,
-        "commits": commits("origin/main..origin/staging"), "files": files(rng)})
-    print("build.json: staging %s, checks %s" % (st[:7], chk))
+        "checks": chk, "run_url": run_url, "base": base, "merge_base": mb, "commits": listed, "files": changed,
+        "review": rev, "notes": notes})
+    print("%s/build.json: %s %s, checks %s" % (stage, stage, st[:7], chk))
 
 
-# ---------------------------------------------------------------- releases
+# ---------------------------------------------------------------- promote and roll back
 
 
-def push_main(tag):
-    r = subprocess.run(["git", "push", "--atomic", "origin", "HEAD:refs/heads/main", "refs/tags/%s" % tag],
-                       cwd=ROOT, capture_output=True, text=True)
+def push(refs):
+    r = subprocess.run(["git", "push", "--atomic", "origin", *refs], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         print(r.stderr.strip(), file=sys.stderr)
     return r.returncode == 0
 
 
-def record(entry, message):
-    """Second commit of a release: its entry in ops/releases.json, with the sha of the release commit."""
-    data = read_json(RELEASES, {"releases": []})
-    data["releases"].insert(0, entry)
-    write_json(RELEASES, data)
-    git("add", RELEASES)
-    git("commit", "-q", "-m", message)
+def push_main(tag):  # one function, so the tests can simulate a race
+    return push(["HEAD:refs/heads/main", "refs/tags/%s" % tag])
 
 
-def next_number():
-    rel = read_json(RELEASES, {"releases": []})["releases"]
-    tags = [int(t[8:]) for t in git("tag", "--list", "release-*").split() if t[8:].isdigit()]
-    return max([r.get("number", 0) for r in rel] + tags + [0]) + 1
+def next_number(kind="releases"):
+    nums = [r.get("number", 0) for r in log_file()[kind]]
+    if kind == "releases":
+        nums += [int(t[8:]) for t in git("tag", "--list", "release-*").split() if t[8:].isdigit()]
+    return max(nums + [0]) + 1
 
 
 def guard_workflows(changed, can_push_workflows):
     wf = [p for p in changed if p.startswith(".github/workflows/")]
     if wf and not can_push_workflows:
-        raise Stop("This release changes workflow files (%s). GitHub only lets the release app push those: "
+        raise Stop("This change touches workflow files (%s). GitHub only lets the release app push those: "
                    "add the release app (RELEASE_APP_ID and RELEASE_APP_KEY, see ops/RELEASE.md) and try again."
                    % ", ".join(wf))
 
 
-def attempt(make, tries=5):
-    """Builds the release on the newest main and pushes; if the pipeline pushed in between, starts over."""
+def fetch():
+    for b in ("main", "staging", "dev"):
+        git("fetch", "-q", "--tags", "origin", b, check=False)
+
+
+def attempt(make, pusher, tries=5, branch="main"):
+    """Builds the step on the newest branch and pushes; if someone pushed in between, starts over."""
     for i in range(tries):
-        git("fetch", "-q", "--tags", "origin", "main", "staging")
-        git("checkout", "-q", "-B", "main", "origin/main")
-        git("reset", "-q", "--hard", "origin/main")
-        tag, changed = make(first=(i == 0))
-        if push_main(tag):
-            return tag, changed
-        git("tag", "-d", tag, check=False)
-        print("main moved while releasing; trying again on the newest main", file=sys.stderr)
-    raise Stop("Could not push to main after %d tries." % tries)
+        fetch()
+        git("checkout", "-q", "-B", branch, "origin/" + branch)
+        git("reset", "-q", "--hard", "origin/" + branch)
+        result = make(first=(i == 0))
+        if pusher(result):
+            return result
+        if branch == "main" and result[0]:
+            git("tag", "-d", result[0], check=False)
+        print("%s moved meanwhile; trying again on the newest %s" % (branch, branch), file=sys.stderr)
+    raise Stop("Could not push to %s after %d tries." % (branch, tries))
 
 
 def run_tests():
@@ -159,49 +281,115 @@ def run_tests():
         raise Stop("The offline tests fail on the merged code, so nothing was promoted.")
 
 
-def promote(sha, by, note, run_url, can_push_workflows, test=True):
-    sha = sha.strip().lower()
+def record(kind, entry, message):
+    """Adds an entry to ops/releases.json on the checked-out main and commits it."""
+    data = log_file()
+    data[kind].insert(0, entry)
+    write_json(RELEASES, data)
+    git("add", RELEASES)
+    git("commit", "-q", "-m", message)
 
-    def make(first):
-        staging = git("rev-parse", "origin/staging")
-        if staging != sha:
-            raise Stop("Staging is now at %s, not at %s which was reviewed. Reload the release page." % (staging[:7], sha[:7]))
-        build = read_json(BUILD, {})
+
+def follow(target):
+    """Lower stages that hold nothing new move up, so their previews compare with what is now above them."""
+    for lower in BELOW.get(target, []):
+        if ok("rev-parse", "--verify", "-q", "origin/" + lower) and ok("merge-base", "--is-ancestor", "origin/" + lower, "HEAD"):
+            subprocess.run(["git", "push", "-q", "origin", "HEAD:refs/heads/" + lower], cwd=ROOT, capture_output=True)
+
+
+def build_of(stage):
+    r = subprocess.run(["git", "show", "origin/main:%s/build.json" % stage], cwd=ROOT, capture_output=True, text=True)
+    return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else {}
+
+
+def promote(source, sha, by, note, run_url, can_push_workflows, test=True):
+    if source not in NEXT:
+        raise Stop("Only dev and staging can be promoted.")
+    sha, target = sha.strip().lower(), NEXT[source]
+    to = "production" if target == "main" else target
+    fetch()
+    rng = "origin/%s...origin/%s" % (target, source)
+    listed = commits("origin/%s..origin/%s" % (target, source))
+    draft = build_of(source)
+    # the notes the person read on the release page before confirming; written afresh only if missing
+    notes = draft.get("notes") if draft.get("sha") == sha and draft.get("notes") else (release_notes(rng, listed) if listed else None)
+
+    def check():
+        head = git("rev-parse", "origin/" + source)
+        if head != sha:
+            raise Stop("%s is now at %s, not at %s which was reviewed. Reload the release page." % (source.capitalize(), head[:7], sha[:7]))
+        build = build_of(source)
         if build.get("sha") != sha or build.get("passed") is not True:
-            raise Stop("The staging checks have not passed for %s, so it cannot be promoted." % sha[:7])
-        if git("diff", "--name-only", "origin/main...origin/staging", "--", "data"):
-            raise Stop("Staging changed files under data/. Data is never promoted; remove those changes from staging.")
-        changed = [f["path"] for f in files("origin/main...origin/staging")]
-        if not changed and not commits("origin/main..origin/staging"):
-            raise Stop("Staging has nothing that production does not already have.")
+            raise Stop("The %s checks have not passed for %s, so it cannot be promoted." % (source, sha[:7]))
+        if git("diff", "--name-only", rng, "--", "data"):
+            raise Stop("%s changed files under data/. Data is never promoted; remove those changes." % source.capitalize())
+        changed = [f["path"] for f in files(rng)]
+        if not changed and not commits("origin/%s..origin/%s" % (target, source)):
+            raise Stop("%s has nothing that %s does not already have." % (source.capitalize(), to))
         guard_workflows(changed, can_push_workflows)
-        n = next_number()
-        tag = "release-%d" % n
-        listed = commits("origin/main..origin/staging")
-        body = "\n".join(["Release %d: promote staging %s" % (n, sha[:7]), "", "By: %s" % by] + (["Note: %s" % note] if note else []))
-        git("merge", "-q", "--no-ff", "-m", body, "origin/staging")
+        return changed
+
+    def merge(label, first):
+        body = "\n".join(["%s: promote %s %s" % (label, source, sha[:7]), "", "By: %s" % by] + (["Note: %s" % note] if note else []))
+        git("merge", "-q", "--no-ff", "-m", body, "origin/" + source)
         if test and first:
             run_tests()
-        rel_sha = git("rev-parse", "HEAD")
-        record({"id": tag, "number": n, "kind": "promote", "sha": rel_sha, "staging_sha": sha, "at": now(), "by": by,
-                "note": note, "commits": [{"short": c["short"], "message": c["message"]} for c in listed],
-                "run_url": run_url}, "Record release %d" % n)
-        git("tag", tag, rel_sha)
+
+    def entry(n, eid, rel_sha):
+        return {"id": eid, "number": n, "kind": "promote", "stage": to, "from": source, "to": to,
+                "sha": rel_sha, "source_sha": sha, ("staging_sha" if source == "staging" else "dev_sha"): sha,
+                "at": now(), "by": by, "note": note,
+                "commits": [{"short": c["short"], "message": c["message"], "author": c["author"]} for c in listed],
+                "notes": notes, "run_url": run_url}
+
+    if target == "main":
+        def make(first):
+            changed = check()
+            n = next_number("releases")
+            tag = "release-%d" % n
+            merge("Release %d" % n, first)
+            rel_sha = git("rev-parse", "HEAD")
+            record("releases", entry(n, tag, rel_sha), "Record release %d" % n)
+            git("tag", tag, rel_sha)
+            return tag, changed
+
+        tag, changed = attempt(make, lambda res: push_main(res[0]))
+        follow("main")
+        print("%s promoted staging %s" % (tag, sha[:7]))
         return tag, changed
 
-    tag, changed = attempt(make)
-    # staging follows production, so the next changes are compared with what is live (only a fast-forward)
-    subprocess.run(["git", "push", "-q", "origin", "HEAD:refs/heads/staging"], cwd=ROOT, capture_output=True)
-    print("%s promoted staging %s" % (tag, sha[:7]))
-    return tag, changed
+    # dev -> staging: the merge goes to the staging branch, the log entry to main
+    state = {}
+
+    def make_staging(first):
+        changed = check()
+        merge("Staging change", first)
+        state.update(sha=git("rev-parse", "HEAD"), changed=changed)
+        return ("", changed)
+
+    attempt(make_staging, lambda res: push(["HEAD:refs/heads/staging"]), branch="staging")
+    follow("staging")
+
+    def make_log(first):
+        n = next_number("staging")
+        state["id"] = "staging-%d" % n
+        record("staging", entry(n, state["id"], state["sha"]), "Record staging %d" % n)
+        return ("", [])
+
+    attempt(make_log, lambda res: push(["HEAD:refs/heads/main"]))
+    print("%s promoted dev %s" % (state["id"], sha[:7]))
+    return state["id"], state["changed"]
 
 
 def rollback(release, by, note, run_url, can_push_workflows):
     if not re.fullmatch(r"release-\d+", release or ""):
         raise Stop("A release is named like release-3.")
+    fetch()
+    found = next((r for r in log_file_at("origin/main")["releases"] if r["id"] == release), None)
+    notes = release_notes("origin/main..%s" % found["sha"], [], "rollback", release) if found else None
 
     def make(first):
-        rel = read_json(RELEASES, {"releases": []})["releases"]
+        rel = log_file()["releases"]
         found = next((r for r in rel if r["id"] == release), None)
         if not found:
             raise Stop("%s is not in the release history." % release)
@@ -212,42 +400,76 @@ def rollback(release, by, note, run_url, can_push_workflows):
         if not changed:
             raise Stop("Production code is already the same as %s." % release)
         guard_workflows(changed, can_push_workflows)
-        n = next_number()
+        n = next_number("releases")
         tag = "release-%d" % n
         git("restore", "--source", target, "--staged", "--worktree", *PATHSPEC[1:])
         body = "\n".join(["Release %d: roll back to %s" % (n, release), "", "By: %s" % by] + (["Note: %s" % note] if note else []))
         git("commit", "-q", "-m", body)
         rel_sha = git("rev-parse", "HEAD")
-        record({"id": tag, "number": n, "kind": "rollback", "sha": rel_sha, "restores": release, "at": now(), "by": by,
-                "note": note, "commits": [], "run_url": run_url}, "Record release %d" % n)
+        record("releases", {"id": tag, "number": n, "kind": "rollback", "stage": "production", "from": "production",
+                            "to": "production", "sha": rel_sha, "restores": release, "at": now(), "by": by, "note": note,
+                            "commits": [], "notes": notes, "run_url": run_url}, "Record release %d" % n)
         git("tag", tag, rel_sha)
         return tag, changed
 
-    tag, changed = attempt(make)
-    # when staging held nothing new, it follows production again; otherwise it is left for the person to fix
-    if subprocess.run(["git", "merge-base", "--is-ancestor", "origin/staging", "HEAD~2"], cwd=ROOT).returncode == 0:
-        subprocess.run(["git", "push", "-q", "origin", "HEAD:refs/heads/staging"], cwd=ROOT, capture_output=True)
+    tag, changed = attempt(make, lambda res: push_main(res[0]))
+    # stages that held nothing new follow production again; otherwise they are left for the person to fix
+    for lower in BELOW["main"]:
+        if ok("rev-parse", "--verify", "-q", "origin/" + lower) and ok("merge-base", "--is-ancestor", "origin/" + lower, "HEAD~2"):
+            subprocess.run(["git", "push", "-q", "origin", "HEAD:refs/heads/" + lower], cwd=ROOT, capture_output=True)
     print("%s rolled production back to %s" % (tag, release))
     return tag, changed
 
 
+def record_check(release, status, detail, run_url):
+    """Stores the result of the check on the live site in the release's entry ("live_check")."""
+    def make(first):
+        data = log_file()
+        entry = next((r for r in data["releases"] if r["id"] == release), None)
+        if not entry:
+            raise Stop("%s is not in the release history." % release)
+        entry["live_check"] = {"status": status, "at": now(), "detail": detail[:500], "run_url": run_url}
+        write_json(RELEASES, data)
+        git("add", RELEASES)
+        git("commit", "-q", "-m", "Live check of %s: %s" % (release, status))
+        return ("", [])
+
+    attempt(make, lambda res: push(["HEAD:refs/heads/main"]))
+
+
+def previous_release(release):
+    rel = log_file_at("origin/main")["releases"]
+    ids = [r["id"] for r in rel]
+    return ids[ids.index(release) + 1] if release in ids and ids.index(release) + 1 < len(ids) else ""
+
+
 def main(argv=None):
     a = argparse.ArgumentParser()
-    a.add_argument("step", choices=["preview", "report", "promote", "rollback"])
-    a.add_argument("--src"), a.add_argument("--out", default="staging"), a.add_argument("--checks", default="")
-    a.add_argument("--sha"), a.add_argument("--release"), a.add_argument("--by", default="")
-    a.add_argument("--note", default=""), a.add_argument("--run-url", default=os.environ.get("RUN_URL", ""))
+    a.add_argument("step", choices=["preview", "report", "promote", "rollback", "record-check", "previous"])
+    a.add_argument("--status", default=""), a.add_argument("--detail", default="")
+    a.add_argument("--out", help="ignored; kept for the two-stage workflow still on older branches")
+    a.add_argument("--stage", default="staging"), a.add_argument("--src"), a.add_argument("--checks", default="")
+    a.add_argument("--from", dest="source", default="staging"), a.add_argument("--sha"), a.add_argument("--release")
+    a.add_argument("--by", default=""), a.add_argument("--note", default="")
+    a.add_argument("--run-url", default=os.environ.get("RUN_URL", ""))
     a.add_argument("--can-push-workflows", action="store_true")
     o = a.parse_args(argv)
     note, by = o.note.strip()[:500], (o.by.strip() or "unknown")[:200]
     try:
         if o.step == "preview":
-            preview(o.src, o.out)
+            preview(o.src, o.stage)
         elif o.step == "report":
-            report(o.checks, o.run_url)
+            report(o.stage, o.checks, o.run_url)
+        elif o.step == "promote":
+            _, changed = promote(o.source, o.sha or "", by, note, o.run_url, o.can_push_workflows)
+            print("changed=" + ",".join(areas(changed)))
+        elif o.step == "record-check":
+            record_check(o.release, o.status, o.detail, o.run_url)
+        elif o.step == "previous":
+            fetch()
+            print(previous_release(o.release))
         else:
-            fn = promote if o.step == "promote" else rollback
-            _, changed = fn(o.sha if o.step == "promote" else o.release, by, note, o.run_url, o.can_push_workflows)
+            _, changed = rollback(o.release, by, note, o.run_url, o.can_push_workflows)
             print("changed=" + ",".join(areas(changed)))
     except Stop as e:
         print("::error::%s" % e)
