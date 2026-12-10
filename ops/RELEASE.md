@@ -97,3 +97,9 @@ python -m unittest discover -s ops -p "test_*.py"   # stages, promote, rollback,
 python -m unittest server.test_release              # server routes (starlette, httpx, PyJWT[crypto])
 python site/test_release.py                         # the page in three languages (Playwright)
 ```
+
+## Addresses on the release page
+
+Each stage card shows where that stage runs: the app server on Scaleway and the public site (GitHub Pages
+and its `/dev/` and `/staging/` previews). The addresses live in one place, `ADDRESSES` at the top of
+`release.js`; change them there (production moves to a sertius.be name later).
