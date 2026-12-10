@@ -155,7 +155,7 @@ def env_settings(env):
     e = environments().get(env) or {}
     return {"hostname": e.get("hostname") or "", "dns_ready": bool(e.get("dns_ready")), "db_public": bool(e.get("db_public")),
             "db_public_cidrs": [str(c) for c in (e.get("db_public_cidrs") or [])],
-            "settings": {k: str(v) for k, v in (e.get("settings") or {}).items()}}
+            "settings": {k: str(v) for k, v in (e.get("settings") or {}).items()}, "rvvb_job": bool(e.get("rvvb_job"))}
 
 
 LABEL = re.compile(r"[0-9a-f]{10}-[0-9a-f]{12}")
@@ -209,6 +209,9 @@ def build_context(src, env, out):
                 raise Stop("%s is a link; the image takes real files only." % f.relative_to(src))
     (out / "db").mkdir(parents=True)
     shutil.copy2(src / "db" / "schema.sql", out / "db" / "schema.sql")
+    (out / "pipeline").mkdir()
+    if (src / "pipeline" / "rvvb_fetch.py").is_file():          # for the tribunal job (server/rvvb_job.py)
+        shutil.copy2(src / "pipeline" / "rvvb_fetch.py", out / "pipeline" / "rvvb_fetch.py")
     shutil.copytree(src / "server", out / "server", ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".env"))
     for d in SITE_DIRS:
         if (src / d).is_dir():
@@ -306,7 +309,8 @@ def tofu_env(extra=None):
 def tofu_vars(env, image, label, app, extra, default_url):
     s = env_settings(env)
     v = {"env": env, "image": image, "version_label": label, "hostname": s["hostname"], "dns_ready": s["dns_ready"],
-         "db_public": s["db_public"], "db_public_cidrs": s["db_public_cidrs"], "default_url": default_url, "app_settings": s["settings"], "app_secrets": app}
+         "db_public": s["db_public"], "db_public_cidrs": s["db_public_cidrs"], "default_url": default_url, "app_settings": s["settings"], "app_secrets": app,
+         "rvvb_job": s["rvvb_job"]}
     v.update(extra)
     # TF_VAR_* in the environment, never on the command line where a process list would show them
     return {"TF_VAR_" + k: (json.dumps(val) if not isinstance(val, str) else val) for k, val in v.items()}
@@ -325,8 +329,14 @@ class Tofu:
              "-backend-config=key=%s.tfstate" % self.env, quiet=True)
 
     def has(self, address):
-        out = run(["tofu", "-chdir=" + self.dir, "state", "list"], env=tofu_env({"TF_DATA_DIR": self.data}), quiet=True)
-        return address in out.split()
+        """Whether the state holds this resource. A new environment has no state at all yet: then False."""
+        p = subprocess.run(["tofu", "-chdir=" + self.dir, "state", "list"], capture_output=True, text=True,
+                           env=tofu_env({"TF_DATA_DIR": self.data}))
+        if p.returncode != 0:
+            if "No state file was found" in (p.stderr + p.stdout):
+                return False
+            raise Stop("tofu state list failed: %s" % (p.stderr or p.stdout).strip()[-800:])
+        return address in p.stdout.split()
 
     def output(self, name):
         p = subprocess.run(["tofu", "-chdir=" + self.dir, "output", "-raw", name], capture_output=True, text=True,

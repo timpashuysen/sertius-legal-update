@@ -16,6 +16,7 @@ and nothing is switched off until it has been tested.
 | Images | Container Registry namespace `sertius-<env>` (private) | the newest 15 builds are kept |
 | Backups | Object Storage bucket `sertius-<env>-backups-…` (versioned) | for `db/backup.py`'s daily dumps |
 | Generated secrets | Secret Manager, `/sertius/<env>/generated/` | `BACKUP_S3_BUCKET`; `DATABASE_URL` for jobs outside Scaleway once `db_public` is on |
+| Tribunal job (production only, off until `rvvb_job` is true in `environments.json`) | Serverless Job `sertius-production-rvvb`, the web image with `python -m server.rvvb_job`, every 3 hours | collects the permit tribunal's rulings from dbrc.be (which refuses GitHub) and commits them to main as the release app; reads `SX_GITHUB_APP_ID`/`SX_GITHUB_APP_KEY` from `/sertius/production` |
 | Alerts | Cockpit alert manager (production stack, whole project) | Scaleway's ready-made rules, mailed to `ALERT_EMAIL` |
 
 Shared: one bucket `sertius-state-…` keeps OpenTofu's state (private, versioned, with a lock file).

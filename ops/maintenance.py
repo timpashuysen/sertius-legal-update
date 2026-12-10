@@ -477,6 +477,36 @@ def summarise(rep):
             "waiting": len(upd.get("waiting", [])), "merged": len(upd.get("merged", []))}
 
 
+PUBLIC_TEXT = {
+    "g": {"en": "All software is up to date; no known vulnerabilities.", "nl": "Alle software is bijgewerkt; geen gekende kwetsbaarheden.",
+          "fr": "Tous les logiciels sont à jour ; aucune vulnérabilité connue."},
+    "a": {"en": "Routine maintenance is in progress.", "nl": "Gewoon onderhoud is bezig.", "fr": "Une maintenance de routine est en cours."},
+    "r": {"en": "A security update is needed. The details are in the latest maintenance check's report.",
+          "nl": "Er is een beveiligingsupdate nodig. De details staan in het rapport van de laatste onderhoudscontrole.",
+          "fr": "Une mise à jour de sécurité est nécessaire. Les détails figurent dans le rapport du dernier contrôle de maintenance."},
+}
+
+
+PUBLIC_ACTION = {
+    "a": {"en": "Nothing urgent: the developer takes it up in the normal course of work.",
+          "nl": "Niets dringends: de ontwikkelaar neemt het op in het gewone werk.",
+          "fr": "Rien d'urgent : le développeur s'en charge dans le cours normal du travail."},
+    "r": {"en": "Ask the developer to apply the security update, then promote it on the release page.",
+          "nl": "Vraag de ontwikkelaar de beveiligingsupdate toe te passen en zet ze daarna door op de releasepagina.",
+          "fr": "Demandez au développeur d'appliquer la mise à jour de sécurité, puis publiez-la sur la page des versions."},
+}
+
+
+def public_report(rep):
+    """What goes into the public repository and site: the light, a general sentence and what to do. No package
+    names, findings or counts: this repository is public, and a list of open holes would only help an attacker.
+    The full report is kept with the workflow run (--detail)."""
+    s = rep["summary"]
+    return {"checked": rep["checked"],
+            "summary": {"light": s["light"], "checked_at": s["checked_at"], "text": PUBLIC_TEXT[s["light"]],
+                        "action": PUBLIC_ACTION.get(s["light"]), "waiting": s["waiting"], "merged": s["merged"]}}
+
+
 def build(args, net=None, today=None):
     net = net or Net()
     today = today or datetime.date.today()
@@ -545,19 +575,24 @@ def main(argv=None):
     ap.add_argument("--trivy", help="Trivy JSON report of the server image")
     ap.add_argument("--merge", action="store_true", help="merge passing minor and patch updates into dev")
     ap.add_argument("--out", default=str(ROOT / "data" / "maintenance.json"))
+    ap.add_argument("--detail", help="the full report (package names, findings): kept out of the public repository")
     ap.add_argument("--signal", help="also write the operations-page signal (ops/report_signal.py --from-json) here")
     ap.add_argument("--gate", metavar="CHECKOUT", help="release check only: exit 1 on a serious, fixable vulnerability")
     args = ap.parse_args(argv)
     if args.gate:
         return gate(args.gate)
     rep = build(args)
-    pathlib.Path(args.out).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", "utf-8")
+    if args.detail:
+        pathlib.Path(args.detail).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", "utf-8")
+    pub = public_report(rep)
+    pathlib.Path(args.out).write_text(json.dumps(pub, indent=1, ensure_ascii=False) + "\n", "utf-8")
     s = rep["summary"]
     if args.signal:
-        sig = {"id": "updates", "checked_at": s["checked_at"], "light": {"g": "green", "a": "amber", "r": "red"}[s["light"]],
-               "text": s["text"], "facts": {k: s[k] for k in ("vulnerable", "serious", "waiting", "merged", "runtimes_ending")}}
-        if s["action"]:
-            sig["action"] = s["action"]
+        ps = pub["summary"]
+        sig = {"id": "updates", "checked_at": ps["checked_at"], "light": {"g": "green", "a": "amber", "r": "red"}[ps["light"]],
+               "text": ps["text"], "facts": {k: ps[k] for k in ("waiting", "merged")}}
+        if ps["action"]:
+            sig["action"] = ps["action"]
         pathlib.Path(args.signal).write_text(json.dumps(sig, ensure_ascii=False), "utf-8")
     print(json.dumps({k: s[k] for k in ("light", "vulnerable", "serious", "waiting", "merged")}))
     if rep["updates"]["merged"]:

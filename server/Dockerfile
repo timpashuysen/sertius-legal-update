@@ -1,12 +1,16 @@
 # Build from the repository root:  docker build -f server/Dockerfile -t sertius-web .
 # For Scaleway, ops/hosting.py builds it from a trimmed copy (no data/text, stage banner on dev and staging).
 FROM python:3.12-slim
+# take the operating system's security fixes now rather than waiting for a new base image (ops/MAINTENANCE.md)
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home app
 WORKDIR /app
 COPY server/requirements.txt server/requirements.txt
 RUN pip install --no-cache-dir -r server/requirements.txt
 COPY server/ server/
 COPY db/schema.sql db/schema.sql
+# the scheduled tribunal job (server/rvvb_job.py) runs this image with its own command
+COPY pipeline/rvvb_fetch.py pipeline/rvvb_fetch.py
 COPY index.html compliance.html release.html release.js ops.html ops.js ./
 COPY flags/ flags/
 COPY data/ data/

@@ -57,7 +57,6 @@
   {
    "id": "aws-bedrock",
    "name": "AWS access key (github-bedrock)",
-   "status": "planned",
    "where": "GitHub repository secrets AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY",
    "expires": null,
    "rotate_every_days": 90,
@@ -71,7 +70,8 @@
     "nl": "AWS-console > IAM > Users > github-bedrock > Security credentials: maak een tweede sleutel, plak beide waarden in de twee GitHub-secrets, wacht op één geslaagde ronde en deactiveer en verwijder dan de oude sleutel.",
     "fr": "Console AWS > IAM > Users > github-bedrock > Security credentials : créez une deuxième clé, collez les deux valeurs dans les deux secrets GitHub, attendez une collecte réussie, puis désactivez et supprimez l'ancienne clé."
    },
-   "who": "Tim"
+   "who": "Tim",
+   "created": "2026-12-10"
   },
   {
    "id": "microsoft-signin",
