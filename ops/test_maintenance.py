@@ -172,6 +172,15 @@ class Summary(unittest.TestCase):
             self.assertTrue(s["action"][l])
         self.assertEqual(s["serious"], 1)
 
+    def test_public_report_names_nothing(self):
+        rep = {"checked": "2026-12-10T05:00:00+00:00", "packages": [{"name": "pypdf", "version": "5.1.0", "vulns": [{"severity": "HIGH", "fixed": "6.0.0", "id": "GHSA-x", "cve": "CVE-2025-1"}], "light": "r"}],
+               "actions": [], "runtimes": [], "image": None, "code_scanning": None, "updates": {"waiting": [], "merged": []}, "errors": []}
+        rep["summary"] = m.summarise(rep)
+        pub = json.dumps(m.public_report(rep))
+        for word in ("pypdf", "CVE", "GHSA", "5.1.0", "vulnerable", "serious"):
+            self.assertNotIn(word, pub)
+        self.assertEqual(m.public_report(rep)["summary"]["light"], "r")
+
     def test_code_scanning_counts_only(self):
         net = FakeNet({"code-scanning/alerts": [{"rule": {"security_severity_level": "high", "description": "SQL injection"},
                                                  "most_recent_instance": {"location": {"path": "server/admin.py"}}}]})
