@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-10T19:31:41Z",
+ "checked_at": "2026-12-10T19:42:54Z",
  "overall": "red",
  "lights": [
   {
@@ -25,9 +25,9 @@
     "fr": "Collectes"
    },
    "text": {
-    "en": "Last run 10/12/26 20:19, finished without errors.",
-    "nl": "Laatste ronde 10/12/26 20:19, zonder fouten afgerond.",
-    "fr": "Dernière collecte 10/12/26 20:19, terminée sans erreur."
+    "en": "Last run 10/12/26 20:42, finished without errors.",
+    "nl": "Laatste ronde 10/12/26 20:42, zonder fouten afgerond.",
+    "fr": "Dernière collecte 10/12/26 20:42, terminée sans erreur."
    }
   },
   {
@@ -211,21 +211,16 @@
   },
   {
    "id": "release",
-   "light": "blue",
+   "light": "green",
    "title": {
     "en": "Releases",
     "nl": "Releases",
     "fr": "Mises en production"
    },
    "text": {
-    "en": "3 changes ready on staging, all checks passed.",
-    "nl": "3 wijzigingen klaar op staging, alle controles geslaagd.",
-    "fr": "3 changements prêt(s) sur staging, tous les contrôles réussis."
-   },
-   "action": {
-    "en": "Look at the preview and put it live on the release page when you agree.",
-    "nl": "Bekijk de voorvertoning en zet het live op de releasepagina als u akkoord gaat.",
-    "fr": "Regardez l'aperçu et mettez en ligne depuis la page des versions si vous êtes d'accord."
+    "en": "Production runs release 1, put live 10/12/26 20:31. Nothing is waiting.",
+    "nl": "Productie draait versie 1, live gezet 10/12/26 20:31. Er wacht niets.",
+    "fr": "La production tourne sur la version 1, mise en ligne 10/12/26 20:31. Rien n'attend."
    },
    "link": "https://timpashuysen.github.io/sertius-legal-update/release.html"
   },
