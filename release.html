@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Releases · Sertius Legal Update</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --leaf:#2fac66; --leaf-deep:#1f7f4a; --sky:#93d4ee; --sky-50:#caeaf6; --sky-20:#e9f6fb;
+  --sand:#fdd491; --lime:#b9cc6a;
+  --ink:#1e1e1e; --text:#333333; --muted:#6b6f6c; --line:#e3e6e4; --ground:#ffffff; --wash:#f5f5f5;
+  --font: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--leaf-deep)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+header.site{background:var(--ink);color:#fff}
+.bar{max-width:1280px;margin:0 auto;padding:18px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px;text-decoration:none;color:#fff}
+.brand span{font-weight:300;font-size:16px;color:var(--sky)}
+.brand .logo{align-self:center}
+.langs{margin-left:auto;display:flex;gap:4px}
+.langs button{font:inherit;font-size:13px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:100px;padding:4px 11px;cursor:pointer}
+.langs button[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff}
+main{max-width:960px;margin:0 auto;padding:26px 20px 60px}
+h1{font-size:30px;font-weight:300;color:var(--ink);margin:0 0 6px}
+h2{font-size:19px;font-weight:500;color:var(--ink);margin:0 0 10px}
+h3{font-size:14px;font-weight:600;color:var(--ink);margin:18px 0 6px}
+.lead{color:var(--muted);max-width:78ch;margin:0 0 18px}
+.acct{background:var(--sky-20);border-radius:14px;padding:12px 16px;margin:0 0 18px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.acct form{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;align-items:end;width:100%;margin-top:4px}
+.acct label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.acct p{margin:0;width:100%}
+input[type=text],input[type=password]{font:inherit;font-size:14px;width:100%;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;color:var(--ink)}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 18px}
+.big{font-size:22px;font-weight:300;color:var(--ink);margin:0 0 2px}
+.meta{font-size:13.5px;color:var(--muted);margin:0}
+.meta b{font-weight:500;color:var(--text)}
+.note{margin:8px 0 0;color:var(--text);font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;font-size:14px}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.checks li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:100px;padding:4px 6px 4px 13px;font-size:13.5px;color:var(--ink)}
+.v{display:inline-block;font-size:12.5px;font-weight:500;border-radius:100px;padding:3px 11px;white-space:nowrap}
+.v-ok{background:#dff3e7;color:#17663a}.v-bad{background:#fbe3e1;color:#8a1f17}.v-wait{background:#fdeccc;color:#7a5200}.v-off{background:var(--wash);color:#55595a}.v-run{background:var(--sky-50);color:#0f4f6b}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ul.list li:last-child{border-bottom:0}
+ul.list .m{display:block;font-size:12.5px;color:var(--muted)}
+ul.files li{padding:3px 0;border:0;font-size:13.5px}
+ul.files code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--ink)}
+ul.files .fs{display:inline-block;min-width:82px;color:var(--muted);font-size:12.5px}
+details summary{cursor:pointer;color:var(--leaf-deep);font-size:13.5px;margin-top:6px}
+.same{background:var(--wash);border-radius:10px;padding:10px 14px;margin:14px 0 0;color:var(--ink)}
+.act{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.act label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.act .row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.act .row > div{flex:1 1 280px}
+.btn{font:inherit;font-size:14.5px;font-weight:500;background:var(--leaf-deep);color:#fff;border:1px solid var(--leaf-deep);border-radius:100px;padding:8px 20px;min-height:38px;cursor:pointer}
+.btn:disabled{background:#d4d8d6;border-color:#d4d8d6;color:#5f6461;cursor:default}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.small{font-size:13px;padding:4px 13px;min-height:30px}
+.linkbtn{font:inherit;font-size:13.5px;background:none;border:0;color:var(--leaf-deep);text-decoration:underline;cursor:pointer;padding:0}
+.why{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.confirm{background:#fff8ea;border:1px solid var(--sand);border-radius:12px;padding:14px 16px;margin-top:12px}
+.confirm p{margin:0 0 8px}
+.confirm ul{margin:0 0 10px;padding-left:20px;font-size:14px}
+.confirm .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.prog{border-radius:14px;padding:14px 18px;margin:0 0 18px;border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.prog.ok{background:#f0f9f3;border-color:#bfe5cd}.prog.bad{background:#fdf1f0;border-color:#f2c4bf}.prog.run{background:var(--sky-20);border-color:var(--sky-50)}
+.prog b{font-weight:600;color:var(--ink)}
+.prog p{margin:0;width:100%;font-size:14px}
+.err{background:#fdf1f0;border:1px solid #f2c4bf;border-radius:12px;padding:10px 14px;margin:0 0 18px;font-size:14px;color:#6d1a13}
+.hist > li{padding:14px 0}
+.hist .top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.hist .top b{font-weight:600;color:var(--ink)}
+.hist .rb{margin-left:auto}
+.empty{color:var(--muted);margin:0}
+.asof{font-size:12.5px;color:var(--muted);margin:-6px 0 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media (max-width:640px){
+  .acct form{grid-template-columns:1fr}
+  .hist .rb{margin-left:0}
+  h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+<header class="site"><div class="bar">
+  <a class="brand" id="brand" href="./"><svg class="logo" role="img" aria-label="Sertius" width="152" height="40" viewBox="0 0 152 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M4.98217 9.92892C7.73605 9.92892 9.96434 7.70643 9.96434 4.9631C9.96434 2.21976 7.73605 0 4.98217 0C2.22829 0 0 2.22249 0 4.9631C0 7.70371 2.23103 9.92892 4.98217 9.92892Z" fill="#8F2C38"/>
+<path d="M4.98217 24.8213C7.73605 24.8213 9.96434 22.5988 9.96434 19.8555C9.96434 17.1121 7.73331 14.8896 4.98217 14.8896C2.23103 14.8896 0 17.1149 0 19.8582C0 22.6015 2.23103 24.824 4.98217 24.824" fill="#702283"/>
+<path d="M4.98217 39.7157C7.73605 39.7157 9.96434 37.4933 9.96434 34.7526C9.96434 32.012 7.73331 29.7896 4.98217 29.7896C2.23103 29.7896 0 32.0093 0 34.7499C0 37.4905 2.23103 39.713 4.98217 39.713" fill="#1C6164"/>
+<path d="M19.9342 9.92892C22.688 9.92892 24.9191 7.70643 24.9191 4.9631C24.9191 2.21976 22.6853 0 19.9342 0C17.183 0 14.9492 2.22249 14.9492 4.9631C14.9492 7.70371 17.1803 9.92892 19.9342 9.92892Z" fill="#EE7444"/>
+<path d="M19.9342 39.7157C22.688 39.7157 24.9191 37.4933 24.9191 34.7526C24.9191 32.012 22.688 29.7896 19.9342 29.7896C17.1803 29.7896 14.9492 32.012 14.9492 34.7526C14.9492 37.4933 17.1803 39.7157 19.9342 39.7157Z" fill="#2FAC66"/>
+<path d="M34.8834 9.92892C37.6373 9.92892 39.8683 7.70643 39.8683 4.9631C39.8683 2.21976 37.6373 0 34.8834 0C32.1295 0 29.8985 2.22249 29.8985 4.9631C29.8985 7.70371 32.1295 9.92892 34.8834 9.92892Z" fill="#FDD491"/>
+<path d="M34.8834 24.8213C37.6373 24.8213 39.8683 22.5988 39.8683 19.8555C39.8683 17.1121 37.6373 14.8896 34.8834 14.8896C32.1295 14.8896 29.8985 17.1121 29.8985 19.8555C29.8985 22.5988 32.1295 24.8213 34.8834 24.8213Z" fill="#94D4EE"/>
+<path d="M34.8834 39.7157C37.6373 39.7157 39.8683 37.4933 39.8683 34.7526C39.8683 32.012 37.6373 29.7896 34.8834 29.7896C32.1295 29.7896 29.8985 32.012 29.8985 34.7526C29.8985 37.4933 32.1295 39.7157 34.8834 39.7157Z" fill="#B9CC6A"/>
+<path d="M19.9342 24.8213C22.688 24.8213 24.9191 22.5988 24.9191 19.8555C24.9191 17.1121 22.688 14.8896 19.9342 14.8896C17.1803 14.8896 14.9492 17.1121 14.9492 19.8555C14.9492 22.5988 17.1803 24.8213 19.9342 24.8213Z" fill="#2581C4"/>
+<path d="M61.2834 33.9564C61.2834 37.4987 58.1217 39.7512 53.6322 39.7512C49.1428 39.7512 45.9455 37.6051 45.2282 33.1328H48.39C48.8198 35.7807 50.7962 37.2478 53.7417 37.2478C56.6872 37.2478 58.1244 35.9607 58.1244 34.1718C58.1244 28.9824 45.877 33.2774 45.877 25.4046C45.877 22.5058 48.1409 19.8579 52.8083 19.8579C56.9391 19.8579 59.9913 21.7886 60.6018 26.5117H57.44C56.9719 23.5421 55.3212 22.4322 52.6276 22.4322C50.2569 22.4322 48.891 23.613 48.891 25.1864C48.891 30.4822 61.2807 26.1163 61.2807 33.9536" fill="white"/>
+<path d="M67.4236 28.0167H78.0914C77.6589 24.5098 75.7564 22.5791 72.7753 22.5791C69.7942 22.5791 67.8889 24.4744 67.4236 28.0167ZM72.956 39.7536C67.4236 39.7536 64.0839 36.0313 64.0839 29.8438C64.0839 23.6563 67.4236 19.8604 72.7753 19.8604C78.127 19.8604 81.3955 23.5445 81.3955 29.5929V30.381H67.3168C67.4975 34.6378 69.5068 37.0348 72.956 37.0348C75.6496 37.0348 77.5521 35.7477 78.2365 33.1353H81.5406C80.5004 37.5721 77.303 39.7536 72.956 39.7536Z" fill="white"/>
+<path d="M98.9016 22.83H96.2435V20.3266H98.9016L98.8906 16.4243H102.052L102.063 20.3266H106.265V22.83H102.063V33.8497C102.063 36.1403 102.745 37.2121 105.548 37.2121H106.194V39.4673C105.836 39.6445 105.044 39.7536 104.147 39.7536C100.591 39.7536 98.9016 37.8583 98.9016 33.8497V22.83Z" fill="white"/>
+<path d="M113.098 20.3242H109.936V39.3231H113.098V20.3242Z" fill="white"/>
+<path d="M113.098 13.2695H109.936V17.6463H113.098V13.2695Z" fill="white"/>
+<path d="M129.742 20.3242H132.904V39.3231H129.742V37.3351C128.734 38.8731 127.234 39.7539 124.212 39.7539C119.912 39.7539 117.604 37.4278 117.604 33.0265V20.3242H120.766V32.3829C120.766 35.2462 122.022 37.0706 124.823 37.0706C127.91 37.0706 129.745 34.1745 129.745 31.0467V20.3242H129.742Z" fill="white"/>
+<path d="M152 33.9564C152 37.4987 148.838 39.7512 144.349 39.7512C139.859 39.7512 136.662 37.6051 135.945 33.1328H139.107C139.536 35.7807 141.513 37.2478 144.458 37.2478C147.404 37.2478 148.841 35.9607 148.841 34.1718C148.841 28.9824 136.594 33.2774 136.594 25.4046C136.594 22.5058 138.857 19.8579 143.525 19.8579C147.656 19.8579 150.708 21.7886 151.318 26.5117H148.157C147.689 23.5421 146.038 22.4322 143.344 22.4322C140.974 22.4322 139.608 23.613 139.608 25.1864C139.608 30.4822 152 26.1163 152 33.9536" fill="white"/>
+<path d="M94.6968 20.2126C94.3875 20.1935 94.0535 20.1826 93.7305 20.1826C91.431 20.1826 89.5285 20.9407 88.2337 22.6696V20.3244H85.0719V39.3233H88.2337V29.577C88.2337 26.1411 89.8871 22.8305 93.6922 22.8305C94.0617 22.8305 94.3848 22.8305 94.6968 22.8305V20.2099V20.2126Z" fill="white"/>
+</svg><span>Legal Update</span></a>
+  <div class="langs" id="langs" role="group" aria-label="Language"></div>
+</div></header>
+<main>
+  <h1 id="h"></h1>
+  <p class="lead" id="lead"></p>
+  <div id="acct"></div>
+  <div id="prog" aria-live="polite"></div>
+  <div id="err" role="alert"></div>
+  <div id="out"></div>
+</main>
+<script>
+/* Release page. Reads the staging build and the release history, and starts promote.yml / rollback.yml.
+   Contract: ops/RELEASE.md. The two ways of signing and starting are in the Auth object below. */
+var REPO = "timpashuysen/sertius-legal-update";
+var GH = "https://api.github.com/repos/" + REPO;
+var SITE = "https://timpashuysen.github.io/sertius-legal-update/";
+var WF = {promote:"promote.yml", rollback:"rollback.yml"};
+var POLL = window.SLU_POLL_MS || 5000, LAG = window.SLU_LAG_MS || 60000;
+var K_TOKEN = "slu-release-token", K_BY = "slu-release-by";
+
+var L = {
+ en:{h:"Releases", lead:"Changes to the site and to the collection are tried out on staging first. When all checks pass, you put them live here. You can also go back to an earlier release.",
+     today:"today", day1:"1 day ago", days:"{n} days ago",
+     prod:"Production", live:"Open the live site", relN:"Release {n}", noRel:"No release recorded yet", by:"by {b}", nowLive:"Live now",
+     kPromote:"Put live", kRollback:"Rolled back to {r}",
+     stg:"Staging", noBuild:"Staging has not been built yet", built:"Version {s}, checked {w}",
+     chk:{pipeline:"Collection and assessment", site:"Website", database:"Database"}, passed:"passed", failed:"failed", notRun:"not run",
+     preview:"Open the staging preview", runLink:"See the check run", waitH:"Changes waiting", one:"1 change", many:"{n} changes",
+     same:"Staging is the same as production. There is nothing to put live.", affects:"Affects: {a}",
+     area:{pipeline:"collection and assessment", site:"website", db:"database", runs:"automatic runs", ops:"release tools", server:"app server", other:"other files"},
+     filesH:"Files ({n})", fs:{M:"changed", A:"added", D:"removed", R:"renamed"},
+     noteL:"Note for the history (optional)", promote:"Promote to production",
+     whyFail:"Promoting is not possible: a check failed on staging. It becomes possible again once staging passes all checks.",
+     whyRO:"Read only: connect this browser above to promote or roll back.", whyBusy:"A release is running. Wait until it has finished.",
+     whySign:"Sign in to promote or roll back.", whyDenied:"You are not a release manager, so you can look but not promote or roll back.",
+     cfP:"This puts {n} on the live site, from staging version {s}:", cfData:"Data is not touched. The collection keeps running.", cfNote:"Note: {t}",
+     yesP:"Yes, put it live", cancel:"Cancel", rb:"Roll back to this",
+     cfR:"This puts the code of release {n} ({d}) back on the live site. Changes made after it are taken off; the data stays as it is. The rollback is recorded as a new release.",
+     yesR:"Yes, roll back", histH:"History", openRun:"Open the run",
+     connH:"Connect this browser", connWhy:"To promote or roll back from this page, make a fine-grained GitHub token for the repository {r} only, with the permission Actions: read and write, and paste it here; it stays in this browser only.",
+     mkToken:"Make a token on GitHub", nameL:"Your name (shown in the history)", tokenL:"GitHub token", connect:"Connect",
+     connected:"Connected on this browser as {b}.", forget:"Forget", ro:"Read only.", needBoth:"Fill in your name and the token.",
+     signedIn:"Signed in as {n}.", notSigned:"You are not signed in; this page is read only.", signIn:"Sign in",
+     pTitle:{promote:"Promotion to production", rollback:"Rollback to {r}"},
+     pStart:"Starting…", pQueued:"Waiting to start", pRun:"Running", pDone:"Done", pFail:"Failed", close:"Close",
+     pDoneMsg:"The new version is live. The site and the figures on this page can take a minute or two to catch up; this page reloads them now and again in two minutes.",
+     pFailMsg:"It stopped with an error. Open the run to see why.",
+     pLost:"GitHub has not shown the run yet. Reload this page in a few minutes to see whether it went through.",
+     pSlow:"GitHub limits how often this page may ask. Checking again in a minute.",
+     e401gh:"GitHub did not accept the token. It may have expired: connect again.",
+     e403gh:"The token may not start runs in this repository. It needs the permission Actions: read and write for this repository.",
+     e401srv:"Your session has ended. Sign in again.", e403srv:"You are not a release manager.",
+     eNet:"The request could not be sent. Check the connection and try again.", eOther:"The request was refused ({c}). {m}",
+     loadFail:"The release information could not be loaded.", asOf:"Read: {t}.", reload:"Reload"},
+ nl:{h:"Releases", lead:"Wijzigingen aan de site en aan de verzameling worden eerst op staging uitgeprobeerd. Zodra alle controles geslaagd zijn, zet u ze hier live. U kunt ook terugkeren naar een eerdere versie.",
+     today:"vandaag", day1:"1 dag geleden", days:"{n} dagen geleden",
+     prod:"Productie", live:"Open de live site", relN:"Versie {n}", noRel:"Nog geen versie vastgelegd", by:"door {b}", nowLive:"Nu live",
+     kPromote:"Live gezet", kRollback:"Teruggezet naar {r}",
+     stg:"Staging", noBuild:"Staging is nog niet gebouwd", built:"Versie {s}, gecontroleerd {w}",
+     chk:{pipeline:"Verzameling en beoordeling", site:"Website", database:"Databank"}, passed:"geslaagd", failed:"mislukt", notRun:"niet uitgevoerd",
+     preview:"Open de voorvertoning van staging", runLink:"Bekijk de controlerun", waitH:"Wijzigingen die wachten", one:"1 wijziging", many:"{n} wijzigingen",
+     same:"Staging is gelijk aan productie. Er is niets om live te zetten.", affects:"Raakt aan: {a}",
+     area:{pipeline:"verzameling en beoordeling", site:"website", db:"databank", runs:"automatische runs", ops:"releasehulpmiddelen", server:"app-server", other:"andere bestanden"},
+     filesH:"Bestanden ({n})", fs:{M:"gewijzigd", A:"toegevoegd", D:"verwijderd", R:"hernoemd"},
+     noteL:"Notitie voor de geschiedenis (optioneel)", promote:"Naar productie zetten",
+     whyFail:"Live zetten kan niet: een controle op staging is mislukt. Het kan opnieuw zodra staging alle controles doorstaat.",
+     whyRO:"Alleen lezen: verbind deze browser hierboven om live of terug te zetten.", whyBusy:"Er loopt een release. Wacht tot die klaar is.",
+     whySign:"Meld u aan om live of terug te zetten.", whyDenied:"U bent geen releasebeheerder: u kunt kijken, maar niet live of terug zetten.",
+     cfP:"Hiermee komen {n} op de live site, uit stagingversie {s}:", cfData:"De gegevens blijven onaangeroerd. De verzameling loopt gewoon door.", cfNote:"Notitie: {t}",
+     yesP:"Ja, zet het live", cancel:"Annuleren", rb:"Hiernaar terugzetten",
+     cfR:"Hiermee komt de code van versie {n} ({d}) weer op de live site. Latere wijzigingen worden weggenomen; de gegevens blijven zoals ze zijn. Het terugzetten wordt vastgelegd als een nieuwe versie.",
+     yesR:"Ja, zet terug", histH:"Geschiedenis", openRun:"Open de run",
+     connH:"Deze browser verbinden", connWhy:"Om vanaf deze pagina live of terug te zetten, maakt u een fine-grained GitHub-token voor alleen de repository {r}, met de toestemming Actions: read and write, en plakt u het hier; het blijft alleen in deze browser.",
+     mkToken:"Maak een token op GitHub", nameL:"Uw naam (komt in de geschiedenis)", tokenL:"GitHub-token", connect:"Verbinden",
+     connected:"Verbonden in deze browser als {b}.", forget:"Vergeten", ro:"Alleen lezen.", needBoth:"Vul uw naam en het token in.",
+     signedIn:"Aangemeld als {n}.", notSigned:"U bent niet aangemeld; deze pagina is alleen te lezen.", signIn:"Aanmelden",
+     pTitle:{promote:"Naar productie", rollback:"Terugzetten naar {r}"},
+     pStart:"Wordt gestart…", pQueued:"Wacht om te starten", pRun:"Bezig", pDone:"Klaar", pFail:"Mislukt", close:"Sluiten",
+     pDoneMsg:"De nieuwe versie is live. De site en de gegevens op deze pagina kunnen een minuut of twee achterlopen; deze pagina laadt ze nu en over twee minuten opnieuw.",
+     pFailMsg:"Het is gestopt met een fout. Open de run om te zien waarom.",
+     pLost:"GitHub toont de run nog niet. Laad deze pagina over enkele minuten opnieuw om te zien of het gelukt is.",
+     pSlow:"GitHub beperkt hoe vaak deze pagina mag vragen. Over een minuut opnieuw.",
+     e401gh:"GitHub aanvaardde het token niet. Misschien is het verlopen: verbind opnieuw.",
+     e403gh:"Het token mag geen runs starten in deze repository. Het heeft de toestemming Actions: read and write voor deze repository nodig.",
+     e401srv:"Uw sessie is afgelopen. Meld u opnieuw aan.", e403srv:"U bent geen releasebeheerder.",
+     eNet:"Het verzoek kon niet worden verstuurd. Controleer de verbinding en probeer opnieuw.", eOther:"Het verzoek werd geweigerd ({c}). {m}",
+     loadFail:"De gegevens over de releases konden niet worden geladen.", asOf:"Gelezen: {t}.", reload:"Opnieuw laden"},
+ fr:{h:"Mises en production", lead:"Les modifications du site et de la collecte sont d'abord essayées en préproduction (staging). Lorsque tous les contrôles sont réussis, vous les mettez en ligne ici. Vous pouvez aussi revenir à une version antérieure.",
+     today:"aujourd'hui", day1:"il y a 1 jour", days:"il y a {n} jours",
+     prod:"Production", live:"Ouvrir le site en ligne", relN:"Version {n}", noRel:"Aucune version enregistrée pour l'instant", by:"par {b}", nowLive:"En ligne",
+     kPromote:"Mise en ligne", kRollback:"Retour à {r}",
+     stg:"Préproduction", noBuild:"La préproduction n'a pas encore été construite", built:"Version {s}, contrôlée {w}",
+     chk:{pipeline:"Collecte et évaluation", site:"Site web", database:"Base de données"}, passed:"réussi", failed:"échoué", notRun:"non exécuté",
+     preview:"Ouvrir l'aperçu de la préproduction", runLink:"Voir l'exécution des contrôles", waitH:"Modifications en attente", one:"1 modification", many:"{n} modifications",
+     same:"La préproduction est identique à la production. Il n'y a rien à mettre en ligne.", affects:"Concerne : {a}",
+     area:{pipeline:"collecte et évaluation", site:"site web", db:"base de données", runs:"exécutions automatiques", ops:"outils de mise en production", server:"serveur d'application", other:"autres fichiers"},
+     filesH:"Fichiers ({n})", fs:{M:"modifié", A:"ajouté", D:"supprimé", R:"renommé"},
+     noteL:"Note pour l'historique (facultatif)", promote:"Mettre en production",
+     whyFail:"La mise en production n'est pas possible : un contrôle a échoué en préproduction. Elle le redevient dès que la préproduction réussit tous les contrôles.",
+     whyRO:"Lecture seule : connectez ce navigateur ci-dessus pour mettre en production ou revenir en arrière.", whyBusy:"Une mise en production est en cours. Attendez qu'elle soit terminée.",
+     whySign:"Connectez-vous pour mettre en production ou revenir en arrière.", whyDenied:"Vous n'êtes pas gestionnaire des mises en production : vous pouvez consulter, mais pas mettre en production ni revenir en arrière.",
+     cfP:"Ceci met en ligne {n}, issues de la version {s} de la préproduction :", cfData:"Les données ne sont pas touchées. La collecte continue.", cfNote:"Note : {t}",
+     yesP:"Oui, mettre en ligne", cancel:"Annuler", rb:"Revenir à cette version",
+     cfR:"Ceci remet en ligne le code de la version {n} ({d}). Les modifications ultérieures sont retirées ; les données restent telles quelles. Le retour est enregistré comme une nouvelle version.",
+     yesR:"Oui, revenir", histH:"Historique", openRun:"Ouvrir l'exécution",
+     connH:"Connecter ce navigateur", connWhy:"Pour mettre en production ou revenir en arrière depuis cette page, créez un jeton GitHub à granularité fine pour le seul dépôt {r}, avec la permission Actions : read and write, et collez-le ici ; il reste uniquement dans ce navigateur.",
+     mkToken:"Créer un jeton sur GitHub", nameL:"Votre nom (figure dans l'historique)", tokenL:"Jeton GitHub", connect:"Connecter",
+     connected:"Connecté dans ce navigateur en tant que {b}.", forget:"Oublier", ro:"Lecture seule.", needBoth:"Indiquez votre nom et le jeton.",
+     signedIn:"Connecté en tant que {n}.", notSigned:"Vous n'êtes pas connecté ; cette page est en lecture seule.", signIn:"Se connecter",
+     pTitle:{promote:"Mise en production", rollback:"Retour à {r}"},
+     pStart:"Démarrage…", pQueued:"En attente de démarrage", pRun:"En cours", pDone:"Terminé", pFail:"Échoué", close:"Fermer",
+     pDoneMsg:"La nouvelle version est en ligne. Le site et les données de cette page peuvent avoir une minute ou deux de retard ; cette page les recharge maintenant et dans deux minutes.",
+     pFailMsg:"L'opération s'est arrêtée sur une erreur. Ouvrez l'exécution pour en voir la raison.",
+     pLost:"GitHub n'affiche pas encore l'exécution. Rechargez cette page dans quelques minutes pour voir si elle a abouti.",
+     pSlow:"GitHub limite la fréquence des demandes de cette page. Nouvel essai dans une minute.",
+     e401gh:"GitHub n'a pas accepté le jeton. Il a peut-être expiré : connectez-vous à nouveau.",
+     e403gh:"Le jeton ne peut pas lancer d'exécutions dans ce dépôt. Il lui faut la permission Actions : read and write pour ce dépôt.",
+     e401srv:"Votre session a pris fin. Connectez-vous à nouveau.", e403srv:"Vous n'êtes pas gestionnaire des mises en production.",
+     eNet:"La demande n'a pas pu être envoyée. Vérifiez la connexion et réessayez.", eOther:"La demande a été refusée ({c}). {m}",
+     loadFail:"Les informations sur les mises en production n'ont pas pu être chargées.", asOf:"Lu : {t}.", reload:"Recharger"}
+};
+
+var state = {lang:"en", build:null, releases:[], loaded:false, failed:false, readAt:null, confirm:null, note:"", rbnote:"", job:null, err:"", connOpen:false};
+try { var sl = localStorage.getItem("slu-lang"); if (L[sl]) state.lang = sl; } catch (e) {}
+function T(){ return L[state.lang]; }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function safeUrl(u){ return /^https?:\/\//i.test(u || "") ? u : "#"; }
+function fmt(s, o){ return String(s).replace(/\{(\w+)\}/g, function(m, k){ return o[k] == null ? "" : o[k]; }); }
+function store(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function read(k){ try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+
+// Dates: d/m/yy, "today", "1 day ago", "n days ago" within a week; times in Belgian time
+function bday(d){ return new Date(d).toLocaleDateString("sv-SE", {timeZone:"Europe/Brussels"}); }
+function dmy(d){ var p = String(d).slice(0,10).split("-"); return p.length < 3 ? "" : parseInt(p[2],10)+"/"+parseInt(p[1],10)+"/"+p[0].slice(2); }
+function when(iso){
+  if (!iso || isNaN(new Date(iso).getTime())) return "";
+  var t = T(), day = bday(iso), n = Math.round((new Date(bday(Date.now())+"T00:00:00Z") - new Date(day+"T00:00:00Z")) / 86400000);
+  var hm = new Date(iso).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", timeZone:"Europe/Brussels"});
+  return (n <= 0 ? t.today : n === 1 ? t.day1 : n < 7 ? fmt(t.days, {n:n}) : dmy(day)) + ", " + hm;
+}
+function relName(id){ var m = /(\d+)$/.exec(String(id || "")); return m ? fmt(T().relN, {n:m[1]}) : String(id || ""); }
+function changes(n){ return n === 1 ? T().one : fmt(T().many, {n:n}); }
+
+/* ---- Authorization adapter: swap or extend here ---- */
+var Auth = {
+  mode: "github", me: null, denied: false,
+  detect: function(){
+    var self = this;
+    if (/\.github\.io$/i.test(location.hostname) || location.protocol === "file:") return Promise.resolve(self.mode);
+    return fetch("/auth/me", {credentials:"same-origin", cache:"no-store", headers:{Accept:"application/json"}})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if (j && typeof j === "object" && "signed_in" in j){ self.mode = "server"; self.me = j; } return self.mode; })
+      .catch(function(){ return self.mode; });
+  },
+  token: function(){ return this.mode === "github" ? read(K_TOKEN) : ""; },
+  by: function(){ return this.mode === "server" ? ((this.me && (this.me.name || this.me.email)) || "") : read(K_BY); },
+  canAct: function(){ return this.mode === "server" ? !!(this.me && this.me.signed_in) && !this.denied : !!(this.token() && this.by()); },
+  loginUrl: function(){ return "/auth/login?next=" + encodeURIComponent(location.pathname); },
+  links: function(){ return this.mode === "server" ? {live:SITE, preview:SITE+"staging/"} : {live:"./", preview:"staging/"}; },
+  ghHeaders: function(){ var h = {Accept:"application/vnd.github+json"}, k = this.token(); if (k) h.Authorization = "Bearer " + k; return h; },
+  load: function(){
+    if (this.mode === "server")
+      return getJSON("./state").then(function(s){ s = s || {}; return {build:s.build || null, releases:s.releases || null}; });
+    return Promise.all([getJSON("staging/build.json"), getJSON("ops/releases.json")]).then(function(a){ return {build:a[0], releases:a[1]}; });
+  },
+  // kind: "promote" | "rollback"; p: {sha} or {release}, plus note. Resolves {ok} or {ok:false, msg}.
+  start: function(kind, p){
+    var t = T(), self = this;
+    if (this.mode === "server"){
+      var body = kind === "promote" ? {sha:p.sha, note:p.note} : {release:p.release, note:p.note};
+      return fetch("./" + kind, {method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify(body)})
+        .then(function(r){
+          if (r.ok) return {ok:true};
+          if (r.status === 403){ self.denied = true; return {ok:false, msg:t.e403srv}; }
+          if (r.status === 401){ if (self.me) self.me.signed_in = false; return {ok:false, msg:t.e401srv}; }
+          return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:false, msg:fmt(t.eOther, {c:r.status, m:j.error || j.message || ""})}; });
+        }, function(){ return {ok:false, msg:t.eNet}; });
+    }
+    var inputs = kind === "promote" ? {sha:p.sha, by:this.by(), note:p.note} : {release:p.release, by:this.by(), note:p.note};
+    var h = this.ghHeaders(); h["Content-Type"] = "application/json";
+    return fetch(GH + "/actions/workflows/" + WF[kind] + "/dispatches", {method:"POST", headers:h, body:JSON.stringify({ref:"main", inputs:inputs})})
+      .then(function(r){
+        if (r.ok) return {ok:true};
+        if (r.status === 401) return {ok:false, msg:t.e401gh};
+        if (r.status === 403 || r.status === 404) return {ok:false, msg:t.e403gh};
+        return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:false, msg:fmt(t.eOther, {c:r.status, m:j.message || ""})}; });
+      }, function(){ return {ok:false, msg:t.eNet}; });
+  }
+};
+
+function getJSON(url){
+  return fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), {cache:"no-store", credentials:"same-origin"})
+    .then(function(r){ if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+function loadState(){
+  return Auth.load().then(function(s){
+    state.build = s.build && s.build.sha ? s.build : null;
+    state.releases = (s.releases && s.releases.releases) || [];
+    state.loaded = true; state.failed = false; state.readAt = new Date().toISOString();
+  }).catch(function(){ state.failed = true; state.loaded = true; }).then(drawAll);
+}
+
+/* ---- Runs on GitHub: progress after a click ---- */
+function listRuns(kind){
+  return fetch(GH + "/actions/workflows/" + WF[kind] + "/runs?per_page=5&t=" + Date.now(), {headers:Auth.ghHeaders(), cache:"no-store"})
+    .then(function(r){ if (r.status === 403 || r.status === 429){ var e = new Error("limit"); e.limit = true; throw e; } if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(j){ return j.workflow_runs || []; });
+}
+function busy(){ var j = state.job; return !!(j && (j.status === "starting" || j.status === "queued" || j.status === "in_progress")); }
+function poll(){
+  var j = state.job; if (!j || !busy()) return;
+  listRuns(j.kind).then(function(runs){
+    if (state.job !== j) return;
+    j.slow = false;
+    var run = null;
+    runs.forEach(function(r){
+      if (run) return;
+      if (j.id ? r.id === j.id : (!j.known[r.id] && new Date(r.created_at).getTime() >= j.t0 - 120000)) run = r;
+    });
+    if (run){
+      j.id = run.id; j.url = run.html_url;
+      j.status = run.status !== "completed" ? (run.status === "in_progress" ? "in_progress" : "queued") : (run.conclusion === "success" ? "success" : "failure");
+    } else if (Date.now() - j.t0 > 180000) j.status = "lost";
+    drawProg();
+    if (j.status === "success"){ if (j.kind === "promote" && j.sha) state.promotedSha = j.sha; loadState(); setTimeout(loadState, LAG); setTimeout(loadState, 2 * LAG); }
+    else if (j.status === "failure" || j.status === "lost") drawAll();
+    else setTimeout(poll, Auth.token() ? POLL : POLL * 3);
+  }).catch(function(e){
+    if (state.job !== j) return;
+    j.slow = !!e.limit; drawProg(); setTimeout(poll, e.limit ? POLL * 12 : POLL * 3);
+  });
+}
+function begin(kind, p){
+  state.confirm = null; state.err = "";
+  var j = state.job = {kind:kind, target:p.release || "", sha:p.sha || "", status:"starting", known:{}, t0:Date.now(), id:null, url:""};
+  drawAll();
+  var pg = document.getElementById("prog"); if (pg.scrollIntoView) pg.scrollIntoView({block:"center", behavior:"smooth"});
+  listRuns(kind).then(function(runs){ runs.forEach(function(r){ j.known[r.id] = 1; }); }, function(){})
+    .then(function(){ return Auth.start(kind, p); })
+    .then(function(res){
+      if (state.job !== j) return;
+      if (!res.ok){ state.job = null; state.err = res.msg; drawAll(); return; }
+      state.note = ""; state.rbnote = "";
+      setTimeout(poll, Math.min(POLL, 3000));
+    });
+}
+// On opening the page: if a promotion or rollback is already running, follow it
+function attachRunning(){
+  ["promote", "rollback"].forEach(function(kind){
+    listRuns(kind).then(function(runs){
+      var r = runs.filter(function(x){ return x.status !== "completed"; })[0];
+      if (!r || state.job) return;
+      state.job = {kind:kind, target:"", status:r.status === "in_progress" ? "in_progress" : "queued", known:{}, t0:Date.now(), id:r.id, url:r.html_url};
+      drawAll(); setTimeout(poll, POLL);
+    }, function(){});
+  });
+}
+
+/* ---- Drawing ---- */
+function chrome(){
+  var t = T(); document.documentElement.lang = state.lang; document.title = t.h + " · Sertius Legal Update";
+  document.getElementById("h").textContent = t.h; document.getElementById("lead").textContent = t.lead;
+  document.getElementById("brand").setAttribute("href", Auth.links().live);
+  document.getElementById("langs").innerHTML = ["en","nl","fr"].map(function(l){ return '<button type="button" data-lang="'+l+'" aria-pressed="'+(l === state.lang)+'">'+l.toUpperCase()+'</button>'; }).join("");
+}
+function drawAcct(){
+  var t = T(), h = "";
+  if (Auth.mode === "server"){
+    var me = Auth.me || {};
+    h = me.signed_in ? '<span>'+esc(fmt(t.signedIn, {n:me.name || me.email || ""}))+'</span>'+(Auth.denied ? '<span>'+esc(t.whyDenied)+'</span>' : '')
+                     : '<span>'+esc(t.notSigned)+'</span><a href="'+esc(Auth.loginUrl())+'">'+esc(t.signIn)+'</a>';
+  } else if (Auth.token() && Auth.by() && !state.connOpen){
+    h = '<span>'+esc(fmt(t.connected, {b:Auth.by()}))+'</span><button type="button" class="linkbtn" data-act="forget">'+esc(t.forget)+'</button>';
+  } else if (!state.connOpen){
+    h = '<span>'+esc(t.ro)+'</span><button type="button" class="linkbtn" data-act="open-conn">'+esc(t.connH)+'</button>';
+  } else {
+    h = '<p>'+esc(fmt(t.connWhy, {r:REPO}))+' <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">'+esc(t.mkToken)+'</a></p>'+
+      '<form id="conn" autocomplete="off"><div><label for="cby">'+esc(t.nameL)+'</label><input id="cby" type="text" value="'+esc(Auth.by())+'"></div>'+
+      '<div><label for="ctok">'+esc(t.tokenL)+'</label><input id="ctok" type="password" spellcheck="false"></div>'+
+      '<div style="display:flex;gap:8px"><button type="submit" class="btn">'+esc(t.connect)+'</button><button type="button" class="btn ghost" data-act="close-conn">'+esc(t.cancel)+'</button></div></form>'+
+      (state.connErr ? '<p class="why">'+esc(state.connErr)+'</p>' : '');
+  }
+  document.getElementById("acct").innerHTML = '<div class="acct">'+h+'</div>';
+}
+function drawProg(){
+  var t = T(), j = state.job, el = document.getElementById("prog");
+  if (!j){ el.innerHTML = ""; return; }
+  var map = {starting:["run", t.pStart, "v-run"], queued:["run", t.pQueued, "v-wait"], in_progress:["run", t.pRun, "v-run"], success:["ok", t.pDone, "v-ok"], failure:["bad", t.pFail, "v-bad"], lost:["", t.pRun, "v-wait"]};
+  var m = map[j.status] || map.starting, title = fmt(t.pTitle[j.kind], {r:relName(j.target)});
+  var msg = j.status === "success" ? t.pDoneMsg : j.status === "failure" ? t.pFailMsg : j.status === "lost" ? t.pLost : j.slow ? t.pSlow : "";
+  el.innerHTML = '<div class="prog '+m[0]+'"><b>'+esc(title)+'</b><span class="v '+m[2]+'">'+esc(m[1])+'</span>'+
+    (j.url ? '<a href="'+esc(safeUrl(j.url))+'" target="_blank" rel="noopener">'+esc(t.openRun)+'</a>' : '')+
+    (busy() ? '' : '<button type="button" class="linkbtn" data-act="close-job" style="margin-left:auto">'+esc(t.close)+'</button>')+
+    (msg ? '<p>'+esc(msg)+'</p>' : '')+'</div>';
+}
+function area(path){
+  if (/^pipeline\//.test(path)) return "pipeline";
+  if (/^site\//.test(path) || /^[^\/]+\.html$/.test(path)) return "site";
+  if (/^db\//.test(path)) return "db";
+  if (/^\.github\//.test(path)) return "runs";
+  if (/^ops\//.test(path)) return "ops";
+  if (/^server\//.test(path)) return "server";
+  return "other";
+}
+function checksFailed(b){
+  if (!b.passed) return true;
+  var c = b.checks || {};
+  return ["pipeline","site","database"].some(function(k){ return c[k] !== "passed"; });
+}
+function nothingWaiting(b){
+  var cur = state.releases[0];
+  return !(b.commits && b.commits.length) || !!(cur && cur.staging_sha && cur.staging_sha === b.sha) || state.promotedSha === b.sha;
+}
+function whyNot(){
+  var t = T();
+  if (busy()) return t.whyBusy;
+  if (Auth.mode === "server") return !(Auth.me && Auth.me.signed_in) ? t.whySign : Auth.denied ? t.whyDenied : "";
+  return Auth.canAct() ? "" : t.whyRO;
+}
+function viewProd(){
+  var t = T(), cur = state.releases[0], lk = Auth.links(), h = '<section class="card" id="prod"><h2>'+esc(t.prod)+'</h2>';
+  if (!cur) h += '<p class="empty">'+esc(t.noRel)+'</p>';
+  else h += '<p class="big">'+esc(relName(cur.number || cur.id))+'</p><p class="meta">'+esc([when(cur.at), cur.by ? fmt(t.by, {b:cur.by}) : ""].filter(Boolean).join(" · "))+
+    (cur.kind === "rollback" ? ' · '+esc(fmt(t.kRollback, {r:relName(cur.restores)})) : '')+'</p>'+(cur.note ? '<p class="note">'+esc(cur.note)+'</p>' : '');
+  return h + '<p class="links"><a href="'+esc(lk.live)+'" target="_blank" rel="noopener">'+esc(t.live)+'</a></p></section>';
+}
+function viewStaging(){
+  var t = T(), b = state.build, lk = Auth.links(), h = '<section class="card" id="stg"><h2>'+esc(t.stg)+'</h2>';
+  if (!b) return h + '<p class="empty">'+esc(t.noBuild)+'</p></section>';
+  var c = b.checks || {};
+  h += '<p class="meta">'+esc(fmt(t.built, {s:b.short || String(b.sha).slice(0,7), w:when(b.built_at)}))+'</p>';
+  h += '<ul class="checks">'+["pipeline","site","database"].map(function(k){
+    var v = c[k], cls = v === "passed" ? "v-ok" : v === "failed" ? "v-bad" : "v-off";
+    return '<li>'+esc(t.chk[k])+'<span class="v '+cls+'">'+esc(v === "passed" ? t.passed : v === "failed" ? t.failed : t.notRun)+'</span></li>';
+  }).join("")+'</ul>';
+  h += '<p class="links"><a href="'+esc(lk.preview)+'" target="_blank" rel="noopener">'+esc(t.preview)+'</a>'+(b.run_url ? '<a href="'+esc(safeUrl(b.run_url))+'" target="_blank" rel="noopener">'+esc(t.runLink)+'</a>' : '')+'</p>';
+  if (nothingWaiting(b)) return h + '<p class="same">'+esc(t.same)+'</p></section>';
+  var commits = b.commits || [], files = b.files || [], areas = [];
+  files.forEach(function(f){ var a = area(f.path); if (areas.indexOf(a) < 0) areas.push(a); });
+  h += '<h3>'+esc(t.waitH)+' · '+esc(changes(commits.length))+'</h3>';
+  if (areas.length) h += '<p class="meta">'+esc(fmt(t.affects, {a:areas.map(function(a){ return t.area[a]; }).join(", ")}))+'</p>';
+  h += '<ul class="list">'+commits.map(function(m){
+    return '<li>'+esc(m.message)+'<span class="m">'+esc([m.author, when(m.date), m.short].filter(Boolean).join(" · "))+'</span></li>'; }).join("")+'</ul>';
+  if (files.length) h += '<details><summary>'+esc(fmt(t.filesH, {n:files.length}))+'</summary><ul class="list files">'+files.map(function(f){
+    return '<li><span class="fs">'+esc(t.fs[f.status] || f.status)+'</span><code>'+esc(f.path)+'</code></li>'; }).join("")+'</ul></details>';
+  // Promote
+  h += '<div class="act" id="promote-area">';
+  var failed = checksFailed(b), why = failed ? t.whyFail : whyNot();
+  if (state.confirm === "promote" && !why){
+    h += '<div class="confirm" id="cf-promote"><p>'+esc(fmt(t.cfP, {n:changes(commits.length), s:b.short || String(b.sha).slice(0,7)}))+'</p><ul>'+
+      commits.map(function(m){ return '<li>'+esc(m.message)+'</li>'; }).join("")+'</ul><p>'+esc(t.cfData)+'</p>'+
+      (state.note ? '<p>'+esc(fmt(t.cfNote, {t:state.note}))+'</p>' : '')+
+      '<div class="row"><button type="button" class="btn" data-act="do-promote">'+esc(t.yesP)+'</button><button type="button" class="btn ghost" data-act="cancel">'+esc(t.cancel)+'</button></div></div>';
+  } else {
+    h += '<div class="row"><div><label for="note">'+esc(t.noteL)+'</label><input id="note" type="text" maxlength="300" value="'+esc(state.note)+'"'+(why ? ' disabled' : '')+'></div>'+
+      '<button type="button" class="btn" id="promote" data-act="promote"'+(why ? ' disabled' : '')+'>'+esc(t.promote)+'</button></div>'+
+      (why ? '<p class="why" id="why">'+esc(why)+'</p>' : '');
+  }
+  return h + '</div></section>';
+}
+function viewHistory(){
+  var t = T(), rs = state.releases, h = '<section class="card" id="hist"><h2>'+esc(t.histH)+'</h2>';
+  if (!rs.length) return h + '<p class="empty">'+esc(t.noRel)+'</p></section>';
+  var why = whyNot();
+  h += '<ul class="list hist">'+rs.map(function(r, i){
+    var cf = state.confirm === "rb:" + r.id && !why, cm = r.commits || [];
+    var x = '<li data-release="'+esc(r.id)+'"><div class="top"><b>'+esc(relName(r.number || r.id))+'</b>'+
+      '<span class="v '+(r.kind === "rollback" ? 'v-wait' : 'v-off')+'">'+esc(r.kind === "rollback" ? fmt(t.kRollback, {r:relName(r.restores)}) : t.kPromote)+'</span>'+
+      (i === 0 ? '<span class="v v-ok">'+esc(t.nowLive)+'</span>' : '')+
+      (i > 0 && !cf ? '<button type="button" class="btn ghost small rb" data-act="rollback" data-id="'+esc(r.id)+'"'+(why ? ' disabled title="'+esc(why)+'"' : '')+'>'+esc(t.rb)+'</button>' : '')+'</div>'+
+      '<span class="m">'+esc([when(r.at), r.by ? fmt(t.by, {b:r.by}) : ""].filter(Boolean).join(" · "))+
+      (r.run_url ? ' · <a href="'+esc(safeUrl(r.run_url))+'" target="_blank" rel="noopener">'+esc(t.openRun)+'</a>' : '')+'</span>'+
+      (r.note ? '<p class="note">'+esc(r.note)+'</p>' : '')+
+      (cm.length ? '<details><summary>'+esc(changes(cm.length))+'</summary><ul class="list files">'+cm.map(function(m){
+        return '<li><span class="fs">'+esc(m.short || "")+'</span>'+esc(m.message)+'</li>'; }).join("")+'</ul></details>' : '');
+    if (cf) x += '<div class="confirm" id="cf-rollback"><p>'+esc(fmt(t.cfR, {n:String(r.number || r.id), d:dmy(bday(r.at))}))+'</p>'+
+      '<label for="rbnote" class="meta">'+esc(t.noteL)+'</label><input id="rbnote" type="text" maxlength="300" value="'+esc(state.rbnote)+'">'+
+      '<div class="row"><button type="button" class="btn" data-act="do-rollback" data-id="'+esc(r.id)+'">'+esc(t.yesR)+'</button><button type="button" class="btn ghost" data-act="cancel">'+esc(t.cancel)+'</button></div></div>';
+    return x + '</li>';
+  }).join("")+'</ul>';
+  if (why && rs.length > 1) h += '<p class="why">'+esc(why)+'</p>';
+  return h + '</section>';
+}
+function drawAll(){
+  var t = T(); chrome(); drawAcct(); drawProg();
+  document.getElementById("err").innerHTML = state.err ? '<div class="err">'+esc(state.err)+'</div>' : "";
+  var out = document.getElementById("out");
+  if (!state.loaded){ out.innerHTML = ""; return; }
+  if (state.failed){ out.innerHTML = '<div class="err">'+esc(t.loadFail)+' <button type="button" class="linkbtn" data-act="reload">'+esc(t.reload)+'</button></div>'; return; }
+  out.innerHTML = '<p class="asof"><span>'+esc(fmt(t.asOf, {t:when(state.readAt)}))+'</span><button type="button" class="linkbtn" data-act="reload">'+esc(t.reload)+'</button></p>'+
+    viewProd() + viewStaging() + viewHistory();
+}
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button") : null; if (!b || b.disabled) return;
+  var a = b.dataset.act;
+  if (b.dataset.lang){ state.lang = b.dataset.lang; store("slu-lang", state.lang); drawAll(); return; }
+  if (a === "promote"){ state.confirm = "promote"; state.err = ""; drawAll(); var y = document.querySelector('[data-act="do-promote"]'); if (y) y.focus(); }
+  else if (a === "rollback"){ state.confirm = "rb:" + b.dataset.id; state.rbnote = ""; state.err = ""; drawAll(); var z = document.getElementById("rbnote"); if (z) z.focus(); }
+  else if (a === "cancel"){ state.confirm = null; drawAll(); }
+  else if (a === "do-promote" && state.build){ b.disabled = true; begin("promote", {sha:state.build.sha, note:state.note}); }
+  else if (a === "do-rollback"){ b.disabled = true; begin("rollback", {release:b.dataset.id, note:state.rbnote}); }
+  else if (a === "open-conn"){ state.connOpen = true; state.connErr = ""; drawAll(); var c = document.getElementById(Auth.by() ? "ctok" : "cby"); if (c) c.focus(); }
+  else if (a === "close-conn"){ state.connOpen = false; drawAll(); }
+  else if (a === "forget"){ store(K_TOKEN, null); state.confirm = null; drawAll(); }
+  else if (a === "close-job"){ state.job = null; drawAll(); }
+  else if (a === "reload"){ state.err = ""; loadState(); }
+});
+document.addEventListener("submit", function(e){
+  if (e.target.id !== "conn") return;
+  e.preventDefault();
+  var by = document.getElementById("cby").value.trim(), tok = document.getElementById("ctok").value.trim();
+  if (!by || !tok){ state.connErr = T().needBoth; drawAll(); return; }
+  store(K_BY, by); store(K_TOKEN, tok); state.connOpen = false; state.connErr = ""; drawAll();
+});
+document.addEventListener("input", function(e){ if (e.target.id === "note") state.note = e.target.value; else if (e.target.id === "rbnote") state.rbnote = e.target.value; });
+
+drawAll();
+Auth.detect().then(function(){ drawAll(); return loadState(); }).then(attachRunning);
+</script>
+</body>
+</html>

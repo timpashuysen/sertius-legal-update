@@ -1,0 +1,85 @@
+name: Staging checks and preview
+# Every change to the staging branch is checked against the newest production data and published as a
+# preview at /staging/ on the site. The result goes to staging/build.json, which the release page reads.
+# See ops/RELEASE.md. Also runs after code reaches main, so the preview follows production.
+on:
+  push:
+    branches: [staging, main]
+    paths-ignore: ["data/**", "staging/**", "ops/releases.json", "pipeline/NIGHT.md"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: staging
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sertius
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Staging branch (created from main the first time)
+        run: |
+          git fetch -q origin staging || { git push -q origin origin/main:refs/heads/staging && git fetch -q origin staging; }
+          git worktree add -q stg origin/staging
+          # staging code, production data
+          rm -rf stg/data && cp -r data stg/data
+      - run: pip install -q pypdf==5.1.0 "psycopg[binary]==3.2.*"
+      - name: Pipeline tests
+        id: pipeline
+        continue-on-error: true
+        working-directory: stg
+        run: |
+          python -m unittest discover -s pipeline -p "test_*.py"
+          if [ -d ops ]; then python -m unittest discover -s ops -p "test_*.py"; fi
+      - name: Site build and site test
+        id: site
+        continue-on-error: true
+        working-directory: stg
+        run: |
+          python site/build.py --check
+          python site/test_site.py
+      - name: Database load and checks
+        id: database
+        continue-on-error: true
+        working-directory: stg
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/sertius
+        run: |
+          python db/load.py
+          python db/test_db.py
+      - name: Publish the preview and the result
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git config user.name "sertius-release"
+          git config user.email "actions@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main staging
+            git reset -q --hard origin/main
+            python ops/release.py preview --src stg --out staging
+            python ops/release.py report --checks "pipeline=${{ steps.pipeline.outcome == 'success' && 'passed' || 'failed' }},site=${{ steps.site.outcome == 'success' && 'passed' || 'failed' }},database=${{ steps.database.outcome == 'success' && 'passed' || 'failed' }}"
+            git add staging
+            git diff --cached --quiet && exit 0
+            git commit -q -m "Staging build $(git rev-parse --short origin/staging)"
+            git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

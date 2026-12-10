@@ -1,0 +1,68 @@
+name: Roll production back to an earlier release
+run-name: Roll back to ${{ inputs.release }} (${{ inputs.by }})
+# Started from the release page (release.html, or /staff/release/ on the app server). See ops/RELEASE.md.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "The release to go back to, for example release-2"
+        required: true
+      by:
+        description: "Who asked for it"
+        required: true
+      note:
+        description: "Why (optional)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # The release app may push workflow files and its pushes start the usual workflows; the built-in
+      # token can do neither. Without the app, releases that change workflows are refused with a reason.
+      - name: Release app token
+        id: app
+        if: vars.RELEASE_APP_ID != ''
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token || github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pypdf==5.1.0
+      - name: Rollback
+        id: release
+        shell: bash
+        env:
+          RELEASE: ${{ inputs.release }}
+          BY: ${{ inputs.by }}
+          NOTE: ${{ inputs.note }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          APP: ${{ steps.app.outputs.token != '' }}
+        run: |
+          git config user.name "sertius-release"
+          git config user.email "actions@users.noreply.github.com"
+          flag=""; [ "$APP" = "true" ] && flag="--can-push-workflows"
+          python ops/release.py rollback --release "$RELEASE" --by "$BY" --note "$NOTE" $flag | tee /tmp/out.txt
+          echo "$(tail -n 1 /tmp/out.txt)" >> "$GITHUB_OUTPUT"
+      # pushes with the built-in token start nothing, so start what a push would have started
+      - name: Start the collection and the staging preview
+        if: steps.app.outputs.token == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case ",${{ steps.release.outputs.changed }}," in *,pipeline,*|*,database,*) gh workflow run collect.yml --ref main || true;; esac
+          gh workflow run staging.yml --ref main || true
