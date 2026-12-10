@@ -1,21 +1,197 @@
 {
  "stage": "staging",
  "next": "production",
- "sha": "cf358bae63bba74131a80dd5c1ccb2b8a14fd3ac",
- "short": "cf358ba",
- "built_at": "2026-12-10T20:37:44Z",
+ "sha": "48f3485c0cba199e64f5179397e1867e33ff82a0",
+ "short": "48f3485",
+ "built_at": "2026-12-10T20:43:22Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed"
+  "security": "passed",
+  "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48641508913",
- "base": "cf358bae63bba74131a80dd5c1ccb2b8a14fd3ac",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48642595632",
+ "base": "32992273247c3365b1e2e4b84e4448b67dea9581",
  "merge_base": "cf358bae63bba74131a80dd5c1ccb2b8a14fd3ac",
- "commits": [],
- "files": [],
- "review": null,
- "notes": null
+ "commits": [
+  {
+   "sha": "11efc7ea1738b5d417f27f25ecd94b743c56a49c",
+   "short": "11efc7e",
+   "message": "Key registry: AWS Bedrock key created 10/12/26, replace by 10/3/27",
+   "author": "Claude",
+   "date": "2026-12-10T20:32:53Z"
+  },
+  {
+   "sha": "d8cc750ec23e7a62de6845f2207b05271322bd72",
+   "short": "d8cc750",
+   "message": "Public maintenance file and signal: light and a general sentence only; full report kept as a run artifact",
+   "author": "Claude",
+   "date": "2026-12-10T20:25:07Z"
+  },
+  {
+   "sha": "ba8e04d2ef7ab765ac0f68ccc53230f5709f944b",
+   "short": "ba8e04d",
+   "message": "Hosting: a new environment with no state yet is not an error (#36)",
+   "author": "timpashuysen",
+   "date": "2026-12-10T21:22:44+01:00"
+  },
+  {
+   "sha": "e38635e01f9175e3077aea2ed583c76819d3f237",
+   "short": "e38635e",
+   "message": "CLAUDE.md: owner's decision on dbrc.be permission",
+   "author": "Claude",
+   "date": "2026-12-10T20:22:09Z"
+  },
+  {
+   "sha": "80231563c75b89970f2eaf74e97f5a16175f063f",
+   "short": "8023156",
+   "message": "Tribunal rulings: scheduled Scaleway job to replace the personal Claude task (off until switched on)",
+   "author": "Claude",
+   "date": "2026-12-10T20:19:07Z"
+  },
+  {
+   "sha": "b2da2b8677d09d3cc0be1ed378b147ff17d8b276",
+   "short": "b2da2b8",
+   "message": "Public status page: software light and a general line only; server image takes OS security fixes",
+   "author": "Claude",
+   "date": "2026-12-10T20:15:28Z"
+  }
+ ],
+ "files": [
+  {
+   "path": ".github/workflows/maintenance.yml",
+   "status": "M"
+  },
+  {
+   "path": "CLAUDE.md",
+   "status": "M"
+  },
+  {
+   "path": "index.html",
+   "status": "M"
+  },
+  {
+   "path": "infra/scaleway/environments.json",
+   "status": "M"
+  },
+  {
+   "path": "infra/scaleway/main.tf",
+   "status": "M"
+  },
+  {
+   "path": "infra/scaleway/variables.tf",
+   "status": "M"
+  },
+  {
+   "path": "ops/HOSTING.md",
+   "status": "M"
+  },
+  {
+   "path": "ops/MAINTENANCE.md",
+   "status": "M"
+  },
+  {
+   "path": "ops/hosting.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/keys.json",
+   "status": "M"
+  },
+  {
+   "path": "ops/maintenance.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/test_hosting.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/test_maintenance.py",
+   "status": "M"
+  },
+  {
+   "path": "pipeline/rvvb_fetch.py",
+   "status": "M"
+  },
+  {
+   "path": "server/Dockerfile",
+   "status": "M"
+  },
+  {
+   "path": "server/requirements.txt",
+   "status": "M"
+  },
+  {
+   "path": "server/rvvb_job.py",
+   "status": "A"
+  },
+  {
+   "path": "server/test_rvvb_job.py",
+   "status": "A"
+  },
+  {
+   "path": "site/app.js",
+   "status": "M"
+  },
+  {
+   "path": "site/test_site.py",
+   "status": "M"
+  }
+ ],
+ "review": {
+  "verdict": "concerns",
+  "summary": "This release hides package and vulnerability details from the public status page and adds a new Scaleway job to collect tribunal rulings, which stays switched off for now. Nothing here breaks the live site or pipeline. However, the 'private' maintenance report is not actually private, because files attached to workflow runs in a public repository can be downloaded by anyone with a GitHub account.",
+  "findings": [
+   {
+    "severity": "medium",
+    "file": ".github/workflows/maintenance.yml",
+    "text": "The full report (package names, CVEs, findings) is uploaded as the run artifact 'maintenance-detail'. On a public repository, workflow artifacts can be downloaded by any signed-in GitHub user, so the list of open holes is still public for 30 days. This defeats the stated goal. Keep the detail somewhere access-controlled, such as a private repository, Scaleway Object Storage or encrypted, or drop the upload."
+   },
+   {
+    "severity": "medium",
+    "file": "ops/maintenance.py",
+    "text": "main() still prints the 'vulnerable' and 'serious' counts to stdout, which is piped through tee into the public workflow log. The public files now hide counts, but the logs still show them, which contradicts the 'no counts' rule in MAINTENANCE.md."
+   },
+   {
+    "severity": "low",
+    "file": "ops/maintenance.py",
+    "text": "data/maintenance.json and the ops signal no longer carry vulnerable, serious, runtimes_ending or findings. Check that ops.js, release.js and the --gate release check do not read these fields from the committed file; otherwise they would show blanks or pass silently. The app.js comment says staff see the details on the operations page, but nothing now feeds them there. Older commits of data/maintenance.json in git history still contain the earlier findings."
+   },
+   {
+    "severity": "low",
+    "file": "server/Dockerfile",
+    "text": "Only pipeline/rvvb_fetch.py is copied into the image, and only pypdf is added to the server requirements. If rvvb_fetch.py imports another pipeline module or a library not in server/requirements.txt (e.g. requests), the job will fail on Scaleway. The offline test runs in the repository environment, not the image. Verify with a --dry-run in the real image before switching rvvb_job on."
+   },
+   {
+    "severity": "low",
+    "file": "server/rvvb_job.py",
+    "text": "Only text files named rvvb_*.txt are committed. If rvvb_fetch.py names some files differently (for example Handhavingscollege rulings), the index would mark them as read while their texts are dropped, and they would not be fetched again. Confirm that the naming key always starts with 'rvvb_'."
+   },
+   {
+    "severity": "low",
+    "file": "server/rvvb_job.py",
+    "text": "The job commits directly to main with a GitHub App that has Contents: write, bypassing review. This matches the Claude task it replaces. Make sure the app's permissions are limited to contents and that branch protection allows only this. The job is off by default and production-only, which is appropriate."
+   },
+   {
+    "severity": "low",
+    "file": "CLAUDE.md",
+    "text": "The public repository now records that dbrc.be's terms require prior written permission for commercial reuse, and that the owner chose to proceed without asking. This is a legal and business risk rather than a code issue. Make sure it is revisited before paying customers see tribunal rulings, as the note itself says."
+   }
+  ],
+  "parts": 1,
+  "model": "claude-opus-5-5",
+  "at": "2026-12-10T20:43:13Z"
+ },
+ "notes": {
+  "technical": "- Maintenance (ops/maintenance.py, workflow): data/maintenance.json and the ops signal now hold only the light, a general sentence, the action text, and waiting/merged counts. Package names and findings are gone from the public repo. The full report is uploaded as run artifact `maintenance-detail` (30 days). Follow-up: staff must open the workflow run to see details until the hosted app has staff pages. Older maintenance.json history in git still contains the old detail.\n- Public status page (index.html): the software line shows the light plus a fixed general sentence in en/nl/fr, no longer the stored text. Staleness warning after 2 days is unchanged.\n- Pipeline/server: new Scaleway job `server/rvvb_job.py` collects dbrc.be rulings every 3 hours (50-minute slices, one request per 10 s) and commits to main as the release app. `pipeline/rvvb_fetch.py` was refactored into a reusable `run()`; the server image now includes it and pypdf 7.3.1. Defined in infra/scaleway/main.tf as `sertius-production-rvvb`. Off by default: set `rvvb_job` to true for production in environments.json. Risk: it needs SX_GITHUB_APP_ID and SX_GITHUB_APP_KEY in Secret Manager under /sertius/production; without them the job fails visibly.\n- Follow-up for the tribunal job: the scheduled Claude task must stay on until the Scaleway job has run successfully. Then retire the task. Running both for long walks the list twice. Merge logic handles main moving during a run (retries up to 5 times).\n- Hosting (ops/hosting.py): `Tofu.has` returns False when a new environment has no state yet, rather than failing (#36). Other tofu errors still stop the run. Tests added. The build context now copies rvvb_fetch.py.\n- Server image (Dockerfile): runs apt-get upgrade at build, so OS security fixes arrive without waiting for a new base image. Builds are slightly slower and not fully reproducible.\n- Key registry (ops/keys.json): AWS Bedrock key marked created 10 Dec 2026 and no longer planned; replace by 10 Mar 2027.\n- CLAUDE.md: records the owner's decision (10 Dec 2026) to collect from dbrc.be without asking permission for now. The disclaimer requires written permission for commercial reuse. Revisit before paying customers see tribunal rulings.",
+  "customer": {
+   "en": "- The \"Software and security\" line on the status page is now simpler. It shows a traffic light and one general sentence, and no longer lists which software is affected.\n- The status page wording for software updates is clearer in English, Dutch and French.",
+   "nl": "- De regel \"Software en beveiliging\" op de statuspagina is eenvoudiger. Ze toont een verkeerslicht en één algemene zin, en vermeldt niet langer welke software betrokken is.\n- De formulering over software-updates op de statuspagina is duidelijker in het Nederlands, Frans en Engels.",
+   "fr": "- La ligne « Logiciels et sécurité » de la page d'état est plus simple. Elle affiche un feu tricolore et une phrase générale, sans plus indiquer quels logiciels sont concernés.\n- Le texte sur les mises à jour logicielles de la page d'état est plus clair en français, néerlandais et anglais."
+  },
+  "model": "claude-sonnet-5-5"
+ }
 }
