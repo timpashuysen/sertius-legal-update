@@ -1,184 +1,21 @@
 {
  "stage": "staging",
  "next": "production",
- "sha": "4a9e1c53675bb9563b8645e43a72e539e1f59b92",
- "short": "4a9e1c5",
- "built_at": "2026-12-10T19:29:09Z",
+ "sha": "50c2bdae9debfbb980d8df62f5520102a3584eb2",
+ "short": "50c2bda",
+ "built_at": "2026-12-10T19:35:23Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed",
-  "review": "passed"
+  "security": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48628333857",
- "base": "282f29eb7f59fd8866aa5d6f15ba8f32acf2735b",
- "merge_base": "7ba81c4c0ee62dfe2e637f8695d755f0885f2cc6",
- "commits": [
-  {
-   "sha": "04dde2c8638f44b5fc765c83d0cdb35b2f97a5a5",
-   "short": "04dde2c",
-   "message": "Add an operations page with traffic lights and alerts for red lights",
-   "author": "Claude",
-   "date": "2026-12-10T17:10:56Z"
-  },
-  {
-   "sha": "cc082a56745121f0f78ad4630768762322fd16b2",
-   "short": "cc082a5",
-   "message": "Backups: the operations helper is ops/report_signal.py",
-   "author": "Claude",
-   "date": "2026-12-10T17:10:36Z"
-  },
-  {
-   "sha": "b5c9bc606c9e4fbecb175afbdf8403fd93b8f715",
-   "short": "b5c9bc6",
-   "message": "Keep everything the pipeline stores in the database; backups with restore tests",
-   "author": "Claude",
-   "date": "2026-12-10T17:07:03Z"
-  }
- ],
- "files": [
-  {
-   "path": ".github/workflows/backup.yml",
-   "status": "A"
-  },
-  {
-   "path": ".github/workflows/collect.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/heartbeat.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/monitor.yml",
-   "status": "A"
-  },
-  {
-   "path": "CLAUDE.md",
-   "status": "M"
-  },
-  {
-   "path": "db/README.md",
-   "status": "M"
-  },
-  {
-   "path": "db/backup.py",
-   "status": "A"
-  },
-  {
-   "path": "db/load.py",
-   "status": "M"
-  },
-  {
-   "path": "db/records.py",
-   "status": "A"
-  },
-  {
-   "path": "db/restore.py",
-   "status": "A"
-  },
-  {
-   "path": "db/schema_pipeline.sql",
-   "status": "A"
-  },
-  {
-   "path": "db/test_backup.py",
-   "status": "A"
-  },
-  {
-   "path": "db/test_db.py",
-   "status": "M"
-  },
-  {
-   "path": "db/test_migration.py",
-   "status": "A"
-  },
-  {
-   "path": "db/test_restore.py",
-   "status": "A"
-  },
-  {
-   "path": "ops.html",
-   "status": "A"
-  },
-  {
-   "path": "ops/OPS.md",
-   "status": "A"
-  },
-  {
-   "path": "ops/health.py",
-   "status": "A"
-  },
-  {
-   "path": "ops/monitor.json",
-   "status": "A"
-  },
-  {
-   "path": "ops/report_signal.py",
-   "status": "A"
-  },
-  {
-   "path": "ops/test_health.py",
-   "status": "A"
-  },
-  {
-   "path": "site/test_ops.py",
-   "status": "A"
-  }
- ],
- "review": {
-  "verdict": "concerns",
-  "summary": "This change adds an operations page with traffic lights and alerts, daily database backups with monthly restore tests, and stores everything the pipeline keeps in the database. No security hole or certain breakage stands out, and translations are complete on the page and in the backup messages. Before promoting, a developer should check two points that could cause false red alarms or change what the database shows.",
-  "findings": [
-   {
-    "severity": "medium",
-    "file": "db/backup.py",
-    "text": "The backup does not actually take its row counts and its dump from the same moment. psycopg opens a transaction on its own before the first command, so the later 'begin isolation level repeatable read read only' is ignored with a warning and the transaction stays read-committed. Each count query therefore sees newer data than the exported snapshot pg_dump uses. Collection runs every ~20 minutes at night and loads the hosted database, so the monthly restore test can report 'row counts differ' and raise a false red alert. Fix: set con.isolation_level and con.read_only before the first query, or connect with autocommit=True and issue the BEGIN explicitly."
-   },
-   {
-    "severity": "medium",
-    "file": "db/load.py",
-    "text": "The loader no longer skips digest entries that have no publication in scope or no English headline; it now inserts them with publication_id = NULL. Please confirm two things: entry.publication_id is nullable, otherwise every load fails; and these older or out-of-scope entries do not now appear in published_entry or in the exported compliance CSVs."
-   },
-   {
-    "severity": "medium",
-    "file": "db/load.py",
-    "text": "The 'same verdict' check (assessment_sig) now also compares decided_by, topics, confidence, ground and provision. On the first load into an existing hosted database, any type or rounding difference (for example a numeric or real confidence column compared with a JSON float) would make every verdict look new. That would append duplicate rows to the append-only compliance log on every run. test_migration covers this only on a fresh scratch database, so check it once against a copy of the real database."
-   },
-   {
-    "severity": "low",
-    "file": "db/backup.py",
-    "text": "Once the database is hosted, the backups light turns red, and opens a public alert issue, on the very first day because no restore test exists yet. It stays red until the 1st of the month unless someone runs the workflow with 'restore test' ticked. Consider running a restore test right after the first successful backup."
-   },
-   {
-    "severity": "low",
-    "file": ".github/workflows/backup.yml",
-    "text": "pg_dump and pg_restore come from the runner image (PostgreSQL 16 tools) and the restore target is postgres:16. If the hosted database is newer, or has roles or extensions that the plain test server lacks, backups or restore tests with --exit-on-error will fail and show red. Pin the client version to the hosted server's version."
-   },
-   {
-    "severity": "low",
-    "file": ".github/workflows/monitor.yml",
-    "text": "health.json gets a new checked_at on every run, so each check (every 30 minutes, after every workflow and from the heartbeat) adds a commit to ops-state. That is roughly 100 commits a day, and the branch history keeps growing. Consider squashing or force-pushing a single commit."
-   },
-   {
-    "severity": "low",
-    "file": "ops/health.py",
-    "text": "Lights from signals that health.py does not know get a title made from the id (e.g. 'Backups'-style capitalisation) that is the same in all three languages. Alert issue and email texts ('Alert:', 'What to do:', 'Solved') are English only."
-   },
-   {
-    "severity": "low",
-    "file": "ops.html",
-    "text": "The page is described as for staff, but it is served publicly on GitHub Pages and reads public data (costs, open alerts, source problems) from the public ops-state branch. This is acceptable while the repository is public; just be aware nothing on it is private."
-   }
-  ],
-  "model": "claude-opus-5-5",
-  "at": "2026-12-10T19:11:42Z"
- },
- "notes": {
-  "technical": "- **Operations page and alerts:** new `ops.html` (staff traffic lights) reads `health.json`, `costs.json` and `alerts.json` from the `ops-state` branch. `ops/health.py` writes them. `ops/report_signal.py` lets other jobs write a light. `ops/monitor.json` holds the settings and `ops/OPS.md` the runbook. Tests: `ops/test_health.py`, `site/test_ops.py`. I did not see the body of `health.py` (the diff was cut), so the individual checks are unreviewed.\n- **Monitor workflow:** `monitor.yml` runs at :07 and :37 every hour, after collect, promote, rollback and staging runs, on pushes that touch `ops/health.py`, `ops/monitor.json` or the workflow, and from the heartbeat. It creates `ops-state` as an empty orphan branch on first run. Every red light opens a GitHub issue that mentions the owner, and the issue closes when the light turns green. The e-mail path needs the SMTP secrets, `ALERT_TO` and the variable `ALERT_FROM`; none of them are confirmed set. Follow-up: check the first run creates the branch and that the issues alert the owner.\n- **Database now holds everything the pipeline keeps in `data/`:** new `db/schema_pipeline.sql` adds `collected_item`, `entry_file`, `pipeline_state`, `court_index`, `run_status`, `release`, `backup_run` and `db_environment`. `db/load.py` fills them. `db/records.py` maps records to columns both ways, and anything the columns do not hold goes into an `extra` column. `db/restore.py` rebuilds `data/` from the database (I only saw part of this file).\n- **Behaviour change in `load.py`:** every item of `digest.json` is now loaded in its original order, including hand-built items that were skipped before. Entry texts and links are rewritten by delete-and-insert, except for entries a person has marked 'edited'. A verdict is added as a new row only when its substance differs. Bookkeeping changes update the current row in place. Entries that were skipped before could now show up in the database, so watch the first load.\n- **Round-trip checks:** `test_restore.py` checks that load then restore gives identical files and texts. `test_migration.py` checks that a second load adds only what changed and leaves people and edited entries alone. `test_backup.py` covers the backup logic. `test_db.py` runs the first two.\n- **Environment guard:** `SX_ENV` names the environment, and the first load with it set records the name in `db_environment`. A later load under another name is refused, so staging cannot write into production. `collect.yml` and `backup.yml` set `SX_ENV: production`. Runs without `SX_ENV` use a throwaway database and are not checked.\n- **Backups:** `backup.yml` runs daily at 02:40 UTC. `db/backup.py` takes a `pg_dump` and row counts from the same snapshot and stores the dump in S3-compatible storage with a `manifest.json`. It keeps the newest 14 dumps plus one per month for 12 months. On the 1st of each month, or when ticked, it restores the newest dump into a scratch PostgreSQL, checks the checksum, every table's row count and the compliance log, then drops it. The `backups` light goes red when the last good backup is over 36 hours old, or the last restore test failed or is over 40 days old. Without the `DATABASE_URL` secret the job only reports 'not hosted', and that amber light is expected until a database exists.\n- **Secrets and storage to set before backups work:** `BACKUP_S3_BUCKET`, `BACKUP_S3_ENDPOINT`, `BACKUP_S3_REGION`, `BACKUP_S3_KEY` and `BACKUP_S3_SECRET`. Once people sign in, dumps hold personal data, so the bucket must be private, in the EU, and with a different provider or region than the database. The backups have not been run against a real hosted database.\n- **Still open:** the files in `data/` remain the record. Switching the record to the database (restore at the start of a run, load at the end) is described in `db/README.md` but is not wired into `collect.yml`. `CLAUDE.md` and `db/README.md` are updated.",
-  "customer": null,
-  "model": "claude-sonnet-5-5"
- }
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48629151727",
+ "base": "50c2bdae9debfbb980d8df62f5520102a3584eb2",
+ "merge_base": "50c2bdae9debfbb980d8df62f5520102a3584eb2",
+ "commits": [],
+ "files": [],
+ "review": null,
+ "notes": null
 }
