@@ -298,6 +298,63 @@
  ],
  "staging": [
   {
+   "id": "staging-5",
+   "number": 5,
+   "kind": "promote",
+   "stage": "staging",
+   "from": "dev",
+   "to": "staging",
+   "sha": "367d21ffedc1087ac313cffa25149c92d5562800",
+   "source_sha": "54f0c1e8368c2433c7055a8cb813ae5a11bcb4e9",
+   "dev_sha": "54f0c1e8368c2433c7055a8cb813ae5a11bcb4e9",
+   "at": "2026-12-10T22:17:54Z",
+   "by": "Tim Pashuysen",
+   "note": "Promoted by Claude for Tim",
+   "commits": [
+    {
+     "short": "d57229c",
+     "message": "Update actions/setup-python from 5 to 7 (replaces Dependabot PR 29, which conflicted)",
+     "author": "Claude"
+    },
+    {
+     "short": "642ab7c",
+     "message": "Merge major updates of GitHub's own actions into dev once tests pass (Tim, 10 Dec)",
+     "author": "Claude"
+    },
+    {
+     "short": "2d65498",
+     "message": "Update: Bump actions/create-github-app-token from 1 to 3 (#33)",
+     "author": "dependabot[bot]"
+    },
+    {
+     "short": "3d27b5f",
+     "message": "Update: Bump actions/download-artifact from 4 to 8 (#31)",
+     "author": "dependabot[bot]"
+    },
+    {
+     "short": "0cefcce",
+     "message": "Update: Bump actions/setup-node from 4 to 7 (#34)",
+     "author": "dependabot[bot]"
+    },
+    {
+     "short": "cfda5de",
+     "message": "Update: Bump actions/checkout from 4 to 7 (#32)",
+     "author": "dependabot[bot]"
+    },
+    {
+     "short": "d0bef40",
+     "message": "Hosting: production name legalupdate.sertius.be (waits for the CNAME); neutral test banner (#42)",
+     "author": "timpashuysen"
+    }
+   ],
+   "notes": {
+    "technical": "- Workflows: bumped GitHub's own actions across all workflow files: checkout 4→7, setup-python 5→7, setup-node 4→7, download-artifact 4→8, create-github-app-token 1→3. Risk: major jumps; the PR checks passed, but collect, backup, hosting, promote and rollback only run on schedule or on demand, so watch their first runs.\n- Maintenance (ops/maintenance.py): major updates of actions/* and github/* are now auto-merged into dev once checks pass, via a new own_action() check. Other majors, including third-party actions and pip packages, still wait for a person. A test covers this, and ops/MAINTENANCE.md records Tim's decision of 10 December.\n- Merging workflow-file updates still needs the release app (RELEASE_APP_ID / RELEASE_APP_KEY); without it they wait.\n- Hosting (infra/scaleway/environments.json): production hostname set to legalupdate.sertius.be. dns_ready stays false, so nothing changes until the CNAME exists. Follow-up: create the CNAME, then set dns_ready to true.\n- Site (server/texts.py): the banner on the staging environment now reads 'Test environment' instead of 'Staging environment'. It only affects the staging view, not production.",
+    "customer": null,
+    "model": "claude-sonnet-5-5"
+   },
+   "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48660766091"
+  },
+  {
    "id": "staging-4",
    "number": 4,
    "kind": "promote",
