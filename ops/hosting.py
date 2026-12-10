@@ -1,7 +1,8 @@
 """Hosting on Scaleway (Paris): build the web server image, push it, apply the infrastructure, check it is live.
 
     python ops/hosting.py bootstrap                         # once: the bucket that keeps OpenTofu's state
-    python ops/hosting.py deploy --env dev --src DIR        # build DIR's code + data, push, apply, wait until live
+    python ops/hosting.py build --env dev --src DIR --out D # NO key: build DIR's code + data, smoke test, save to D
+    python ops/hosting.py deploy --env dev --image D        # key: load D, push, apply, check, go back if it fails
     python ops/hosting.py plan --env production             # what OpenTofu would change, with the image now live
     python ops/hosting.py secret --env production --name DATABASE_URL    # a generated secret, for other jobs
     python ops/hosting.py ready                             # exit 0 when the Scaleway key is present
@@ -10,8 +11,12 @@ The infrastructure is infra/scaleway (one stack, one state file per environment)
 repository: GitHub holds only the Scaleway key (SCW_ACCESS_KEY, SCW_SECRET_KEY, SCW_DEFAULT_PROJECT_ID); everything
 else is in Scaleway Secret Manager under /sertius/<env>/, or made by OpenTofu. Plain per-environment settings
 (address, DNS) are in infra/scaleway/environments.json. See ops/HOSTING.md.
+
+Building and deploying are two commands on purpose: `build` runs the code being deployed (its Dockerfile, and
+the image itself for the smoke test) and is run where the Scaleway key is not; `deploy` never builds or runs the
+image, it only loads, pushes and applies.
 """
-import argparse, base64, json, os, pathlib, re, secrets, shutil, subprocess, sys, tempfile, time
+import argparse, base64, hashlib, json, os, pathlib, re, secrets, shutil, subprocess, sys, tempfile, time
 import urllib.error, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -24,7 +29,8 @@ ENVS = ("dev", "staging", "production")
 KEEP_IMAGES = 15
 
 # Settings that OpenTofu sets itself; a secret of the same name in Secret Manager would be ambiguous.
-RESERVED = {"SX_ENV", "SX_PUBLIC_URL", "SX_SECRET", "SX_VERSION", "SX_DEV_LOGIN", "SX_SITE_PUBLIC", "DATABASE_URL"}
+RESERVED = {"SX_ENV", "SX_PUBLIC_URL", "SX_SECRET", "SX_VERSION", "SX_DEV_LOGIN", "SX_SITE_PUBLIC", "DATABASE_URL",
+            "SX_SCHEMA_DATABASE_URL", "SX_DB_APP_USER", "SX_INIT_SCHEMA"}
 # Files the server serves (server/app.py), and what of data/ it never serves.
 SITE_FILES = ("index.html", "compliance.html")
 SITE_DIRS = ("flags", "data")
@@ -97,7 +103,7 @@ class Scaleway:
         v = self.call("GET", "%s/%s/versions/latest_enabled/access" % (base, hits[0]["id"]))
         return base64.b64decode(v.get("data") or b"").decode("utf-8")
 
-    def prune_images(self, env, keep=KEEP_IMAGES, live_tag=None):
+    def prune_images(self, env, keep=KEEP_IMAGES, live_tag=None, keep_tags=()):
         """Deletes all but the newest `keep` tags of the web image (never the one live)."""
         base = "/registry/v1/regions/%s" % REGION
         ns = [n for n in self.paged(base + "/namespaces", "namespaces", {"project_id": self.project, "name": "sertius-" + env})
@@ -111,7 +117,7 @@ class Scaleway:
             tags = self.paged("%s/images/%s/tags" % (base, img["id"]), "tags", {"order_by": "created_at_desc"})
             tags.sort(key=lambda t: t.get("created_at") or "", reverse=True)
             for t in tags[keep:]:
-                if t.get("name") == live_tag:
+                if t.get("name") == live_tag or t.get("name") in keep_tags:
                     continue
                 self.call("DELETE", "%s/tags/%s" % (base, t["id"]))
                 gone += 1
@@ -148,12 +154,32 @@ def environments():
 def env_settings(env):
     e = environments().get(env) or {}
     return {"hostname": e.get("hostname") or "", "dns_ready": bool(e.get("dns_ready")), "db_public": bool(e.get("db_public")),
+            "db_public_cidrs": [str(c) for c in (e.get("db_public_cidrs") or [])],
             "settings": {k: str(v) for k, v in (e.get("settings") or {}).items()}}
 
 
-def version_label(src):
-    sha = subprocess.run(["git", "rev-parse", "--short=10", "HEAD"], cwd=src, capture_output=True, text=True).stdout.strip()
-    return "%s-%s" % (sha or "unknown", time.strftime("%Y%m%d%H%M%S", time.gmtime()))
+LABEL = re.compile(r"[0-9a-f]{10}-[0-9a-f]{12}")
+SHA = re.compile(r"[0-9a-f]{40}")
+
+
+def head(src):
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=src, capture_output=True, text=True).stdout.strip()
+
+
+def content_hash(ctx):
+    """Fingerprint of everything that goes into the image (paths and bytes), independent of times and order."""
+    h, ctx = hashlib.sha256(), pathlib.Path(ctx)
+    for f in sorted(p for p in ctx.rglob("*") if p.is_file()):
+        rel = f.relative_to(ctx).as_posix().encode()
+        h.update(len(rel).to_bytes(4, "big") + rel)
+        h.update(hashlib.sha256(f.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def version_label(sha, ctx):
+    """<commit>-<content>: the commit says which code, the content part changes with every change to what is
+    served (code, pages or data), and only then. Two builds of the same content get the same label."""
+    return "%s-%s" % ((sha or "0" * 10)[:10], content_hash(ctx)[:12])
 
 
 def build_context(src, env, out):
@@ -186,12 +212,16 @@ def build_context(src, env, out):
     return out
 
 
-def run(cmd, cwd=None, env=None, quiet=False, input=None):
+def run(cmd, cwd=None, env=None, quiet=False, input=None, stdin=None):
     """Runs a command; raises Stop with its last lines when it fails. Secrets go by environment, never argv."""
     shown = " ".join(cmd[:4]) + (" ..." if len(cmd) > 4 else "")
     if not quiet:
         log("$ " + shown)
-    p = subprocess.run(cmd, cwd=cwd, env=env, text=True, capture_output=True, input=input)
+    if stdin is not None:
+        p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, stdin=stdin)
+        p.stdout, p.stderr = p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
+    else:
+        p = subprocess.run(cmd, cwd=cwd, env=env, text=True, capture_output=True, input=input)
     if not quiet and p.stdout.strip():
         log(p.stdout.rstrip()[-4000:])
     if p.returncode != 0:
@@ -255,7 +285,7 @@ def tofu_env(extra=None):
 def tofu_vars(env, image, label, app, extra, default_url):
     s = env_settings(env)
     v = {"env": env, "image": image, "version_label": label, "hostname": s["hostname"], "dns_ready": s["dns_ready"],
-         "db_public": s["db_public"], "default_url": default_url, "app_settings": s["settings"], "app_secrets": app}
+         "db_public": s["db_public"], "db_public_cidrs": s["db_public_cidrs"], "default_url": default_url, "app_settings": s["settings"], "app_secrets": app}
     v.update(extra)
     # TF_VAR_* in the environment, never on the command line where a process list would show them
     return {"TF_VAR_" + k: (json.dumps(val) if not isinstance(val, str) else val) for k, val in v.items()}
@@ -309,28 +339,92 @@ def bootstrap():
 CODE = ("server", "index.html", "compliance.html", "flags")
 
 
-def superseded(src, branch):
-    """True when the branch's code (not its data) is no longer what src was built from: a rollback or a newer
-    promotion happened meanwhile, and applying this build would undo it."""
-    subprocess.run(["git", "fetch", "-q", "origin", branch], cwd=src, capture_output=True)
+def superseded(repo, sha, branch):
+    """True when the branch's code (not its data) is no longer what commit sha had: a rollback or a newer
+    promotion happened meanwhile, and applying this build would undo it. Reads git objects only."""
+    subprocess.run(["git", "fetch", "-q", "origin", branch], cwd=repo, capture_output=True)
     def trees(ref):
-        return [subprocess.run(["git", "rev-parse", "--verify", "-q", "%s:%s" % (ref, p)], cwd=src, capture_output=True, text=True).stdout.strip()
+        return [subprocess.run(["git", "rev-parse", "--verify", "-q", "%s:%s" % (ref, p)], cwd=repo, capture_output=True, text=True).stdout.strip()
                 for p in CODE]
-    return trees("HEAD") != trees("origin/" + branch)
+    if not subprocess.run(["git", "cat-file", "-e", sha + "^{commit}"], cwd=repo, capture_output=True).returncode == 0:
+        log("commit %s is not known here; cannot tell whether %s moved on, deploying" % (sha[:10], branch))
+        return False
+    return trees(sha) != trees("origin/" + branch)
 
 
-def deploy(env, src, label=None, api=None, branch=None, skip_if_live=False):
+# ---- build: no key here ----------------------------------------------------------------------------------------
+
+def local_tag(label):
+    return "sertius-web:" + label
+
+
+def build(env, src, out):
+    """Builds the image from src (code and data), starts it once (smoke test) and saves it with a small
+    build.json to the folder out. Needs Docker, no Scaleway key: this is where the deployed code runs first."""
+    out = pathlib.Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    sha = head(src)
+    with tempfile.TemporaryDirectory() as ctx:
+        build_context(src, env, ctx)
+        label = version_label(sha, ctx)
+        run(["docker", "build", "--platform", "linux/amd64", "-f", "server/Dockerfile",
+             "--build-arg", "SX_VERSION=" + label, "-t", local_tag(label), "."], cwd=ctx, quiet=True)
+    log("image built: " + local_tag(label))
+    smoke_test(local_tag(label), label)
+    with open(out / "image.tar.gz", "wb") as f:
+        save = subprocess.Popen(["docker", "save", local_tag(label)], stdout=subprocess.PIPE)
+        gz = subprocess.run(["gzip", "-1"], stdin=save.stdout, stdout=f)
+        save.stdout.close()
+        if save.wait() != 0 or gz.returncode != 0:
+            raise Stop("docker save failed")
+    (out / "build.json").write_text(json.dumps({"env": env, "label": label, "sha": sha}), "utf-8")
+    write_outputs(label=label)
+    log("saved for the deploy: %s (%d MB)" % (label, (out / "image.tar.gz").stat().st_size // 2**20))
+    return label
+
+
+def read_build(image_dir, env):
+    """build.json from the build job, checked: it was written where the deployed code ran, so trust nothing in it
+    beyond its shape."""
+    try:
+        b = json.loads((pathlib.Path(image_dir) / "build.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        raise Stop("No build to deploy in %s." % image_dir) from None
+    if b.get("env") != env or not LABEL.fullmatch(str(b.get("label"))) or not SHA.fullmatch(str(b.get("sha"))):
+        raise Stop("The build in %s is not a build for %s." % (image_dir, env))
+    return b["label"], b["sha"]
+
+
+# ---- deploy: the key, never the image running ------------------------------------------------------------------
+
+def content_part(label):
+    return (label or "").rpartition("-")[2]
+
+
+def site_answers(base, opener=None):
+    """Production only: the home page and the compliance log answer (the server's pages, not only its health)."""
+    opener = opener or urllib.request.urlopen
+    for path in ("/", "/compliance.html"):
+        try:
+            with opener(urllib.request.Request(base.rstrip("/") + path, headers={"Cache-Control": "no-cache"}), timeout=20) as r:
+                if r.status != 200 or b"<html" not in r.read(4096).lower():
+                    raise Stop("%s%s does not answer with a page." % (base.rstrip("/"), path))
+        except urllib.error.URLError as e:
+            raise Stop("%s%s does not answer: %s" % (base.rstrip("/"), path, str(e)[:200])) from None
+
+
+def deploy(env, image_dir, branch=None, skip_if_live=False, api=None, repo=ROOT):
     need_key()
+    label, sha = read_build(image_dir, env)
     api = api or Scaleway()
-    label = label or version_label(src)
-    if skip_if_live:
-        bootstrap()
-        live = Tofu(env)
-        live.init()
-        if live.output("version_label").split("-")[0] == label.split("-")[0]:
-            log("%s already runs commit %s; nothing to do." % (env, label.split("-")[0]))
-            write_outputs(url=live.output("public_url") or live.output("container_url"), label=live.output("version_label"))
-            return None
+    bootstrap()
+    tofu = Tofu(env)
+    tofu.init()
+    prev_image, prev_label = tofu.output("image"), tofu.output("version_label")
+    if skip_if_live and content_part(prev_label) == content_part(label):
+        log("%s already serves this content (%s); nothing to do." % (env, prev_label))
+        write_outputs(url=tofu.output("public_url") or tofu.output("container_url"), label=prev_label)
+        return None
     image = "%s/sertius-%s/web:%s" % (REGISTRY, env, label)
 
     found = api.app_secrets(env)
@@ -340,16 +434,10 @@ def deploy(env, src, label=None, api=None, branch=None, skip_if_live=False):
     if ignored:
         log("%d entries in /sertius/%s ignored (not SX_ settings, or set by OpenTofu; see ops/HOSTING.md)" % (len(ignored), env))
 
-    with tempfile.TemporaryDirectory() as ctx:
-        build_context(src, env, ctx)
-        run(["docker", "build", "--platform", "linux/amd64", "-f", "server/Dockerfile",
-             "--build-arg", "SX_VERSION=" + label, "-t", image, "."], cwd=ctx, quiet=True)
-    log("image built: " + image)
-    smoke_test(image, label)
-
-    bootstrap()
-    tofu = Tofu(env)
-    tofu.init()
+    # load only: the image is not started here (that was the build job's smoke test, without the key)
+    with open(pathlib.Path(image_dir) / "image.tar.gz", "rb") as f:
+        run(["docker", "load"], quiet=True, input=None, stdin=f)
+    run(["docker", "tag", local_tag(label), image], quiet=True)
     if not tofu.has("scaleway_registry_namespace.web"):
         log("first deploy of %s: making the image registry" % env)
         tofu("apply", "-auto-approve", "-lock-timeout=20m", "-target=scaleway_registry_namespace.web",
@@ -360,8 +448,8 @@ def deploy(env, src, label=None, api=None, branch=None, skip_if_live=False):
     log("image pushed")
 
     default_url = tofu.output("container_url")
-    if branch and superseded(src, branch):
-        log("%s has moved on since this build started; the newer deploy will follow. Nothing changed." % branch)
+    if branch and superseded(repo, sha, branch):
+        log("%s has moved on since this build; the newer deploy will follow. Nothing changed." % branch)
         write_outputs(url="", label="")
         return None
     tofu("apply", "-auto-approve", "-lock-timeout=20m", extra=tofu_vars(env, image, label, app, extra, default_url))
@@ -370,19 +458,31 @@ def deploy(env, src, label=None, api=None, branch=None, skip_if_live=False):
         default_url = tofu.output("container_url")
         tofu("apply", "-auto-approve", "-lock-timeout=20m", extra=tofu_vars(env, image, label, app, extra, default_url))
 
-    wait_live(default_url, label)
-    public = tofu.output("public_url")
     s = env_settings(env)
-    if s["hostname"] and s["dns_ready"]:
-        wait_live(public, label)
+    public = tofu.output("public_url") if (s["hostname"] and s["dns_ready"]) else default_url
     try:
-        gone = api.prune_images(env, live_tag=label)
+        wait_live(default_url, label)
+        if public != default_url:
+            wait_live(public, label)
+        if env == "production":
+            site_answers(public)
+    except Stop as e:
+        if not prev_image or prev_image == image:
+            raise
+        # the previous image is still in the registry (prune keeps it): put it back, then report the failure
+        log("%s failed its check (%s); putting %s back" % (env, e, prev_label))
+        tofu("apply", "-auto-approve", "-lock-timeout=20m", extra=tofu_vars(env, prev_image, prev_label, app, extra, default_url))
+        wait_live(default_url, prev_label)
+        write_outputs(url=public, label=prev_label, reverted="yes")
+        raise Stop("%s did not work and %s runs %s again. Reason: %s" % (label, env, prev_label, e)) from None
+    try:
+        gone = api.prune_images(env, live_tag=label, keep_tags={label, prev_label})
         if gone:
             log("removed %d old images" % gone)
     except Stop as e:
         log("old images not removed: %s" % e)
-    log("%s runs %s at %s" % (env, label, public if (s["hostname"] and s["dns_ready"]) else default_url))
-    write_outputs(url=public if (s["hostname"] and s["dns_ready"]) else default_url, label=label)
+    log("%s runs %s at %s" % (env, label, public))
+    write_outputs(url=public, label=label)
     return label
 
 
@@ -421,12 +521,14 @@ def plan(env, api=None):
 
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    a.add_argument("command", choices=("bootstrap", "deploy", "plan", "secret", "ready", "stage-ready"))
+    a.add_argument("command", choices=("bootstrap", "build", "deploy", "plan", "secret", "ready", "stage-ready"))
     a.add_argument("--env", choices=ENVS)
     a.add_argument("--src", default=str(ROOT))
     a.add_argument("--name")
-    a.add_argument("--skip-if-live", action="store_true", help="do nothing when this commit already runs")
-    a.add_argument("--branch", help="the branch src was taken from; the deploy stands down if its code moved on")
+    a.add_argument("--out", help="build: folder for the saved image and build.json")
+    a.add_argument("--image", help="deploy: the folder build wrote")
+    a.add_argument("--skip-if-live", action="store_true", help="do nothing when this content already runs")
+    a.add_argument("--branch", help="the branch the build came from; the deploy stands down if its code moved on")
     o = a.parse_args(argv)
     try:
         if o.command == "ready":
@@ -453,8 +555,15 @@ def main(argv=None):
                 log("%s: checks passed for %s" % (o.env, sha[:10]))
         elif not o.env:
             raise Stop("--env is required")
+        elif o.command == "build":
+            if not o.out:
+                raise Stop("--out is required")
+            build(o.env, o.src, o.out)
         elif o.command == "deploy":
-            deploy(o.env, o.src, branch=o.branch, skip_if_live=o.skip_if_live)
+            need_key()
+            if not o.image:
+                raise Stop("--image is required")
+            deploy(o.env, o.image, branch=o.branch, skip_if_live=o.skip_if_live)
         elif o.command == "plan":
             plan(o.env)
     except Stop as e:

@@ -23,10 +23,7 @@ concurrency:
 jobs:
   rollback:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    environment: scaleway        # the Scaleway key (ops/HOSTING.md); open to main only
-    env:
-      HAS_SCW: ${{ secrets.SCW_SECRET_KEY != '' }}
+    timeout-minutes: 20
     steps:
       # The release app may push workflow files and its pushes start the usual workflows; the built-in
       # token can do neither. Without the app, releases that change workflows are refused with a reason.
@@ -75,20 +72,17 @@ jobs:
         run: |
           case ",${{ steps.release.outputs.changed }}," in *,pipeline,*|*,database,*) gh workflow run collect.yml --ref main || true;; esac
           gh workflow run staging.yml --ref main || true
-      # Production on Scaleway (ops/HOSTING.md), once its key exists: the restored code with the newest data.
-      - name: Restored code, for Scaleway
-        id: prodsrc
-        if: env.HAS_SCW == 'true'
-        run: |
-          git fetch -q origin main
-          git worktree add -q /tmp/prod origin/main
-      - name: Put the restored code on Scaleway
-        if: steps.prodsrc.outcome == 'success'
-        uses: ./.github/actions/scaleway-deploy
-        with:
-          env: production
-          src: /tmp/prod
-          branch: main
-          access-key: ${{ secrets.SCW_ACCESS_KEY }}
-          secret-key: ${{ secrets.SCW_SECRET_KEY }}
-          project-id: ${{ secrets.SCW_PROJECT_ID }}
+
+  # Production on Scaleway (ops/HOSTING.md): the restored code with the newest data, in a job of its own so only
+  # it has the Scaleway key; the image is built in a job without it (hosting.yml).
+  scaleway:
+    needs: rollback
+    if: ${{ !cancelled() }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/hosting.yml
+    with:
+      env: production
+      action: deploy
+      skip_if_live: true
+    secrets: inherit    # only the deploy job (environment scaleway) uses any; the build job reads none

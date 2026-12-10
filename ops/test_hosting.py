@@ -1,5 +1,5 @@
 """Offline tests for ops/hosting.py: no Scaleway, no Docker, no OpenTofu needed."""
-import base64, io, json, os, pathlib, subprocess, sys, tempfile, unittest, urllib.error
+import base64, io, json, os, pathlib, re, subprocess, sys, tempfile, unittest, urllib.error
 from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -204,7 +204,8 @@ class TofuVarsTest(unittest.TestCase):
         e = hosting.environments()
         for env in hosting.ENVS:
             self.assertIn(env, e)
-            self.assertEqual(set(e[env]) - {"hostname", "dns_ready", "db_public", "settings"}, set())
+            self.assertEqual(set(e[env]) - {"hostname", "dns_ready", "db_public", "db_public_cidrs", "settings"}, set())
+            self.assertNotIn("0.0.0.0/0", e[env].get("db_public_cidrs", []))
             for k in e[env]["settings"]:
                 self.assertNotIn(k, hosting.RESERVED - {"SX_SITE_PUBLIC"})
                 self.assertNotRegex(k, "SECRET|PASSWORD|KEY")
@@ -228,14 +229,110 @@ class SupersededTest(unittest.TestCase):
         (origin / "index.html").write_text("<html>")
         (origin / "data.json").write_text("1")
         self.git(origin, "add", "."), self.git(origin, "commit", "-q", "-m", "one")
+        built = self.git(origin, "rev-parse", "HEAD")
         work = pathlib.Path(tempfile.mkdtemp()) / "w"
         self.git(origin.parent, "clone", "-q", str(origin), str(work))
         (origin / "data.json").write_text("2")
         self.git(origin, "commit", "-qam", "data")
-        self.assertFalse(hosting.superseded(work, "main"))
+        self.assertFalse(hosting.superseded(work, built, "main"))
         (origin / "server" / "app.py").write_text("v0")       # a rollback of the code
         self.git(origin, "commit", "-qam", "rollback")
-        self.assertTrue(hosting.superseded(work, "main"))
+        self.assertTrue(hosting.superseded(work, built, "main"))
+        self.assertFalse(hosting.superseded(work, "f" * 40, "main"))   # unknown commit: no claim either way
+
+
+class LabelTest(unittest.TestCase):
+    def tree(self, files):
+        d = pathlib.Path(tempfile.mkdtemp())
+        for name, body in files.items():
+            (d / name).parent.mkdir(parents=True, exist_ok=True)
+            (d / name).write_bytes(body)
+        return d
+
+    def test_same_content_same_label_any_change_a_new_one(self):
+        a = self.tree({"server/app.py": b"x", "data/status.json": b"1"})
+        b = self.tree({"data/status.json": b"1", "server/app.py": b"x"})
+        c = self.tree({"server/app.py": b"x", "data/status.json": b"2"})
+        sha = "a" * 40
+        self.assertEqual(hosting.version_label(sha, a), hosting.version_label(sha, b))
+        self.assertNotEqual(hosting.version_label(sha, a), hosting.version_label(sha, c))
+        self.assertRegex(hosting.version_label(sha, a), hosting.LABEL)
+        self.assertEqual(hosting.content_part(hosting.version_label("b" * 40, a)), hosting.content_part(hosting.version_label(sha, a)))
+
+    def test_the_build_folder_is_checked_before_it_is_used(self):
+        d = pathlib.Path(tempfile.mkdtemp())
+        with self.assertRaises(hosting.Stop):
+            hosting.read_build(d, "dev")
+        good = {"env": "dev", "label": "0123456789-0123456789ab", "sha": "c" * 40}
+        (d / "build.json").write_text(json.dumps(good))
+        self.assertEqual(hosting.read_build(d, "dev"), (good["label"], good["sha"]))
+        with self.assertRaises(hosting.Stop):
+            hosting.read_build(d, "production")                      # a build for another environment
+        for bad in ({"label": "x; rm -rf /"}, {"label": "latest"}, {"sha": "HEAD"}):
+            (d / "build.json").write_text(json.dumps(dict(good, **bad)))
+            with self.assertRaises(hosting.Stop):
+                hosting.read_build(d, "dev")
+
+
+class DeployTest(unittest.TestCase):
+    """The deploy with Docker, OpenTofu and Scaleway replaced: what it runs, and that it goes back on failure."""
+
+    def setUp(self):
+        self.dir = pathlib.Path(tempfile.mkdtemp())
+        (self.dir / "image.tar.gz").write_bytes(b"x")
+        self.label = "0123456789-0123456789ab"
+        (self.dir / "build.json").write_text(json.dumps({"env": "dev", "label": self.label, "sha": "c" * 40}))
+        self.cmds, self.applied = [], []
+        outer = self
+
+        class FakeTofu:
+            def __init__(self, env, workdir=None):
+                self.env = env
+            def init(self):
+                pass
+            def has(self, address):
+                return True
+            def output(self, name):
+                return {"image": "rg.fr-par.scw.cloud/sertius-dev/web:old", "version_label": "9999999999-aaaaaaaaaaaa",
+                        "container_url": "https://c.example", "public_url": "https://c.example"}.get(name, "")
+            def __call__(self, *args, extra=None, quiet=False):
+                outer.applied.append((extra or {}).get("TF_VAR_version_label"))
+
+        self.patches = [mock.patch.object(hosting, "Tofu", FakeTofu), mock.patch.object(hosting, "bootstrap", lambda: None),
+                        mock.patch.object(hosting, "run", lambda cmd, **k: self.cmds.append(cmd[:2]) or ""),
+                        mock.patch.object(hosting, "superseded", lambda *a: False),
+                        mock.patch.dict(os.environ, {"SCW_ACCESS_KEY": "a", "SCW_SECRET_KEY": "s", "SCW_DEFAULT_PROJECT_ID": "p"})]
+        for p in self.patches:
+            p.start()
+        self.addCleanup(lambda: [p.stop() for p in self.patches])
+        self.api = FakeScaleway()
+        self.api.prune_images = lambda *a, **k: 0
+
+    def test_it_loads_and_pushes_but_never_builds_or_starts_the_image(self):
+        with mock.patch.object(hosting, "wait_live", lambda *a, **k: self.label), mock.patch("sys.stdout", new=io.StringIO()):
+            self.assertEqual(hosting.deploy("dev", self.dir, branch="dev", api=hosting.Scaleway(opener=self.api)), self.label)
+        self.assertIn(["docker", "load"], self.cmds)
+        self.assertIn(["docker", "push"], self.cmds)
+        self.assertNotIn(["docker", "build"], self.cmds)
+        self.assertNotIn(["docker", "run"], self.cmds)
+        self.assertEqual(self.applied, [self.label])
+
+    def test_a_build_that_does_not_answer_is_replaced_by_the_previous_one(self):
+        def wait_live(base, label, **k):
+            if label == self.label:
+                raise hosting.Stop("no answer")
+            return label
+        with mock.patch.object(hosting, "wait_live", wait_live), mock.patch("sys.stdout", new=io.StringIO()):
+            with self.assertRaises(hosting.Stop) as e:
+                hosting.deploy("dev", self.dir, api=hosting.Scaleway(opener=self.api))
+        self.assertEqual(self.applied, [self.label, "9999999999-aaaaaaaaaaaa"])
+        self.assertIn("runs 9999999999-aaaaaaaaaaaa again", str(e.exception))
+
+    def test_same_content_already_live_is_skipped(self):
+        (self.dir / "build.json").write_text(json.dumps({"env": "dev", "label": "1111111111-aaaaaaaaaaaa", "sha": "c" * 40}))
+        with mock.patch("sys.stdout", new=io.StringIO()):
+            self.assertIsNone(hosting.deploy("dev", self.dir, skip_if_live=True, api=hosting.Scaleway(opener=self.api)))
+        self.assertEqual(self.applied, [])
 
 
 class CommandTest(unittest.TestCase):
@@ -253,14 +350,47 @@ class CommandTest(unittest.TestCase):
         self.assertNotIn("SX_DEV_LOGIN", main_tf)
         self.assertNotIn('FORWARDED_ALLOW_IPS = "*"', main_tf)
 
+    @staticmethod
+    def jobs(text):
+        """The jobs of a workflow file, by name, as text (no YAML library needed)."""
+        body = text.split("\njobs:\n", 1)[1]
+        parts = re.split(r"\n  ([A-Za-z0-9_-]+):\n", "\n" + body)
+        return dict(zip(parts[1::2], parts[2::2]))
+
     def test_the_key_is_only_used_in_jobs_bound_to_the_scaleway_environment(self):
         wf = hosting.ROOT / ".github" / "workflows"
         for f in wf.glob("*.yml"):
-            text = f.read_text()
-            if "secrets.SCW_" in text:
-                self.assertIn("environment: scaleway", text, f.name)
+            for name, job in self.jobs(f.read_text()).items():
+                if "secrets.SCW_" in job:
+                    self.assertIn("environment: scaleway", job, "%s: %s" % (f.name, name))
         self.assertNotIn("SCW_", (wf / "staging.yml").read_text())
 
+    def test_the_deployed_code_runs_only_where_the_key_is_not(self):
+        wf = hosting.ROOT / ".github" / "workflows"
+        jobs = self.jobs((wf / "hosting.yml").read_text())
+        self.assertIn("hosting.py build", jobs["build"])
+        self.assertNotIn("environment:", jobs["build"])
+        self.assertNotIn("secrets.", jobs["build"])
+        self.assertIn("persist-credentials: false", jobs["build"])
+        for f in wf.glob("*.yml"):
+            for name, job in self.jobs(f.read_text()).items():
+                if "environment: scaleway" in job:
+                    for bad in ("hosting.py build", "docker build", "docker run", "worktree add"):
+                        self.assertNotIn(bad, job, "%s: %s" % (f.name, name))
+        # the release workflows keep their own jobs free of the key and call hosting.yml for Scaleway
+        for name in ("promote.yml", "rollback.yml"):
+            text = (wf / name).read_text()
+            self.assertEqual(text.count("environment: scaleway"), 0, name)
+            self.assertIn("uses: ./.github/workflows/hosting.yml", text, name)
+
+    def test_the_web_server_account_is_not_the_table_owner(self):
+        main_tf = (hosting.INFRA / "main.tf").read_text()
+        self.assertNotIn("is_admin    = true", main_tf)
+        self.assertIn('permission    = "readwrite"', main_tf)
+        self.assertIn("DATABASE_URL = local.database_url_private", main_tf)
+        self.assertIn("env -u SX_SCHEMA_DATABASE_URL", (hosting.ROOT / "server" / "Dockerfile").read_text())
+        variables = (hosting.INFRA / "variables.tf").read_text()
+        self.assertNotIn('default     = ["0.0.0.0/0"]', variables)
 
 if __name__ == "__main__":
     unittest.main()
