@@ -25,6 +25,10 @@ Any signal older than 48 hours turns red ("the check itself has stopped"). The p
   on main and never starts a Pages build).
 - `ops.html` reads `https://raw.githubusercontent.com/<repo>/ops-state/health.json` (cached up to 5 minutes by
   GitHub). Under `/staff/` on the app server it reads `health.json` next to itself instead.
+- On the app server the page is `/staff/ops/` (superuser and admin, permission `read_operations`). Its script
+  `ops.js` and `health.json` come from `server/ops.py`; `health.json` is read from `SX_OPS_HEALTH` (a file path,
+  or an https URL; default the ops-state branch) at most once a minute. The page's script is a separate file
+  (`ops.js`) because the server allows no inline scripts.
 - `costs.json` keeps the Claude API cost of each run (from `data/processing.json` and `data/ruling-groups.json`)
   until the database keeps run costs (table `pipeline_run`).
 
