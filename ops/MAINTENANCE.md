@@ -38,7 +38,9 @@ Dependabot proposal ──▶ pull request to dev ──(pr-checks + CodeQL)─�
 - Minor and patch updates of Python packages and Actions are merged into **dev** automatically once
   every check on the proposal passed. They reach production only when someone promotes them on the
   release page, like any other change (dev → staging → production).
-- **Major updates and base image changes wait for a person.** They show as "updates wait for a decision".
+- Major updates of GitHub's own actions (`actions/...`, `github/...`) are merged into dev the same way
+  (Tim's decision, 10 December 2026): their breaking changes concern self-hosted runners and proxies.
+- **Other major updates and base image changes wait for a person.** They show as "updates wait for a decision".
 - Proposals that change workflow files (Actions updates) can only be merged with the release app
   (`RELEASE_APP_ID` / `RELEASE_APP_KEY`, see ops/RELEASE.md). Without it they wait too.
 - Dependabot *security* updates (which would go straight to main) are deliberately not switched on:
