@@ -260,6 +260,38 @@
  ],
  "staging": [
   {
+   "id": "staging-4",
+   "number": 4,
+   "kind": "promote",
+   "stage": "staging",
+   "from": "dev",
+   "to": "staging",
+   "sha": "9718f0ef9d0e511520f0186d7ddc2fe8d1714b10",
+   "source_sha": "5cb06f472f051dddc5a12d282c15c5b829e32a50",
+   "dev_sha": "5cb06f472f051dddc5a12d282c15c5b829e32a50",
+   "at": "2026-12-10T21:29:56Z",
+   "by": "Tim Pashuysen",
+   "note": "Promoted by Claude for Tim",
+   "commits": [
+    {
+     "short": "5cb06f4",
+     "message": "Release page: show each stage's addresses (#41)",
+     "author": "timpashuysen"
+    },
+    {
+     "short": "4e4cb24",
+     "message": "Footer: release and operations links on GitHub Pages for a connected browser",
+     "author": "Claude"
+    }
+   ],
+   "notes": {
+    "technical": "- Site (index.html, site/app.js): the footer 'Staff' links (Releases, Operations) now also appear on GitHub Pages, but only in a browser holding the release token (localStorage key slu-release-token). Elsewhere they stay hidden. On the app server the links still come from /api/me/links. Link drawing was split into a shared helper.\n- Release page (release.js, release.html): each stage card (dev, staging, production) now lists its app server and public site addresses. All addresses live in `ADDRESSES` at the top of release.js. Labels exist in EN, NL and FR.\n- Risk: the Scaleway function addresses are hardcoded. If a function is recreated or production gets a sertius.be name, edit `ADDRESSES` or the page will show stale links.\n- Risk: the footer check only tests that a token is present, not that it is valid. Anyone with a stored token string sees the links, but the pages themselves still need a working token.\n- Docs (ops/RELEASE.md): new section 'Addresses on the release page' explaining where to change them.\n- Tests (site/test_release.py): the release page test now checks that every stage shows an https Scaleway address and the GitHub Pages address, in all three languages. The footer behaviour on GitHub Pages has no test in this diff.",
+    "customer": null,
+    "model": "claude-sonnet-5-5"
+   },
+   "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48651896784"
+  },
+  {
    "id": "staging-3",
    "number": 3,
    "kind": "promote",
