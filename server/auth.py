@@ -24,6 +24,7 @@ import secrets
 import time
 from datetime import timedelta
 from html import escape
+from pathlib import Path
 from urllib.parse import quote, urlencode
 
 import httpx
@@ -428,10 +429,13 @@ p{margin:0 0 18px}.lead{font-weight:300}
 button{font:inherit;border:0;background:var(--leaf);color:#fff;padding:10px 22px;border-radius:100px;cursor:pointer}
 """
 
+# Sertius' nine-dot symbol as page icon; the block is written by site/icon.py (data: links, no braces).
+ICON = (Path(__file__).resolve().parent / "static" / "icon.html").read_text(encoding="utf-8").strip()
+
 PAGE = """<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>{title} · Sertius Legal Update</title>
-<style>""" + STYLE.replace("{", "{{").replace("}", "}}") + """</style></head>
+""" + ICON + """<style>""" + STYLE.replace("{", "{{").replace("}", "}}") + """</style></head>
 <body>{banner}<header><div class="in"><b>Sertius</b><span>Legal Update</span><nav aria-label="Language">{langs}</nav></div></header>
 <main><div class="card"><h1>{title}</h1><p class="lead">{lead}</p>{msg}
 {buttons}
@@ -439,17 +443,17 @@ PAGE = """<!DOCTYPE html>
 
 PAGE_LOGOUT = """<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>{title}</title><style>""" + STYLE.replace("{", "{{").replace("}", "}}") + """</style></head>
+<meta name="robots" content="noindex, nofollow"><title>{title}</title>""" + ICON + """<style>""" + STYLE.replace("{", "{{").replace("}", "}}") + """</style></head>
 <body><header><div class="in"><b>Sertius</b><span>Legal Update</span></div></header>
 <main><div class="card"><h1>{title}</h1><form method="post" action="/auth/logout"><button type="submit">{button}</button></form></div></main></body></html>"""
 
 PAGE_EMERGENCY = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<title>Emergency sign-in</title><style>""" + STYLE + """</style></head>
+<title>Emergency sign-in</title>""" + ICON + """<style>""" + STYLE + """</style></head>
 <body><header><div class="in"><b>Sertius</b><span>Legal Update</span></div></header><main><div class="card">
 <h1>Emergency sign-in</h1><p>This link works once and gives one hour of superuser access. It is recorded.</p>
 <form method="post"><button type="submit">Sign in</button></form></div></main></body></html>"""
 
-PAGE_DEV = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Development sign-in</title></head>
+PAGE_DEV = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Development sign-in</title>""" + ICON + """</head>
 <body style="font-family:sans-serif;max-width:420px;margin:60px auto"><h1>Development sign-in</h1>
 <p>Only on a local development server.</p>
 <form method="post"><input type="hidden" name="next" value="{next}">
