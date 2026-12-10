@@ -27,7 +27,9 @@ concurrency:
 jobs:
   promote:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
+    env:
+      HAS_SCW: ${{ secrets.SCW_SECRET_KEY != '' }}
     steps:
       # The release app may push workflow files and its pushes start the usual workflows; the built-in
       # token can do neither. Without the app, releases that change workflows are refused with a reason.
@@ -74,6 +76,24 @@ jobs:
         run: |
           case ",${{ steps.release.outputs.changed }}," in *,pipeline,*|*,database,*) gh workflow run collect.yml --ref main || true;; esac
           gh workflow run staging.yml --ref main || true
+      # Production on Scaleway (ops/HOSTING.md), once its key exists: the released code with the newest data.
+      - name: Released code, for Scaleway
+        id: prodsrc
+        if: inputs.from == 'staging' && steps.release.outputs.release != '' && env.HAS_SCW == 'true'
+        run: |
+          git fetch -q origin main
+          git worktree add -q /tmp/prod origin/main
+      - name: Deploy production to Scaleway
+        id: hosted
+        if: steps.prodsrc.outcome == 'success'
+        continue-on-error: true
+        uses: ./.github/actions/scaleway-deploy
+        with:
+          env: production
+          src: /tmp/prod
+          access-key: ${{ secrets.SCW_ACCESS_KEY }}
+          secret-key: ${{ secrets.SCW_SECRET_KEY }}
+          project-id: ${{ secrets.SCW_PROJECT_ID }}
       # Production only: does the live site serve this release and work? If not, go back by itself.
       - name: Check the live site
         id: live
@@ -83,11 +103,25 @@ jobs:
         env:
           REL: ${{ steps.release.outputs.release }}
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          HOSTED: ${{ steps.prodsrc.outcome == 'success' && 'yes' || '' }}
+          HOSTED_OUTCOME: ${{ steps.hosted.outcome }}
+          HOSTED_URL: ${{ steps.hosted.outputs.url }}
         run: |
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           git fetch -q origin main --tags
           python ops/live_check.py --sha "$(git rev-parse "$REL^{commit}")" --site "$SITE" | tee /tmp/live.txt
+          # the Scaleway server, when there is one: the same check; its failure rolls back the same way
+          if [ -n "$HOSTED" ]; then
+            if [ "$HOSTED_OUTCOME" != "success" ]; then echo "The release could not be put on the Scaleway server." | tee /tmp/live.txt; exit 1; fi
+            if [ -n "$HOSTED_URL" ]; then
+              if ! python ops/live_check.py --sha "$(git rev-parse "$REL^{commit}")" --site "$HOSTED_URL" --wait 300 > /tmp/hosted.txt; then
+                cat /tmp/hosted.txt; echo "Scaleway server: $(tail -n 1 /tmp/hosted.txt)" > /tmp/live.txt; exit 1
+              fi
+              cat /tmp/hosted.txt
+            fi
+          fi
       - name: Record the live check, roll back by itself if it failed
+        id: record
         if: inputs.from == 'staging' && steps.release.outputs.release != ''
         shell: bash
         env:
@@ -108,5 +142,21 @@ jobs:
           if [ -z "$prev" ]; then echo "::error::$detail There is no earlier release to go back to."; exit 1; fi
           flag=""; [ "$APP" = "true" ] && flag="--can-push-workflows"
           python ops/release.py rollback --release "$prev" --by "automatic check" --note "$detail" $flag
+          echo "rolledback=yes" >> "$GITHUB_OUTPUT"
           echo "::error::$detail Production was rolled back to $prev."
           exit 1
+      - name: Rolled-back code, for Scaleway
+        id: backsrc
+        if: failure() && steps.record.outputs.rolledback == 'yes' && env.HAS_SCW == 'true'
+        run: |
+          git fetch -q origin main
+          rm -rf /tmp/back && git worktree prune && git worktree add -q /tmp/back origin/main
+      - name: Put the rolled-back code on Scaleway
+        if: failure() && steps.backsrc.outcome == 'success'
+        uses: ./.github/actions/scaleway-deploy
+        with:
+          env: production
+          src: /tmp/back
+          access-key: ${{ secrets.SCW_ACCESS_KEY }}
+          secret-key: ${{ secrets.SCW_SECRET_KEY }}
+          project-id: ${{ secrets.SCW_PROJECT_ID }}

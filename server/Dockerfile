@@ -1,4 +1,5 @@
 # Build from the repository root:  docker build -f server/Dockerfile -t sertius-web .
+# For Scaleway, ops/hosting.py builds it from a trimmed copy (no data/text, stage banner on dev and staging).
 FROM python:3.12-slim
 RUN useradd --create-home app
 WORKDIR /app
@@ -8,6 +9,8 @@ COPY server/ server/
 COPY index.html compliance.html ./
 COPY flags/ flags/
 COPY data/ data/
+ARG SX_VERSION=
+ENV SX_VERSION=${SX_VERSION}
 USER app
 ENV SX_SITE_DIR=/app PORT=8000 FORWARDED_ALLOW_IPS=127.0.0.1
 EXPOSE 8000

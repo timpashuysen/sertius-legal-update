@@ -23,7 +23,9 @@ concurrency:
 jobs:
   rollback:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
+    env:
+      HAS_SCW: ${{ secrets.SCW_SECRET_KEY != '' }}
     steps:
       # The release app may push workflow files and its pushes start the usual workflows; the built-in
       # token can do neither. Without the app, releases that change workflows are refused with a reason.
@@ -68,3 +70,19 @@ jobs:
         run: |
           case ",${{ steps.release.outputs.changed }}," in *,pipeline,*|*,database,*) gh workflow run collect.yml --ref main || true;; esac
           gh workflow run staging.yml --ref main || true
+      # Production on Scaleway (ops/HOSTING.md), once its key exists: the restored code with the newest data.
+      - name: Restored code, for Scaleway
+        id: prodsrc
+        if: env.HAS_SCW == 'true'
+        run: |
+          git fetch -q origin main
+          git worktree add -q /tmp/prod origin/main
+      - name: Put the restored code on Scaleway
+        if: steps.prodsrc.outcome == 'success'
+        uses: ./.github/actions/scaleway-deploy
+        with:
+          env: production
+          src: /tmp/prod
+          access-key: ${{ secrets.SCW_ACCESS_KEY }}
+          secret-key: ${{ secrets.SCW_SECRET_KEY }}
+          project-id: ${{ secrets.SCW_PROJECT_ID }}

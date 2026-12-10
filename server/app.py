@@ -122,7 +122,8 @@ def create_app(settings=None, store=None, http=None):
         return FileResponse(full, headers=headers, media_type=mimetypes.guess_type(full)[0])
 
     async def health(request):
-        return PlainTextResponse("ok")
+        # the build (commit and time) in a header, so a deploy can see when the new one is live
+        return PlainTextResponse("ok", headers={"X-Sertius-Version": os.environ.get("SX_VERSION", "")})
 
     async def staff_home(request):
         await auth.require_staff(request)

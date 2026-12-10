@@ -1,0 +1,108 @@
+name: Hosting on Scaleway
+# The web server in Paris: dev, staging and production, each with its own database. See ops/HOSTING.md.
+# - Pull requests that touch the hosting: offline checks (format, validity, tests). No key needed.
+# - After every collection run on main: production is rebuilt with the new data.
+# - By hand (Actions, "Run workflow"): deploy one environment, or show what OpenTofu would change.
+# Releases deploy from promote.yml and rollback.yml, previews from staging.yml. Nothing here runs until the
+# Scaleway key exists (secrets SCW_ACCESS_KEY, SCW_SECRET_KEY, SCW_PROJECT_ID); until then every step says so
+# and the GitHub Pages site and the pipeline carry on as before.
+on:
+  pull_request:
+    paths: ["infra/**", "ops/hosting.py", "ops/test_hosting.py", "server/Dockerfile", ".github/actions/scaleway-deploy/**", ".github/workflows/hosting.yml"]
+  workflow_run:
+    workflows: ["Collect official sources"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Environment
+        type: choice
+        options: [production, staging, dev]
+        default: production
+      action:
+        description: What to do
+        type: choice
+        options: [plan, deploy]
+        default: plan
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: "1.13.11"
+          tofu_wrapper: false
+      - name: Format and validity of infra/scaleway
+        working-directory: infra/scaleway
+        run: |
+          tofu fmt -check -diff
+          tofu init -backend=false -input=false
+          tofu validate
+      - name: Offline tests
+        run: python -m unittest ops.test_hosting
+
+  deploy:
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency:
+      group: hosting-${{ inputs.env || 'production' }}-${{ inputs.action || 'deploy' }}
+      cancel-in-progress: false
+    env:
+      HAS_KEY: ${{ secrets.SCW_SECRET_KEY != '' }}
+      ENV_NAME: ${{ inputs.env || 'production' }}
+    steps:
+      - name: Without the Scaleway key there is nothing to do
+        if: env.HAS_KEY != 'true'
+        run: echo "No Scaleway key yet (secrets SCW_ACCESS_KEY, SCW_SECRET_KEY, SCW_PROJECT_ID). See ops/HOSTING.md."
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        if: env.HAS_KEY == 'true'
+        with:
+          python-version: "3.12"
+      - name: The stage's code with production data (dev and staging)
+        if: env.HAS_KEY == 'true' && env.ENV_NAME != 'production'
+        run: |
+          git fetch -q origin "$ENV_NAME"
+          git worktree add -q stg "origin/$ENV_NAME"
+          rm -rf stg/data && cp -r data stg/data
+      - uses: opentofu/setup-opentofu@v2
+        if: env.HAS_KEY == 'true' && inputs.action == 'plan'
+        with:
+          tofu_version: "1.13.11"
+          tofu_wrapper: false
+      - name: Plan
+        if: env.HAS_KEY == 'true' && inputs.action == 'plan'
+        env:
+          SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+          SCW_DEFAULT_PROJECT_ID: ${{ secrets.SCW_PROJECT_ID }}
+        run: |
+          pip install -q "boto3==1.*"
+          python ops/hosting.py plan --env "$ENV_NAME"
+      - name: Deploy
+        if: env.HAS_KEY == 'true' && inputs.action != 'plan'
+        uses: ./.github/actions/scaleway-deploy
+        with:
+          env: ${{ env.ENV_NAME }}
+          src: ${{ env.ENV_NAME == 'production' && '.' || 'stg' }}
+          branch: ${{ env.ENV_NAME == 'production' && 'main' || env.ENV_NAME }}
+          skip-if-live: ${{ github.event_name == 'workflow_run' && 'true' || 'false' }}
+          access-key: ${{ secrets.SCW_ACCESS_KEY }}
+          secret-key: ${{ secrets.SCW_SECRET_KEY }}
+          project-id: ${{ secrets.SCW_PROJECT_ID }}
