@@ -5,6 +5,9 @@ name: Hosting on Scaleway
 # - After every collection run on main: production gets the new data (skipped when what it serves is unchanged).
 # - By hand (Actions, "Run workflow"): deploy one environment, or show what OpenTofu would change.
 # - From promote.yml and rollback.yml (workflow_call): production after a release or a rollback.
+# - Once more after each production release or rollback (workflow_run), from main's new copy of this file: a
+#   release that changes this workflow or the infrastructure is applied with the new version (the call above
+#   still runs the old one). Skipped when production already serves the same image with the same settings.
 #
 # Two jobs per environment, so that the code being deployed never runs where the Scaleway key is:
 # - build: no environment, no secrets. Builds the image with the code's own Dockerfile, starts it once for a
@@ -17,7 +20,7 @@ on:
   pull_request:
     paths: ["infra/**", "ops/hosting.py", "ops/test_hosting.py", "server/Dockerfile", "server/init_db.py", ".github/actions/scaleway-deploy/**", ".github/workflows/hosting.yml"]
   workflow_run:
-    workflows: ["Collect official sources", "Dev and staging checks and preview"]
+    workflows: ["Collect official sources", "Dev and staging checks and preview", "Promote dev to staging, or staging to production", "Roll production back to an earlier release"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -80,16 +83,21 @@ jobs:
       - id: t
         env:
           RUN_NAME: ${{ github.event.workflow_run.name }}
+          RUN_TITLE: ${{ github.event.workflow_run.display_title }}
           INPUT_ENV: ${{ inputs.env }}
         run: |
           if [ -n "$INPUT_ENV" ]; then echo "envs=[\"$INPUT_ENV\"]" >> "$GITHUB_OUTPUT"
           elif [ "$RUN_NAME" = "Collect official sources" ]; then echo 'envs=["production"]' >> "$GITHUB_OUTPUT"
+          elif [ "$RUN_NAME" = "Roll production back to an earlier release" ]; then echo 'envs=["production"]' >> "$GITHUB_OUTPUT"
+          elif [ "$RUN_NAME" = "Promote dev to staging, or staging to production" ]; then
+            # staging to production only; dev to staging is deployed by the staging checks
+            case "$RUN_TITLE" in "Promote staging "*) echo 'envs=["production"]' ;; *) echo 'envs=[]' ;; esac >> "$GITHUB_OUTPUT"
           else echo 'envs=["dev","staging"]' >> "$GITHUB_OUTPUT"; fi
 
   build:
     # NO environment and NO secrets here: this job runs the code being deployed.
     needs: targets
-    if: inputs.action != 'plan'
+    if: inputs.action != 'plan' && needs.targets.outputs.envs != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -143,7 +151,7 @@ jobs:
 
   deploy:
     needs: [targets, build]
-    if: ${{ !cancelled() && needs.targets.result == 'success' }}
+    if: ${{ !cancelled() && needs.targets.result == 'success' && needs.targets.outputs.envs != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment: scaleway
