@@ -29,6 +29,9 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 | `.github/workflows/collect.yml` | The whole pipeline in order, then commits `data/` |
 | `.github/workflows/heartbeat.yml` | Starts `collect.yml` on time, because GitHub's own timer skips runs |
 | `.github/workflows/add-source.yml` | Adds an editorial source from an issue. Never tested |
+| `pipeline/requirements.txt` | The pipeline's exact package versions; every workflow installs from it |
+| `ops/maintenance.py`, `.github/workflows/maintenance.yml` | Twice-daily software and security check, writes `data/maintenance.json`. See `ops/MAINTENANCE.md` |
+| `.github/dependabot.yml`, `pr-checks.yml`, `codeql.yml` | Update proposals to dev, tests on every pull request, code scanning |
 | `ops.html`, `ops/health.py`, `ops/monitor.json` | Operations page (traffic lights) and alerts; `.github/workflows/monitor.yml` writes to branch `ops-state`. See `ops/OPS.md` |
 
 Leftovers that are no longer used: `pipeline/DIGEST.md`, `pipeline/limits.json`, `pipeline/editorial_fetch.py`, `data/builtin.json`, `data/feed.json`, `data/digest-state.json`. `pipeline/NIGHT.md` is only a file to touch when a run has to be started by a push.
@@ -68,6 +71,7 @@ python -m unittest discover -s pipeline -p "test_*.py"
 - `data/` changes with every run. Always `git pull --rebase origin main` before committing, and do not edit data files by hand: the next run overwrites them or conflicts.
 - The workflow checks out the newest `main`, not the commit that started it.
 - Changing `VERSION` in `assess.py` re-assesses all ~9,000 publications. Changing `RULING_VERSION` re-reads every ruling that passed (about 20 dollars last time). Rulings stay off the site until re-read, so the site never mixes two ways of selecting.
+- Package versions live in `pipeline/requirements.txt` only. Updates arrive as proposals to dev; minor and patch ones are merged there automatically when their checks pass (ops/MAINTENANCE.md).
 - Spending caps per run: assessment 6 dollars, writing 6, grouping 1. Models: `claude-haiku-5-5` for titles and the first reading of rulings, `claude-sonnet-5-5` for the second reading, writing and grouping.
 - Secrets: `ANTHROPIC_API_KEY` (repository secret; it has never been in a chat and must not be), variable `ANTHROPIC_WORKSPACE_ID`, optional secret `DATABASE_URL`.
 
