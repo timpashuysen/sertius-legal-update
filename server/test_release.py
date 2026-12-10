@@ -121,9 +121,14 @@ class ReleaseTests(unittest.TestCase):
     def test_page_served_without_cache(self):
         r = self.client.get("/staff/release/")
         self.assertEqual(r.status_code, 200)
-        self.assertIn("Auth", r.text)
+        self.assertIn('<script src="release.js">', r.text)
+        self.assertNotIn("<script>", r.text)  # no inline script under the server's Content-Security-Policy
         self.assertEqual(r.headers["cache-control"], "no-store")
         self.assertTrue(r.headers["content-type"].startswith("text/html"))
+        js = self.client.get("/staff/release/release.js")
+        self.assertEqual(js.status_code, 200)
+        self.assertIn("Auth", js.text)
+        self.assertTrue(js.headers["content-type"].startswith("application/javascript"))
 
     def test_state_for_any_staff(self):
         CURRENT["who"] = "admin"

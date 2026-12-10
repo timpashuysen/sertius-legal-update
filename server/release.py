@@ -3,6 +3,7 @@
 Mounted by server/app.py at /staff/release. The contract is ops/RELEASE.md; the page is release.html.
 
     GET  /             the release page (release.html from the repository root), never cached
+    GET  /release.js   its script (no inline scripts under the server's Content-Security-Policy)
     GET  /state        {"build": staging/build.json, "releases": ops/releases.json}, read from main
                        through the GitHub API so it is current (Pages can lag by minutes)
     GET  /run-status   ?workflow=promote|rollback: the latest 5 runs of that workflow
@@ -62,6 +63,7 @@ API = "https://api.github.com"
 DEFAULT_REPO = "timpashuysen/sertius-legal-update"
 WORKFLOWS = {"promote": "promote.yml", "rollback": "rollback.yml"}
 PAGE = Path(__file__).resolve().parent.parent / "release.html"
+SCRIPT = PAGE.with_name("release.js")
 NOTE_MAX = 500
 TIMEOUT = httpx.Timeout(15.0, connect=5.0)
 RENEW_BEFORE = 300  # seconds before expiry at which a cached installation token is replaced
@@ -295,6 +297,15 @@ async def page(request: Request) -> Response:
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
+async def script(request: Request) -> Response:
+    # separate file: the server's Content-Security-Policy allows no inline scripts
+    try:
+        js = SCRIPT.read_text(encoding="utf-8")
+    except OSError:
+        return Response("release.js is missing on this server.", status_code=404, media_type="text/plain")
+    return Response(js, media_type="application/javascript", headers={"Cache-Control": "no-store"})
+
+
 @_endpoint
 async def state(request: Request) -> Response:
     await _staff(request)
@@ -373,6 +384,7 @@ async def rollback(request: Request) -> Response:
 
 routes = [
     Route("/", page, methods=["GET"]),
+    Route("/release.js", script, methods=["GET"]),
     Route("/state", state, methods=["GET"]),
     Route("/run-status", run_status, methods=["GET"]),
     Route("/promote", promote, methods=["POST"]),

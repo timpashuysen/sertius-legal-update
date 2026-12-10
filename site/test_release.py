@@ -108,16 +108,19 @@ class Mock:
             return
         if "/runs" in url:
             wf = url.split("/workflows/")[1].split("/")[0]
-            for r in self.runs[wf]:          # every second look moves a new run one step: queued, in_progress, completed
-                if "_n" in r and r["status"] != "completed":
-                    r["_n"] += 1
-                    if r["_n"] % 2 == 0:
-                        r["status"] = "in_progress" if r["status"] == "queued" else "completed"
-                        if r["status"] == "completed":
-                            r["conclusion"] = "success"
-            self.json(route, {"total_count": len(self.runs[wf]), "workflow_runs": [{k: v for k, v in r.items() if k != "_n"} for r in self.runs[wf]]})
+            self.json(route, self.step_runs(wf))
             return
         route.fulfill(status=404, body="")
+
+    def step_runs(self, wf):
+        for r in self.runs[wf]:          # every second look moves a new run one step: queued, in_progress, completed
+            if "_n" in r and r["status"] != "completed":
+                r["_n"] += 1
+                if r["_n"] % 2 == 0:
+                    r["status"] = "in_progress" if r["status"] == "queued" else "completed"
+                    if r["status"] == "completed":
+                        r["conclusion"] = "success"
+        return {"total_count": len(self.runs[wf]), "workflow_runs": [{k: v for k, v in r.items() if k != "_n"} for r in self.runs[wf]]}
 
     def install(self, page):
         page.route("**/staging/build.json*", lambda r: self.json(r, self.build))
@@ -126,7 +129,16 @@ class Mock:
         page.route("https://fonts.googleapis.com/**", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
         if self.server:
             html = (ROOT / "release.html").read_text("utf-8")
-            page.route("**/staff/release/", lambda r: r.fulfill(status=200, content_type="text/html", body=html))
+            js = (ROOT / "release.js").read_text("utf-8")
+            # the app server's Content-Security-Policy, report-only so the test can still evaluate in the page:
+            # a violation by the page shows as a console error and fails the test
+            csp = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                   "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'")
+            page.route("**/staff/release/", lambda r: r.fulfill(status=200, content_type="text/html", body=html,
+                                                               headers={"Content-Security-Policy-Report-Only": csp}))
+            page.route("**/staff/release/release.js", lambda r: r.fulfill(status=200, content_type="application/javascript", body=js))
+            page.route("**/staff/release/run-status*", lambda r: self.json(r, {"runs": self.step_runs(
+                r.request.url.split("workflow=")[1].split("&")[0] + ".yml")["workflow_runs"]}))
             page.route("**/auth/me", lambda r: self.json(r, self.server["me"]))
             page.route("**/staff/release/state*", lambda r: self.json(r, {"build": self.build, "releases": self.releases}))
 
@@ -161,7 +173,10 @@ def open_page(b, base, mock, lang="en", token=True, path="release.html", scale=1
     page.on("pageerror", lambda e: errors.append(str(e)))
 
     def console(m):
-        if m.type != "error":
+        if "Content Security Policy" in m.text and "unsafe-eval" not in m.text:
+            errors.append(m.text)  # report-only violations by the page (the test's own evaluate() needs eval)
+            return
+        if m.type != "error" or "unsafe-eval" in m.text:
             return
         # 404s the page expects: the server probe on GitHub Pages and files that do not exist yet
         if m.text.startswith("Failed to load resource") and "404" in m.text:
