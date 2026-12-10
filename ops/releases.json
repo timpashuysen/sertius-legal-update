@@ -198,6 +198,62 @@
  ],
  "staging": [
   {
+   "id": "staging-3",
+   "number": 3,
+   "kind": "promote",
+   "stage": "staging",
+   "from": "dev",
+   "to": "staging",
+   "sha": "48f3485c0cba199e64f5179397e1867e33ff82a0",
+   "source_sha": "ded8faadd95a183cd3d182bc34e1acce3de4269d",
+   "dev_sha": "ded8faadd95a183cd3d182bc34e1acce3de4269d",
+   "at": "2026-12-10T20:40:11Z",
+   "by": "Tim Pashuysen",
+   "note": "Promoted by Claude for Tim",
+   "commits": [
+    {
+     "short": "11efc7e",
+     "message": "Key registry: AWS Bedrock key created 10/12/26, replace by 10/3/27",
+     "author": "Claude"
+    },
+    {
+     "short": "d8cc750",
+     "message": "Public maintenance file and signal: light and a general sentence only; full report kept as a run artifact",
+     "author": "Claude"
+    },
+    {
+     "short": "ba8e04d",
+     "message": "Hosting: a new environment with no state yet is not an error (#36)",
+     "author": "timpashuysen"
+    },
+    {
+     "short": "e38635e",
+     "message": "CLAUDE.md: owner's decision on dbrc.be permission",
+     "author": "Claude"
+    },
+    {
+     "short": "8023156",
+     "message": "Tribunal rulings: scheduled Scaleway job to replace the personal Claude task (off until switched on)",
+     "author": "Claude"
+    },
+    {
+     "short": "b2da2b8",
+     "message": "Public status page: software light and a general line only; server image takes OS security fixes",
+     "author": "Claude"
+    }
+   ],
+   "notes": {
+    "technical": "- Maintenance (ops/maintenance.py, workflow, data/maintenance.json): the public file and the ops signal now carry only the light, a generic sentence, an action line, and the waiting/merged counts. The full report (packages, CVEs) is written with the new --detail flag and uploaded as the run artifact `maintenance-detail` (30 days). Follow-up: nobody reads the detail from the site any more; staff must open the workflow run until the app server shows it.\n- Status page (index.html): the software line uses fixed per-language sentences chosen by light (g/a/r) instead of text from the JSON. Risk: the 'r' wording is fixed, and the stale-check warning is unchanged.\n- Tribunal collection: new Scaleway Serverless Job `sertius-production-rvvb` (infra/scaleway/main.tf, server/rvvb_job.py), every 3 hours, 50-minute slices, one request per 10 s to dbrc.be. It reads and commits data/rvvb-index.json and data/text/rvvb_*.txt to main as the release app, merging if main moves on. It is OFF until `rvvb_job` is set to true for production in infra/scaleway/environments.json. It needs SX_GITHUB_APP_ID and SX_GITHUB_APP_KEY in Secret Manager under /sertius/production.\n- Cutover risk: the scheduled Claude task must stay on until the job has run successfully, then the owner retires it. Running both for long means walking the dbrc.be list twice.\n- Pipeline and image: pipeline/rvvb_fetch.py now exposes run(minutes, data) for the job. The server image copies it, adds pypdf==7.3.1, and runs apt-get upgrade at build time to pick up OS security fixes. Image builds will be slightly slower and less reproducible.\n- Hosting (ops/hosting.py): Tofu.has() returns False when a new environment has no state file, instead of failing (#36). Any other `tofu state list` error still stops the deploy. The deploy context now includes rvvb_fetch.py; rvvb_job is passed as a Tofu variable. Tests were added.\n- Key registry (ops/keys.json): the AWS Bedrock key is recorded as created 2026-12-10 and no longer 'planned'. Replacement is due by 2027-03-10.\n- CLAUDE.md: records the owner's decision of 10 Dec 2026 to carry on with dbrc.be without written permission, treating the preview as non-commercial. This must be revisited before paying customers see tribunal rulings, because dbrc.be's terms require prior written permission for commercial reuse.",
+    "customer": {
+     "en": "- The \"Software and security\" line on the status page now shows a coloured light and one general sentence, such as \"All software is up to date.\" It no longer lists details about individual software components.\n- The same simple wording is used in English, Dutch and French.\n- No change to how Flemish permit tribunal rulings appear. Behind the scenes, their collection is being moved to a new automatic routine, which is not yet switched on.",
+     "nl": "- De regel \"Software en beveiliging\" op de statuspagina toont nu een gekleurd lichtje en één algemene zin, zoals \"Alle software is bijgewerkt.\" Details over afzonderlijke softwareonderdelen worden niet meer getoond.\n- Dezelfde eenvoudige formulering wordt gebruikt in het Nederlands, Frans en Engels.\n- Geen verandering in hoe uitspraken van de Raad voor Vergunningsbetwistingen verschijnen. Achter de schermen wordt het verzamelen ervan overgezet naar een nieuwe automatische routine, die nog niet is ingeschakeld.",
+     "fr": "- La ligne « Logiciels et sécurité » de la page d'état affiche désormais un voyant coloré et une phrase générale, par exemple « Tous les logiciels sont à jour. » Les détails sur les différents composants logiciels ne sont plus affichés.\n- La même formulation simple est utilisée en français, en néerlandais et en anglais.\n- Aucun changement dans l'affichage des décisions du Conseil flamand du contentieux des permis. En coulisses, leur collecte est transférée vers une nouvelle routine automatique, qui n'est pas encore activée."
+    },
+    "model": "claude-sonnet-5-5"
+   },
+   "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48642508572"
+  },
+  {
    "id": "staging-2",
    "number": 2,
    "kind": "promote",
