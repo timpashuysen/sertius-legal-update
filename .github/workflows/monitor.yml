@@ -1,0 +1,69 @@
+name: Operations checks and alerts
+# Checks the site, the collection runs, the sources, the Claude costs, releases, updates and backups, and writes
+# the result to health.json on the branch ops-state, which the operations page (ops.html) reads. Every red light
+# opens a GitHub issue that mentions the owner (GitHub mails them) and closes it again when the light turns back.
+# Runs after every collection, release and staging build, every 30 minutes, and from the heartbeat. See ops/OPS.md.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_run:
+    workflows: ["Collect official sources", "Promote staging to production", "Roll production back to an earlier release", "Staging checks and preview"]
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["ops/health.py", "ops/monitor.json", ".github/workflows/monitor.yml"]
+permissions:
+  contents: write
+  issues: write
+  actions: read
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: State branch (created empty the first time)
+        run: |
+          if git fetch -q origin ops-state; then
+            git worktree add -q --detach state FETCH_HEAD
+          else
+            git worktree add -q --detach state
+            cd state && git checkout -q --orphan ops-state-new && git rm -rq --cached . && find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          fi
+      - name: Check and alert
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_FROM: ${{ vars.ALERT_FROM }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+        run: python ops/health.py --root . --state state
+      - name: Save the result
+        working-directory: state
+        run: |
+          git config user.name "sertius-monitor"
+          git config user.email "actions@users.noreply.github.com"
+          mkdir -p /tmp/out && cp health.json costs.json alerts.json /tmp/out/
+          msg="Check $(date -u +%FT%H:%MZ): $(python -c 'import json;print(json.load(open("health.json"))["overall"])')"
+          for i in 1 2 3 4 5; do
+            cp /tmp/out/*.json .
+            git add health.json costs.json alerts.json
+            git diff --cached --quiet && exit 0
+            git commit -q -m "$msg"
+            git push -q origin HEAD:refs/heads/ops-state && exit 0
+            # someone wrote a signal in the meantime: start again from theirs (signals are other files)
+            sleep 3
+            git fetch -q origin ops-state && git reset -q --hard FETCH_HEAD
+          done
+          exit 1

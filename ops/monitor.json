@@ -1,0 +1,31 @@
+{
+  "_about": "Settings for the operations page and the alerts (ops/health.py). Change through staging like any code.",
+  "site_url": "https://timpashuysen.github.io/sertius-legal-update/",
+  "probes": [
+    {"path": "", "expect": "Sertius"},
+    {"path": "data/status.json", "json": true},
+    {"path": "compliance.html", "expect": "Sertius"}
+  ],
+  "app_url": "",
+  "run_workflow": "collect.yml",
+  "run_late_hours": {"amber": 4, "red": 8},
+  "run_failures_red": 2,
+  "source_quiet_days": {"eurlex": 7, "staatsblad": 4, "gwh": 21, "rvs": 14, "cass": 60, "codex": 14, "rvvb": 45, "wallex": 45, "council": 60},
+  "source_failing_hours_red": 12,
+  "known_issues": {
+    "staatsblad": {
+      "en": ["Belgisch Staatsblad: nothing collected since 23/11/26. The index we read (Etaamb) stopped publishing and no longer answers.", "A new route needs your decision (open item 1 in the handover notes). Until then, federal and Brussels publications are missing."],
+      "nl": ["Belgisch Staatsblad: niets verzameld sinds 23/11/26. De index die we lezen (Etaamb) publiceert niet meer en antwoordt niet meer.", "Een nieuwe weg vraagt uw beslissing (open punt 1 in de overdrachtsnota). Tot dan ontbreken federale en Brusselse publicaties."],
+      "fr": ["Moniteur belge : rien collecté depuis le 23/11/26. L'index que nous lisons (Etaamb) ne publie plus et ne répond plus.", "Une nouvelle voie attend votre décision (point ouvert 1 des notes de passation). D'ici là, les publications fédérales et bruxelloises manquent."]
+    }
+  },
+  "cost_limit_usd": {"day": 25, "month": 150},
+  "signal_stale_hours": 48,
+  "alerts": {
+    "channel": "issue",
+    "notify_github": "timpashuysen",
+    "remind_days": 7,
+    "site_down_checks": 2,
+    "language": "en"
+  }
+}

@@ -7,7 +7,7 @@ Handover for anyone, person or Claude, who picks this repository up. Written 10 
 A legal-change digest for the Belgian environmental consultancy Sertius, built by Tim Pashuysen as a preview. Official publications are collected every couple of hours, each one gets a logged verdict (relevant or not), and relevant ones get a short entry in English, Dutch and French on a static site.
 
 - Site: https://timpashuysen.github.io/sertius-legal-update/ (GitHub Pages from `main`, public, noindex)
-- Status page: `#status` on the site. Compliance log: `compliance.html`.
+- Status page: `#status` on the site. Compliance log: `compliance.html`. Operations page (staff): `ops.html`.
 - Everything runs in GitHub Actions in this repository. There is no server and no hosted database yet.
 
 ## Layout
@@ -30,6 +30,7 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 | `.github/workflows/collect.yml` | The whole pipeline in order, then commits `data/` |
 | `.github/workflows/heartbeat.yml` | Starts `collect.yml` on time, because GitHub's own timer skips runs |
 | `.github/workflows/add-source.yml` | Adds an editorial source from an issue. Never tested |
+| `ops.html`, `ops/health.py`, `ops/monitor.json` | Operations page (traffic lights) and alerts; `.github/workflows/monitor.yml` writes to branch `ops-state`. See `ops/OPS.md` |
 
 Leftovers that are no longer used: `pipeline/DIGEST.md`, `pipeline/limits.json`, `pipeline/editorial_fetch.py`, `data/builtin.json`, `data/feed.json`, `data/digest-state.json`. `pipeline/NIGHT.md` is only a file to touch when a run has to be started by a push.
 
@@ -77,7 +78,7 @@ python -m unittest discover -s pipeline -p "test_*.py"
 
 ## Database
 
-Built inside every run from the data files, checked (`db/test_db.py`), exported to `data/compliance/*.csv`, and dumped as a run artifact kept 90 days. Nothing persists between runs and it holds no personal data. Subscribers, sites and review need a hosted database; setting the secret `DATABASE_URL` makes the workflow load one. Locally: PostgreSQL 16, `pip install "psycopg[binary]"`, then `db/load.py` and `db/test_db.py`.
+Built inside every run from the data files, checked (`db/test_db.py`), exported to `data/compliance/*.csv`, and dumped as a run artifact kept 90 days. Nothing persists between runs yet and it holds no personal data. Since 10 December 2026 it holds everything the pipeline keeps in `data/` (bookmarks, court indexes, every collected record and text, run status history), so `db/restore.py` can rebuild `data/` from it; every run checks that without loss. Backups and monthly restore tests: `db/backup.py`, `.github/workflows/backup.yml`. One database per environment, named by `SX_ENV`. Subscribers, sites and review need a hosted database; setting the secret `DATABASE_URL` makes the workflow load one. Locally: PostgreSQL 16, `pip install "psycopg[binary]"`, then `db/load.py` and `db/test_db.py`.
 
 The schema already has customer > site > activity with descriptions, a per-site verdict table, editions with legal review, handpicked items and an editorial piece. The step that fills the per-site verdicts does not exist yet.
 
