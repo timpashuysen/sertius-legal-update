@@ -73,6 +73,10 @@ td.na{color:#9aa09c}
 .foot{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 0;font-size:14px;align-items:center}
 .linkbtn{font:inherit;font-size:14px;background:none;border:0;color:var(--leaf-deep);text-decoration:underline;cursor:pointer;padding:0}
 .linkbtn:disabled{color:var(--muted);text-decoration:none;cursor:default}
+footer.sxfoot{border-top:1px solid #e3e6e4;background:#f5f5f5;font-size:13px;margin-top:40px}
+#stafflinks{max-width:1180px;margin:0 auto;padding:16px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+#stafflinks a{color:#1e1e1e;font-weight:500}#stafflinks a[aria-current]{color:#1f7f4a}
+#stafflinks .staffhead{color:#6b6f6c;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 @media (max-width:720px){
   .sum{grid-template-columns:1fr}
   ul.plats > li{grid-template-columns:1fr}
@@ -110,6 +114,8 @@ td.na{color:#9aa09c}
   <div id="err" class="err" role="alert"></div>
   <div id="out" aria-live="polite"></div>
 </main>
+<footer class="sxfoot"><nav id="stafflinks" aria-label="Staff pages" hidden></nav></footer>
 <script src="spending.js"></script>
+<script src="/staff/links.js" defer></script>
 </body>
 </html>

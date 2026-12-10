@@ -30,6 +30,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             STATE["asked"].append(self.path)
             body = json.dumps(STATE["body"]).encode() if STATE["status"] == 200 else b'{"error":"x"}'
             self.send_response(STATE["status"]); self.send_header("Content-Type", "application/json")
+        elif path == "/staff/links.js":
+            body = (STATIC / "stafflinks.js").read_bytes()
+            self.send_response(200); self.send_header("Content-Type", "application/javascript")
+        elif path == "/api/me/links":
+            body = json.dumps({"label": "Staff", "links": [{"key": "spending", "href": "/staff/spending/", "label": "Spending"},
+                                                          {"key": "ops", "href": "/staff/ops/", "label": "Operations"}]}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json")
         elif path in ("/staff/spending/", "/staff/spending/spending.js"):
             f = "spending.html" if path.endswith("/") else "spending.js"
             body = (STATIC / f).read_bytes()
@@ -102,6 +109,8 @@ def main(argv):
                 check(not errors, "%s: console errors %s" % (tag, errors))
                 check(pg.locator("ul.plats > li").count() == 4, tag + ": four platforms")
                 check(pg.locator("tbody tr").count() == 12, tag + ": twelve months")
+                pg.wait_for_selector("#stafflinks a")
+                check(pg.locator("#stafflinks a[aria-current]").count() == 1, tag + ": staff footer marks this page")
                 badges = pg.locator(".v").all_inner_texts()
                 if name == "full":
                     check(len(set(badges)) == 2, tag + ": Claude our estimate, the rest billed")
