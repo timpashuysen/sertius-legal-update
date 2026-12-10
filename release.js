@@ -5,6 +5,13 @@
 var REPO = "timpashuysen/sertius-legal-update";
 var GH = "https://api.github.com/repos/" + REPO;
 var SITE = "https://timpashuysen.github.io/sertius-legal-update/";
+// Where each stage runs. The one place to change an address (production gets a sertius.be name later).
+// app: the app server on Scaleway (sign-in, staff pages); site: the public site and its previews on GitHub Pages.
+var ADDRESSES = {
+  production: {app:"https://sertiusproduction9c690470-web.functions.fnc.fr-par.scw.cloud/", site:SITE},
+  staging:    {app:"https://sertiusstaging207e4a71-web.functions.fnc.fr-par.scw.cloud/", site:SITE + "staging/"},
+  dev:        {app:"https://sertiusdev941a1b4e-web.functions.fnc.fr-par.scw.cloud/", site:SITE + "dev/"}
+};
 var WF = {promote:"promote.yml", rollback:"rollback.yml"};
 var POLL = window.SLU_POLL_MS || 5000, LAG = window.SLU_LAG_MS || 60000;
 var K_TOKEN = "slu-release-token", K_BY = "slu-release-by";
@@ -24,7 +31,7 @@ var L = {
      noBuild:{dev:"Dev has not been built yet.", staging:"Staging has not been built yet."}, built:"Version {s}, checked {w}",
      chk:{pipeline:"Collection and assessment", site:"Website", database:"Database", security:"Known vulnerabilities", review:"Code review"},
      passed:"passed", failed:"failed", notRun:"not run",
-     preview:{dev:"Open the dev preview", staging:"Open the staging preview"}, runLink:"See the check run",
+     preview:{dev:"Open the dev preview", staging:"Open the staging preview"}, runLink:"See the check run", addr:{app:"App server", site:"Public site"}, 
      tile:{ready:"Ready to promote", blocked:"Cannot be promoted", same:"Nothing waiting", none:"Not built yet"},
      revH:"Code review", rev:{pass:"No concerns", concerns:"Worth a look", block:"Blocked", not_run:"Review did not run"},
      findH:"Findings ({n})", sev:{high:"high", medium:"medium", low:"low"},
@@ -74,7 +81,7 @@ var L = {
      noBuild:{dev:"Dev is nog niet gebouwd.", staging:"Staging is nog niet gebouwd."}, built:"Versie {s}, gecontroleerd {w}",
      chk:{pipeline:"Verzameling en beoordeling", site:"Website", database:"Databank", security:"Bekende kwetsbaarheden", review:"Codenazicht"},
      passed:"geslaagd", failed:"mislukt", notRun:"niet uitgevoerd",
-     preview:{dev:"Open de voorvertoning van dev", staging:"Open de voorvertoning van staging"}, runLink:"Bekijk de controlerun",
+     preview:{dev:"Open de voorvertoning van dev", staging:"Open de voorvertoning van staging"}, runLink:"Bekijk de controlerun", addr:{app:"Appserver", site:"Publieke site"}, 
      tile:{ready:"Klaar om door te zetten", blocked:"Kan niet door", same:"Niets dat wacht", none:"Nog niet gebouwd"},
      revH:"Codenazicht", rev:{pass:"Geen bedenkingen", concerns:"Het bekijken waard", block:"Geblokkeerd", not_run:"Nazicht niet uitgevoerd"},
      findH:"Bevindingen ({n})", sev:{high:"hoog", medium:"middel", low:"laag"},
@@ -124,7 +131,7 @@ var L = {
      noBuild:{dev:"Le développement n'a pas encore été construit.", staging:"La préproduction n'a pas encore été construite."}, built:"Version {s}, contrôlée {w}",
      chk:{pipeline:"Collecte et évaluation", site:"Site web", database:"Base de données", security:"Vulnérabilités connues", review:"Revue du code"},
      passed:"réussi", failed:"échoué", notRun:"non exécuté",
-     preview:{dev:"Ouvrir l'aperçu du développement", staging:"Ouvrir l'aperçu de la préproduction"}, runLink:"Voir l'exécution des contrôles",
+     preview:{dev:"Ouvrir l'aperçu du développement", staging:"Ouvrir l'aperçu de la préproduction"}, runLink:"Voir l'exécution des contrôles", addr:{app:"Serveur d'application", site:"Site public"}, 
      tile:{ready:"Prêt à avancer", blocked:"Ne peut pas avancer", same:"Rien en attente", none:"Pas encore construit"},
      revH:"Revue du code", rev:{pass:"Aucune remarque", concerns:"À examiner", block:"Bloqué", not_run:"Revue non exécutée"},
      findH:"Constats ({n})", sev:{high:"élevé", medium:"moyen", low:"faible"},
@@ -176,6 +183,11 @@ function fmt(s, o){ return String(s).replace(/\{(\w+)\}/g, function(m, k){ retur
 function store(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 function read(k){ try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
 function arr(x){ return Array.isArray(x) ? x : []; }
+function addrBlock(st){
+  var t = T(), a = ADDRESSES[st] || {};
+  var row = function(k){ return a[k] ? '<li><span class="ak">'+esc(t.addr[k])+'</span>'+ext(a[k], a[k].replace(/^https:\/\//, "").replace(/\/$/, ""))+'</li>' : ''; };
+  return '<ul class="addr" data-stage="'+st+'">'+row("app")+row("site")+'</ul>';
+}
 function ext(u, label){ return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(label)+'</a>'; }
 
 // Dates: d/m/yy, "today", "1 day ago", "n days ago" within a week; times in Belgian time
@@ -462,7 +474,7 @@ function viewReview(rv){
 function viewStage(st){
   var t = T(), b = state.builds[st], lk = Auth.links(), id = st === "staging" ? "stg" : "dev";
   var h = '<section class="card stage" id="'+id+'"><h2>'+esc(t.st[st])+' <span class="next">→ '+esc(t.st[NEXT[st]])+'</span></h2>';
-  if (!b) return h + '<p class="empty">'+esc(t.noBuild[st])+'</p></section>';
+  if (!b) return h + '<p class="empty">'+esc(t.noBuild[st])+'</p>'+addrBlock(st)+'</section>';
   var c = b.checks && typeof b.checks === "object" ? b.checks : {};
   h += '<p class="meta">'+esc(fmt(t.built, {s:short(b), w:when(b.built_at)}))+'</p>';
   var keys = checkKeys(c);
@@ -470,7 +482,7 @@ function viewStage(st){
     var v = c[k], cls = v === "passed" ? "v-ok" : v === "failed" ? "v-bad" : "v-off";
     return '<li data-check="'+esc(k)+'">'+esc(checkLabel(k))+'<span class="v '+cls+'">'+esc(v === "passed" ? t.passed : v === "failed" ? t.failed : t.notRun)+'</span></li>';
   }).join("")+'</ul>';
-  h += '<p class="links">'+ext(lk[st], t.preview[st])+(b.run_url ? ext(safeUrl(b.run_url), t.runLink) : '')+'</p>';
+  h += '<p class="links">'+ext(lk[st], t.preview[st])+(b.run_url ? ext(safeUrl(b.run_url), t.runLink) : '')+'</p>'+addrBlock(st);
   if (nothingWaiting(st)) return h + '<p class="same">'+esc(t.same[st])+'</p></section>';
   var commits = arr(b.commits), files = arr(b.files), areas = [];
   h += viewReview(b.review);
@@ -509,7 +521,7 @@ function viewProd(){
     var lc = cur.live_check;
     if (lc && lc.status === "failed" && lc.detail) h += '<p class="note">'+esc(lc.detail)+'</p>';
   }
-  return h + '<p class="links">'+ext(lk.live, t.live)+(cur && cur.live_check && cur.live_check.run_url ? ext(safeUrl(cur.live_check.run_url), t.lcRun) : '')+'</p></section>';
+  return h + '<p class="links">'+ext(lk.live, t.live)+(cur && cur.live_check && cur.live_check.run_url ? ext(safeUrl(cur.live_check.run_url), t.lcRun) : '')+'</p>'+addrBlock("production")+'</section>';
 }
 function viewLog(){
   var t = T(), why = whyNot(), items = [];
