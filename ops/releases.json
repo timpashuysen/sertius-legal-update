@@ -1,6 +1,38 @@
 {
  "releases": [
   {
+   "id": "release-6",
+   "number": 6,
+   "kind": "promote",
+   "stage": "production",
+   "from": "staging",
+   "to": "production",
+   "sha": "94e01d32fdfe9312a0c42398ed83653b2475878f",
+   "source_sha": "ee5d7614d1c3976e03cec7721acfadbe378fb076",
+   "staging_sha": "ee5d7614d1c3976e03cec7721acfadbe378fb076",
+   "at": "2026-12-10T22:40:04Z",
+   "by": "Tim Pashuysen",
+   "note": "Promoted by Claude for Tim",
+   "commits": [
+    {
+     "short": "544076f",
+     "message": "Hosting: state bucket private with old versions expiring after 30 days; loud error when the tribunal job lacks the release app",
+     "author": "Claude"
+    },
+    {
+     "short": "eb6e475",
+     "message": "Switch on the tribunal job in production; the release app's id and key reach it from GitHub",
+     "author": "Claude"
+    }
+   ],
+   "notes": {
+    "technical": "- Tribunal job (Scaleway Serverless Job `sertius-production-rvvb`, `server/rvvb_job.py`) is switched on in production: `rvvb_job` is now true in `infra/scaleway/environments.json`. It runs every 3 hours and commits dbrc.be rulings to main as the release app.\n- Release app credentials now come from GitHub (variable `RELEASE_APP_ID`, secret `RELEASE_APP_KEY`). The hosting workflow passes them to the `scaleway-deploy` action for production only, and `ops/hosting.py` hands them to OpenTofu as `TF_VAR_*` (not on the command line).\n- OpenTofu (`infra/scaleway/main.tf`) now creates the secrets `SX_GITHUB_APP_ID` and `SX_GITHUB_APP_KEY` in Secret Manager under `/sertius/production/generated`. The job reads them from there. The old manual secrets under `/sertius/production` are no longer used and can be deleted.\n- The job is only created when the flag is on and both the id and key are present. If either is missing, the deploy prints a loud `::error title=Tribunal job::` message but does not fail, so rollbacks are never blocked. Follow-up: if that error shows, check the GitHub variable and secret. The job is removed in that case.\n- State bucket (`ops/hosting.py` bootstrap): the bucket is now explicitly set to private, and old object versions expire after 30 days. The state contains secrets, including the release app key. If the storage provider refuses the lifecycle rule, a log line is written and the deploy continues. Check the logs once to confirm the rule was accepted.\n- Risk: the private key is now stored in the OpenTofu state as well as Secret Manager. The private bucket and 30-day expiry are the mitigation.\n- Tests added in `ops/test_hosting.py`: the app credentials reach production only, and a missing key is reported but not fatal. Docs updated (`ops/HOSTING.md`, `CLAUDE.md`).",
+    "customer": null,
+    "model": "claude-sonnet-5-5"
+   },
+   "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48664602606"
+  },
+  {
    "id": "release-5",
    "number": 5,
    "kind": "promote",
