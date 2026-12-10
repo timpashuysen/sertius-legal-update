@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-10T22:59:28Z",
+ "checked_at": "2026-12-10T23:04:24Z",
  "overall": "red",
  "lights": [
   {
@@ -211,21 +211,16 @@
   },
   {
    "id": "release",
-   "light": "blue",
+   "light": "green",
    "title": {
     "en": "Releases",
     "nl": "Releases",
     "fr": "Mises en production"
    },
    "text": {
-    "en": "1 change ready on staging, all checks passed.",
-    "nl": "1 wijziging klaar op staging, alle controles geslaagd.",
-    "fr": "1 changement prêt(s) sur staging, tous les contrôles réussis."
-   },
-   "action": {
-    "en": "Look at the preview and put it live on the release page when you agree.",
-    "nl": "Bekijk de voorvertoning en zet het live op de releasepagina als u akkoord gaat.",
-    "fr": "Regardez l'aperçu et mettez en ligne depuis la page des versions si vous êtes d'accord."
+    "en": "Production runs release 7, put live 11/12/26 00:01. Nothing is waiting.",
+    "nl": "Productie draait versie 7, live gezet 11/12/26 00:01. Er wacht niets.",
+    "fr": "La production tourne sur la version 7, mise en ligne 11/12/26 00:01. Rien n'attend."
    },
    "link": "https://timpashuysen.github.io/sertius-legal-update/release.html"
   },
@@ -298,7 +293,7 @@
      "where": "GitHub environment scaleway: SCW_ACCESS_KEY, SCW_SECRET_KEY",
      "who": "Tim",
      "due": "2027-12-10",
-     "left": 365,
+     "left": 364,
      "text": {
       "en": "Scaleway deploy key (github-deploy): expires on 10/12/27.",
       "nl": "Scaleway deploy key (github-deploy): vervalt op 10/12/27.",
@@ -351,7 +346,7 @@
      "where": "GitHub repository secrets AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY",
      "who": "Tim",
      "due": "2027-03-10",
-     "left": 90,
+     "left": 89,
      "text": {
       "en": "AWS access key (github-bedrock): replace by 10/3/27.",
       "nl": "AWS access key (github-bedrock): vervangen tegen 10/3/27.",
