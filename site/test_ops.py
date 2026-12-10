@@ -62,6 +62,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
         (tmp / "ops.html").write_text((ROOT / "ops.html").read_text())
+        (tmp / "ops.js").write_text((ROOT / "ops.js").read_text())
         (tmp / "fresh.json").write_text(json.dumps(make_health()))
         (tmp / "stale.json").write_text(json.dumps(make_health(iso(hours=6))))
         httpd, base = serve(tmp)

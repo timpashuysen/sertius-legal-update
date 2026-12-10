@@ -42,7 +42,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q pypdf==5.1.0
+      - run: pip install -q -r pipeline/requirements.txt
       - name: Rollback
         id: release
         shell: bash
@@ -50,6 +50,10 @@ jobs:
           RELEASE: ${{ inputs.release }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          LLM_ROUTE: ${{ vars.LLM_ROUTE }}
+          BEDROCK_REGION: ${{ vars.BEDROCK_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           BY: ${{ inputs.by }}
           NOTE: ${{ inputs.note }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -68,3 +72,17 @@ jobs:
         run: |
           case ",${{ steps.release.outputs.changed }}," in *,pipeline,*|*,database,*) gh workflow run collect.yml --ref main || true;; esac
           gh workflow run staging.yml --ref main || true
+
+  # Production on Scaleway (ops/HOSTING.md): the restored code with the newest data, in a job of its own so only
+  # it has the Scaleway key; the image is built in a job without it (hosting.yml).
+  scaleway:
+    needs: rollback
+    if: ${{ !cancelled() }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/hosting.yml
+    with:
+      env: production
+      action: deploy
+      skip_if_live: true
+    secrets: inherit    # only the deploy job (environment scaleway) uses any; the build job reads none

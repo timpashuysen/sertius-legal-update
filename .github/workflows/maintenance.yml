@@ -1,0 +1,100 @@
+name: Software maintenance check
+# Twice a day: known vulnerabilities, newer versions, end of support, the server image, code scanning
+# findings and update proposals. Writes data/maintenance.json, which the status page shows, and merges
+# minor and patch update proposals whose checks passed into dev. Nothing here touches production
+# code: updates reach main only through the release page. See ops/MAINTENANCE.md.
+on:
+  schedule:
+    - cron: "17 4,16 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ops/maintenance.py"
+      - ".github/workflows/maintenance.yml"
+      - ".github/dependabot.yml"
+      - "**/requirements*.txt"
+      - "**/Dockerfile"
+permissions:
+  contents: write          # commit data/maintenance.json; merge update proposals into dev
+  pull-requests: write
+  actions: write           # start the dev build (staging.yml) after a merge
+  checks: read
+  security-events: read    # count code scanning findings
+concurrency:
+  group: maintenance
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Update proposals that change workflow files can only be merged with the release app (ops/RELEASE.md).
+      - name: Release app token
+        id: app
+        if: vars.RELEASE_APP_ID != ''
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install each requirements file in its own environment and list what it pulls in
+        run: |
+          args=""
+          for f in $(git ls-files '*requirements*.txt' | grep -v -E '^(staging|stg)/'); do
+            name=$(dirname "$f" | tr '/' '-'); [ "$name" = "." ] && name=root
+            python -m venv "/tmp/venv-$name"
+            if "/tmp/venv-$name/bin/pip" install -q -r "$f"; then
+              "/tmp/venv-$name/bin/pip" list --format json > "/tmp/pkgs-$name.json"
+              args="$args --pkgs $name=/tmp/pkgs-$name.json"
+            else
+              echo "::warning::could not install $f"
+            fi
+          done
+          echo "PKG_ARGS=$args" >> "$GITHUB_ENV"
+      - name: Scan the server image's operating system packages
+        if: hashFiles('server/Dockerfile') != ''
+        continue-on-error: true
+        run: |
+          docker build -q -f server/Dockerfile -t sertius-web . >/dev/null
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v /tmp:/out aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --quiet --scanners vuln --pkg-types os --format json --output /out/trivy.json sertius-web
+          echo "TRIVY_ARGS=--trivy /tmp/trivy.json" >> "$GITHUB_ENV"
+      - name: Check, and merge passing minor updates into dev
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGE_TOKEN: ${{ steps.app.outputs.token || github.token }}
+        run: |
+          set -o pipefail
+          python ops/maintenance.py $PKG_ARGS $TRIVY_ARGS --merge --out /tmp/maintenance.json --signal /tmp/updates-signal.json | tee /tmp/out.txt
+          grep '^MERGED=' /tmp/out.txt >> "$GITHUB_OUTPUT" || true
+      - name: Start the dev build for merged updates
+        if: steps.check.outputs.MERGED != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run staging.yml --ref main
+      - name: Report to the operations page
+        if: hashFiles('ops/report_signal.py') != ''
+        continue-on-error: true
+        run: python ops/report_signal.py updates --from-json /tmp/updates-signal.json
+      - name: Publish the report
+        run: |
+          git config user.name "sertius-maintenance"
+          git config user.email "actions@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp /tmp/maintenance.json data/maintenance.json
+            git add data/maintenance.json
+            git diff --cached --quiet && exit 0
+            git commit -q -m "Maintenance check $(date -u +%F)"
+            git push -q origin HEAD:main && exit 0
+            sleep 7
+          done
+          exit 1

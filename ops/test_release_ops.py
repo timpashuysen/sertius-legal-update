@@ -80,11 +80,11 @@ class ReleaseOps(unittest.TestCase):
             "verdict": next(verdicts), "summary": "s%d" % len(seen),
             "findings": [{"severity": "low" if len(seen) == 1 else "high", "file": "f", "text": "t"}]}
         old_part, R.REVIEW_PART = R.REVIEW_PART, 60000
-        sys.modules.setdefault("llm", type(sys)("llm"))
+        claude, R.claude = R.claude, lambda: type(sys)("llm")
         try:
             out = self._review(rng, [])
         finally:
-            R.ask_json, R.REVIEW_PART = ask, old_part
+            R.ask_json, R.REVIEW_PART, R.claude = ask, old_part, claude
             del os.environ["ANTHROPIC_API_KEY"]
         self.assertEqual(len(seen), len(parts))
         self.assertEqual((out["verdict"], out["parts"], out["findings"][0]["severity"]), ("block", len(parts), "high"))

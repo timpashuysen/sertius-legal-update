@@ -350,7 +350,7 @@
     langs.setAttribute("aria-label", t("language"));
     LANGS.forEach(function (l) {
       langs.appendChild(el("button", { type: "button", "aria-pressed": l === S.lang ? "true" : "false", lang: l, text: l.toUpperCase(),
-        onclick: function () { S.lang = l; try { localStorage.setItem("sx_lang", l); } catch (e) { /* ignore */ } render(); } }));
+        onclick: function () { S.lang = l; try { localStorage.setItem("sx_lang", l); } catch (e) { /* ignore */ } render(); if (window.sxStaffLinks) window.sxStaffLinks(); } }));
     });
     var me = clear($("me"));
     if (S.me) {
