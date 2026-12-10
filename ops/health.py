@@ -49,6 +49,7 @@ T = {
  "k_gone": {"en": "{name} expired on {d}: what depends on it no longer works.", "nl": "{name} is vervallen op {d}: wat ervan afhangt, werkt niet meer.", "fr": "{name} a expiré le {d} : ce qui en dépend ne fonctionne plus."},
  "k_due": {"en": "{name} should be replaced by {d} ({n} days).", "nl": "{name} moet vervangen worden tegen {d} ({n} dagen).", "fr": "{name} doit être remplacée d'ici le {d} ({n} jours)."},
  "k_many": {"en": "{n} keys need renewing soon: {names}.", "nl": "{n} sleutels moeten binnenkort vernieuwd worden: {names}.", "fr": "{n} clés doivent bientôt être renouvelées : {names}."},
+ "k_renew": {"en": "Renew this key, then update its date in ops/keys.json.", "nl": "Vernieuw deze sleutel en pas daarna de datum aan in ops/keys.json.", "fr": "Renouvelez cette clé, puis mettez à jour sa date dans ops/keys.json."},
  "k_many_do": {"en": "Open the list below; each key says how to renew it.", "nl": "Open de lijst hieronder; bij elke sleutel staat hoe u hem vernieuwt.", "fr": "Ouvrez la liste ci-dessous ; chaque clé indique comment la renouveler."},
  "site_ok": {"en": "The site answers normally.", "nl": "De site antwoordt normaal.", "fr": "Le site répond normalement."},
  "site_bad": {"en": "The site does not answer properly: {what}.", "nl": "De site antwoordt niet goed: {what}.", "fr": "Le site ne répond pas correctement : {what}."},
@@ -363,6 +364,8 @@ def key_lines(keys, now):
     today = now.astimezone(BXL).date()
     out = []
     for k in keys.get("keys", []):
+        if not isinstance(k, dict) or not k.get("id") or not k.get("name"):
+            continue   # an entry without id or name cannot be shown
         fill = {"name": k["name"], "where": k.get("where", "")}
         x = {"id": k["id"], "name": {l: k["name"] for l in LANGS}, "light": "green", "action": None, "where": k.get("where", ""), "who": k.get("who", "")}
         if k.get("status") == "planned":
@@ -389,7 +392,8 @@ def key_lines(keys, now):
         else:
             x["light"] = "red" if left <= red else "amber"
             x["text"] = tr("k_gone", d=d, **fill) if left < 0 and kind == "exp" else tr("k_soon" if kind == "exp" else "k_due", d=d, n=max(left, 0), **fill)
-            x["action"] = k["renew"]
+            renew = k.get("renew")
+            x["action"] = renew if isinstance(renew, dict) and all(renew.get(l) for l in LANGS) else T["k_renew"]
         out.append(x)
     return out
 

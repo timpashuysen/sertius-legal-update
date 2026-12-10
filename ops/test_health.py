@@ -161,6 +161,7 @@ class Keys(unittest.TestCase):
         reg = json.loads((ROOT / "ops/keys.json").read_text())
         for k in reg["keys"]:
             for part in ("what", "renew"):
+                self.assertIn(part, k, k["id"])
                 self.assertEqual(set(k[part]), set(health.LANGS), k["id"])
             self.assertNotIn("value", k)
         x = by_id(evaluate({"keys": reg}))["keys"]
@@ -184,6 +185,15 @@ class Keys(unittest.TestCase):
         self.assertEqual(x["light"], "green")
         self.assertIn("none of them expires", x["text"]["en"])
         self.assertEqual(self.light(status="planned", expires="2026-12-11")["light"], "grey")
+
+    def test_missing_renew_steps_or_name(self):
+        reg = self.reg(expires="2026-12-12")
+        del reg["keys"][0]["renew"]
+        reg["keys"].append({"id": "noname", "expires": "2026-12-12"})
+        x = by_id(evaluate({"keys": reg}))["keys"]
+        self.assertEqual(x["light"], "red")
+        self.assertIn("ops/keys.json", x["action"]["en"])
+        self.assertEqual([d["id"] for d in x["details"]], ["k1"])
 
     def test_alert_per_key(self):
         h = evaluate({"keys": self.reg(expires="2026-12-12")})
