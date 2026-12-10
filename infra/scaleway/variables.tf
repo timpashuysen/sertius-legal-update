@@ -57,12 +57,16 @@ variable "db_public" {
 
 variable "db_public_cidrs" {
   description = <<-EOT
-    Who may reach the database's public endpoint when db_public is on. The collection runs on GitHub's
-    machines, whose addresses change, so it is then open (TLS and a long random password still apply) until
-    the collection runs in Scaleway. The web server uses the private network and needs none of this.
+    Who may reach the database's public endpoint when db_public is on: address ranges, each one written down on
+    purpose in infra/scaleway/environments.json. Empty by default, and db_public is refused while it is empty.
+    The web server uses the private network and needs none of this.
   EOT
   type        = list(string)
-  default     = ["0.0.0.0/0"]
+  default     = []
+  validation {
+    condition     = alltrue([for c in var.db_public_cidrs : can(cidrhost(c, 0))])
+    error_message = "db_public_cidrs takes address ranges such as 203.0.113.0/24."
+  }
 }
 
 variable "alert_email" {

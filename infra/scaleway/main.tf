@@ -48,6 +48,16 @@ resource "random_password" "db_admin" {
   min_special      = 2
 }
 
+resource "random_password" "db_owner" {
+  length           = 40
+  special          = true
+  override_special = "-_~"
+  min_upper        = 2
+  min_lower        = 2
+  min_numeric      = 2
+  min_special      = 2
+}
+
 resource "random_password" "db_app" {
   length           = 40
   special          = true
@@ -94,11 +104,17 @@ resource "scaleway_rdb_instance" "db" {
 resource "scaleway_rdb_acl" "db" {
   count       = var.db_public ? 1 : 0
   instance_id = scaleway_rdb_instance.db.id
+  lifecycle {
+    precondition {
+      condition     = length(var.db_public_cidrs) > 0
+      error_message = "db_public needs db_public_cidrs: write down who may reach the database (infra/scaleway/environments.json)."
+    }
+  }
   dynamic "acl_rules" {
     for_each = var.db_public_cidrs
     content {
       ip          = acl_rules.value
-      description = "collection runs (GitHub)"
+      description = "listed in environments.json"
     }
   }
 }
@@ -108,29 +124,51 @@ resource "scaleway_rdb_database" "sertius" {
   name        = "sertius"
 }
 
-# One account for the web server and the collection: both create and fill tables (db/schema.sql, db/load.py).
-# Admin because PostgreSQL 15+ lets only the schema owner or an admin create tables and the citext extension.
+# Two accounts, neither of them an instance admin (sx_admin, made with the instance, is used by nobody):
+# - sx_owner owns the tables: it creates and changes them. The server's start-up step (server/init_db.py) uses it
+#   once and drops it before the web server starts; jobs outside Scaleway (the collection, once db_public is on)
+#   use it because they load whole tables.
+# - sx_app is the web server: read and write rows, nothing else. init_db grants it the tables sx_owner makes.
+resource "scaleway_rdb_user" "owner" {
+  instance_id = scaleway_rdb_instance.db.id
+  name        = "sx_owner"
+  password    = random_password.db_owner.result
+  is_admin    = false
+}
+
+resource "scaleway_rdb_privilege" "owner" {
+  instance_id   = scaleway_rdb_instance.db.id
+  user_name     = scaleway_rdb_user.owner.name
+  database_name = scaleway_rdb_database.sertius.name
+  permission    = "all" # Scaleway: read/write plus creating schemas and tables
+}
+
 resource "scaleway_rdb_user" "app" {
   instance_id = scaleway_rdb_instance.db.id
   name        = "sx_app"
   password    = random_password.db_app.result
-  is_admin    = true
+  is_admin    = false
 }
 
 resource "scaleway_rdb_privilege" "app" {
   instance_id   = scaleway_rdb_instance.db.id
   user_name     = scaleway_rdb_user.app.name
   database_name = scaleway_rdb_database.sertius.name
-  permission    = "all"
+  permission    = "readwrite"
+  depends_on    = [scaleway_rdb_privilege.owner]
 }
 
 locals {
   db_private = one(scaleway_rdb_instance.db.private_network)
   db_public  = one(scaleway_rdb_instance.db.load_balancer)
-  db_cred    = "${scaleway_rdb_user.app.name}:${urlencode(random_password.db_app.result)}"
+  app_cred   = "${scaleway_rdb_user.app.name}:${urlencode(random_password.db_app.result)}"
+  owner_cred = "${scaleway_rdb_user.owner.name}:${urlencode(random_password.db_owner.result)}"
+  db_name    = scaleway_rdb_database.sertius.name
   # sslmode=require: the connection is encrypted; the private one never leaves Scaleway's network either way.
-  database_url_private = "postgresql://${local.db_cred}@${local.db_private.ip}:${local.db_private.port}/${scaleway_rdb_database.sertius.name}?sslmode=require"
-  database_url_public  = local.db_public == null ? "" : "postgresql://${local.db_cred}@${local.db_public.hostname}:${local.db_public.port}/${scaleway_rdb_database.sertius.name}?sslmode=require"
+  database_url_private = "postgresql://${local.app_cred}@${local.db_private.ip}:${local.db_private.port}/${local.db_name}?sslmode=require"
+  schema_url_private   = "postgresql://${local.owner_cred}@${local.db_private.ip}:${local.db_private.port}/${local.db_name}?sslmode=require"
+  # for jobs outside Scaleway that load whole tables: the owner account, over the public endpoint
+  database_url_public = local.db_public == null ? "" : "postgresql://${local.owner_cred}@${local.db_public.hostname}:${local.db_public.port}/${local.db_name}?sslmode=require"
 }
 
 # ---- Secrets made here ---------------------------------------------------------------------------------------
@@ -145,7 +183,7 @@ resource "scaleway_secret" "database_url" {
   count       = var.db_public ? 1 : 0
   name        = "DATABASE_URL"
   path        = "/sertius/${var.env}/generated"
-  description = "Database address for jobs outside Scaleway (public endpoint). Made by OpenTofu; do not edit."
+  description = "Database address (owner account, public endpoint) for jobs outside Scaleway. Made by OpenTofu; do not edit."
   tags        = local.tags
 }
 
@@ -215,14 +253,19 @@ resource "scaleway_container" "web" {
     SX_SITE_PUBLIC = var.env == "production" ? "true" : "false"
     SX_VERSION     = var.version_label
     SX_INIT_SCHEMA = "1"
+    SX_DB_APP_USER = scaleway_rdb_user.app.name
     # FORWARDED_ALLOW_IPS stays at the image's 127.0.0.1: trusting every sender would let a visitor write any
     # address into the sign-in log through X-Forwarded-For. See ops/HOSTING.md.
   }, var.app_settings)
 
   secret_environment_variables = merge(var.app_secrets, {
     SX_SECRET    = random_password.session_key.result
-    DATABASE_URL = local.database_url_private
+    DATABASE_URL = local.database_url_private # sx_app: rows only
+    # sx_owner, for server/init_db.py at start; the Dockerfile removes it before the web server runs
+    SX_SCHEMA_DATABASE_URL = local.schema_url_private
   })
+
+  depends_on = [scaleway_rdb_privilege.app]
 
   liveness_probe {
     http {
