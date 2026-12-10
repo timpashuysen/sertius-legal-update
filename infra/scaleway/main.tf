@@ -80,7 +80,7 @@ resource "scaleway_rdb_instance" "db" {
     pn_id       = scaleway_vpc_private_network.main.id
     enable_ipam = true
   }
-  public_exposition = true
+  public_exposition = var.db_public
 
   lifecycle {
     prevent_destroy = true
@@ -88,6 +88,7 @@ resource "scaleway_rdb_instance" "db" {
 }
 
 resource "scaleway_rdb_acl" "db" {
+  count       = var.db_public ? 1 : 0
   instance_id = scaleway_rdb_instance.db.id
   dynamic "acl_rules" {
     for_each = var.db_public_cidrs
@@ -104,11 +105,12 @@ resource "scaleway_rdb_database" "sertius" {
 }
 
 # One account for the web server and the collection: both create and fill tables (db/schema.sql, db/load.py).
+# Admin because PostgreSQL 15+ lets only the schema owner or an admin create tables and the citext extension.
 resource "scaleway_rdb_user" "app" {
   instance_id = scaleway_rdb_instance.db.id
   name        = "sx_app"
   password    = random_password.db_app.result
-  is_admin    = false
+  is_admin    = true
 }
 
 resource "scaleway_rdb_privilege" "app" {
@@ -136,6 +138,7 @@ resource "random_password" "session_key" {
 }
 
 resource "scaleway_secret" "database_url" {
+  count       = var.db_public ? 1 : 0
   name        = "DATABASE_URL"
   path        = "/sertius/${var.env}/generated"
   description = "Database address for jobs outside Scaleway (public endpoint). Made by OpenTofu; do not edit."
@@ -143,7 +146,8 @@ resource "scaleway_secret" "database_url" {
 }
 
 resource "scaleway_secret_version" "database_url" {
-  secret_id = scaleway_secret.database_url.id
+  count     = var.db_public ? 1 : 0
+  secret_id = scaleway_secret.database_url[0].id
   data      = local.database_url_public
 }
 
@@ -206,8 +210,9 @@ resource "scaleway_container" "web" {
     SX_PUBLIC_URL  = local.public_url
     SX_SITE_PUBLIC = var.env == "production" ? "true" : "false"
     SX_VERSION     = var.version_label
-    # Scaleway's edge sends the client address; the container only ever sees the edge.
-    FORWARDED_ALLOW_IPS = "*"
+    SX_INIT_SCHEMA = "1"
+    # FORWARDED_ALLOW_IPS stays at the image's 127.0.0.1: trusting every sender would let a visitor write any
+    # address into the sign-in log through X-Forwarded-For. See ops/HOSTING.md.
   }, var.app_settings)
 
   secret_environment_variables = merge(var.app_secrets, {

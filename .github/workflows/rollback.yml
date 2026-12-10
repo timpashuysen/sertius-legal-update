@@ -24,6 +24,7 @@ jobs:
   rollback:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    environment: scaleway        # the Scaleway key (ops/HOSTING.md); open to main only
     env:
       HAS_SCW: ${{ secrets.SCW_SECRET_KEY != '' }}
     steps:
@@ -83,6 +84,7 @@ jobs:
         with:
           env: production
           src: /tmp/prod
+          branch: main
           access-key: ${{ secrets.SCW_ACCESS_KEY }}
           secret-key: ${{ secrets.SCW_SECRET_KEY }}
           project-id: ${{ secrets.SCW_PROJECT_ID }}

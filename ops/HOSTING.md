@@ -11,11 +11,11 @@ and nothing is switched off until it has been tested.
 | Per environment | Scaleway product | Notes |
 |---|---|---|
 | Web server | Serverless Container `web` in namespace `sertius-<env>` | production keeps 1 instance warm (1 vCPU, 2 GB), dev and staging sleep when idle; https only |
-| Database | Managed PostgreSQL 16, `DB-DEV-S`, database `sertius` | encrypted at rest; Scaleway snapshots daily, kept 14 days (production) or 7, in Paris |
+| Database | Managed PostgreSQL 16, `DB-DEV-S`, database `sertius` | private network only; encrypted at rest; Scaleway snapshots daily, kept 14 days (production) or 7, in Paris; the server creates or updates the tables at start (`server/init_db.py`, `db/schema.sql`) |
 | Private network | VPC private network `sertius-<env>` | the server reaches the database over it |
 | Images | Container Registry namespace `sertius-<env>` (private) | the newest 15 builds are kept |
 | Backups | Object Storage bucket `sertius-<env>-backups-…` (versioned) | for `db/backup.py`'s daily dumps |
-| Generated secrets | Secret Manager, `/sertius/<env>/generated/` | `DATABASE_URL` (for jobs outside Scaleway), `BACKUP_S3_BUCKET` |
+| Generated secrets | Secret Manager, `/sertius/<env>/generated/` | `BACKUP_S3_BUCKET`; `DATABASE_URL` for jobs outside Scaleway once `db_public` is on |
 | Alerts | Cockpit alert manager (production stack, whole project) | Scaleway's ready-made rules, mailed to `ALERT_EMAIL` |
 
 Shared: one bucket `sertius-state-…` keeps OpenTofu's state (private, versioned, with a lock file).
@@ -26,8 +26,8 @@ Estimated cost for the three environments: EUR 65 to 90 a month (see the hosting
 
 | Event | Environment | Workflow |
 |---|---|---|
-| A push to `dev` or `staging` whose pipeline and site checks pass | dev / staging (that stage's code, production data) | `staging.yml` |
-| A promotion to production | production, then the live check on both sites; a failure rolls back both | `promote.yml` |
+| The dev and staging checks finish | each stage whose pipeline and site checks passed (its code, production data) | `hosting.yml` |
+| A promotion to production | production, then the live check on the Scaleway server | `promote.yml` |
 | A rollback | production | `rollback.yml` |
 | Every collection run on main that changed something | production (new data) | `hosting.yml` |
 | By hand: Actions, "Hosting on Scaleway", Run workflow | any; `plan` shows what would change | `hosting.yml` |
@@ -35,7 +35,17 @@ Estimated cost for the three environments: EUR 65 to 90 a month (see the hosting
 A deploy: build the image from the checkout (no `data/text`, which the site never reads; dev and staging get
 their coloured banner), start it once on the runner and ask `/healthz`, push it, apply `infra/scaleway` for that
 environment, then wait until Scaleway serves the new build (the `X-Sertius-Version` header names it). A deploy
-whose branch moved on meanwhile (a rollback, a newer release) stands down instead of undoing it.
+whose branch moved on meanwhile (a rollback, a newer release) stands down instead of undoing it. Deploys of
+one environment queue behind each other and are never cancelled half-way (OpenTofu keeps a lock).
+
+**While GitHub Pages is the production people use**, a release that fails on Scaleway does not roll back the
+release: only the Scaleway server goes back to the previous release, with a warning on the run. When Scaleway
+becomes the real production, that step becomes the same automatic rollback Pages has now (one line in
+`promote.yml`).
+
+**Who holds the key.** The Scaleway key is in the GitHub environment `scaleway`, which only runs from `main`.
+Code on `dev` and `staging` is built into an image but never run on a machine that holds the key, so a change
+on those branches cannot reach Scaleway, production included.
 
 Until the Scaleway key exists every one of these steps says "no key yet" and does nothing.
 
@@ -44,7 +54,7 @@ Until the Scaleway key exists every one of these steps says "no key yet" and doe
 GitHub holds only the key to Scaleway. Everything else is in Scaleway Secret Manager or made by OpenTofu, so it
 stays in Paris and in Sertius' account. Nothing secret is ever in this repository.
 
-**GitHub, repository secrets** (Settings, Secrets and variables, Actions):
+**GitHub, environment `scaleway`** (Settings, Environments), deployment branches limited to `main`:
 
 | Name | What |
 |---|---|
@@ -71,7 +81,7 @@ A provider without its secrets is simply not offered on the sign-in page. Each e
 registrations with Microsoft, Google and Apple, with return addresses on that environment's address.
 
 **Made by OpenTofu, never typed by anyone**: the session key `SX_SECRET`, the database passwords and
-`DATABASE_URL`. Settings that OpenTofu sets itself (`SX_ENV`, `SX_PUBLIC_URL`, `SX_SITE_PUBLIC`, `SX_SECRET`,
+`DATABASE_URL`. Values read from Secret Manager are masked in the run logs. Settings that OpenTofu sets itself (`SX_ENV`, `SX_PUBLIC_URL`, `SX_SITE_PUBLIC`, `SX_SECRET`,
 `SX_VERSION`, `DATABASE_URL`) are ignored if someone puts them in Secret Manager. `SX_DEV_LOGIN` is never passed.
 
 Jobs outside Scaleway read generated secrets with `python ops/hosting.py secret --env production --name DATABASE_URL`.
@@ -88,7 +98,8 @@ instead of printing it.
    `ObjectStorageFullAccess`, `VPCFullAccess`, `PrivateNetworksFullAccess`, `IPAMFullAccess`,
    `SecretManagerFullAccess`, `ObservabilityFullAccess`. Then API keys, generate one for that application, with
    the project as its default Object Storage project.
-4. **Paste three values into GitHub** (Settings, Secrets and variables, Actions, New repository secret):
+4. **Paste three values into GitHub**: Settings, Environments, New environment `scaleway`; under
+   "Deployment branches and tags" choose "Selected branches" and add `main`; then add the environment secrets
    `SCW_ACCESS_KEY`, `SCW_SECRET_KEY`, `SCW_PROJECT_ID`. Never in a chat.
 5. Run "Hosting on Scaleway" once for production with action `deploy` (or wait for the next collection run).
    The first deploy of each environment creates its resources and takes about 15 minutes.
@@ -98,18 +109,21 @@ Later, when addresses are chosen: Sertius IT adds a CNAME per environment at Tel
 
 ## Not done yet, on purpose
 
-- **The database's public endpoint is open** (TLS, 40-character random password) because the collection runs on
-  GitHub's machines, whose addresses change. Closing it means running the collection as Scaleway Serverless Jobs
-  inside the private network. `db_public_cidrs` narrows it when that time comes.
-- **Client addresses** in the sign-in log come from the `X-Forwarded-For` header that Scaleway's edge sets
-  (`FORWARDED_ALLOW_IPS=*`, since only the edge can reach the container).
-- **The pipeline still writes to the run's own database**; making the hosted database the record is the database
-  thread's next step (`DATABASE_URL` from Secret Manager, as above).
+- **The database has no public endpoint.** Only the server reaches it, over the private network. The collection
+  still writes to the database inside its own run. When the hosted database becomes the record (database
+  thread), set `db_public` for that environment in `infra/scaleway/environments.json`: the database then also
+  gets a public endpoint (TLS, 40-character random password, open to all addresses because GitHub's machines
+  change; `db_public_cidrs` narrows it) and `DATABASE_URL` appears under `/sertius/<env>/generated`. The lasting
+  fix is running the collection as Scaleway Serverless Jobs inside the private network.
+- **Client addresses** in the sign-in log are Scaleway's edge, not the visitor: trusting `X-Forwarded-For` from
+  any sender would let a visitor write any address there. Trusting only Scaleway's edge needs its address range.
 - **The Claude API route** (direct or Bedrock EU) is chosen elsewhere; the web server does not call Claude.
+- **Check on the first dev deploy**: that `sx_app` (an admin user of the instance) may create the `citext`
+  extension and the tables; tested against plain PostgreSQL 16, not yet against Scaleway's.
 
 ## Tests
 
 ```
-python -m unittest ops.test_hosting                 # secrets split, image context, waits, stand-down (offline)
+python -m unittest ops.test_hosting                 # secrets, image context, waits, stand-down, key isolation (offline)
 cd infra/scaleway && tofu fmt -check && tofu init -backend=false && tofu validate
 ```

@@ -83,6 +83,7 @@ class Scaleway:
                 continue
             v = self.call("GET", "%s/%s/versions/latest_enabled/access" % (base, s["id"]))
             found[s["name"]] = base64.b64decode(v.get("data") or b"").decode("utf-8")
+            mask(found[s["name"]])
         return found
 
     def generated_secret(self, env, name):
@@ -91,7 +92,8 @@ class Scaleway:
         hits = [s for s in self.paged(base, "secrets", {"project_id": self.project, "path": path, "name": name})
                 if s.get("path") == path and s.get("name") == name]
         if not hits:
-            raise Stop("No secret %s for %s yet: deploy %s once first." % (name, env, env))
+            raise Stop("No secret %s for %s yet: deploy %s once first (DATABASE_URL also needs db_public in "
+                       "infra/scaleway/environments.json)." % (name, env, env))
         v = self.call("GET", "%s/%s/versions/latest_enabled/access" % (base, hits[0]["id"]))
         return base64.b64decode(v.get("data") or b"").decode("utf-8")
 
@@ -116,6 +118,14 @@ class Scaleway:
         return gone
 
 
+def mask(value):
+    """In a GitHub run: hide this value wherever it would appear in the log from now on."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        for line in str(value).splitlines():
+            if line.strip():
+                print("::add-mask::" + line, flush=True)
+
+
 def secrets_for_server(found):
     """Splits what Secret Manager holds into the server's secrets and settings for the stack."""
     app, extra, ignored = {}, {}, []
@@ -137,7 +147,7 @@ def environments():
 
 def env_settings(env):
     e = environments().get(env) or {}
-    return {"hostname": e.get("hostname") or "", "dns_ready": bool(e.get("dns_ready")),
+    return {"hostname": e.get("hostname") or "", "dns_ready": bool(e.get("dns_ready")), "db_public": bool(e.get("db_public")),
             "settings": {k: str(v) for k, v in (e.get("settings") or {}).items()}}
 
 
@@ -149,6 +159,12 @@ def version_label(src):
 def build_context(src, env, out):
     """The files the image needs: server code, the site pages (with the stage banner) and the served data."""
     src, out = pathlib.Path(src), pathlib.Path(out)
+    for top in ("server",) + SITE_DIRS:
+        for f in (src / top).rglob("*") if (src / top).is_dir() else ():
+            if f.is_symlink():
+                raise Stop("%s is a link; the image takes real files only." % f.relative_to(src))
+    (out / "db").mkdir(parents=True)
+    shutil.copy2(src / "db" / "schema.sql", out / "db" / "schema.sql")
     shutil.copytree(src / "server", out / "server", ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".env"))
     for d in SITE_DIRS:
         if (src / d).is_dir():
@@ -239,7 +255,7 @@ def tofu_env(extra=None):
 def tofu_vars(env, image, label, app, extra, default_url):
     s = env_settings(env)
     v = {"env": env, "image": image, "version_label": label, "hostname": s["hostname"], "dns_ready": s["dns_ready"],
-         "default_url": default_url, "app_settings": s["settings"], "app_secrets": app}
+         "db_public": s["db_public"], "default_url": default_url, "app_settings": s["settings"], "app_secrets": app}
     v.update(extra)
     # TF_VAR_* in the environment, never on the command line where a process list would show them
     return {"TF_VAR_" + k: (json.dumps(val) if not isinstance(val, str) else val) for k, val in v.items()}
@@ -377,6 +393,20 @@ def write_outputs(**kv):
                 f.write("%s=%s\n" % (k, v))
 
 
+def stage_ready(stage, root=ROOT):
+    """For a stage deploy after the checks: the commit the checks passed for, or None with a reason printed."""
+    try:
+        b = json.loads((pathlib.Path(root) / stage / "build.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        log("%s: no build result yet" % stage)
+        return None
+    checks = b.get("checks") or {}
+    if checks.get("pipeline") != "passed" or checks.get("site") != "passed":
+        log("%s: pipeline or site checks did not pass for %s; not deployed" % (stage, b.get("short", "?")))
+        return None
+    return b.get("sha")
+
+
 def plan(env, api=None):
     need_key()
     api = api or Scaleway()
@@ -390,7 +420,7 @@ def plan(env, api=None):
 
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    a.add_argument("command", choices=("bootstrap", "deploy", "plan", "secret", "ready"))
+    a.add_argument("command", choices=("bootstrap", "deploy", "plan", "secret", "ready", "stage-ready"))
     a.add_argument("--env", choices=ENVS)
     a.add_argument("--src", default=str(ROOT))
     a.add_argument("--name")
@@ -415,6 +445,11 @@ def main(argv=None):
                 print("%s is set for the next steps" % name)
             else:
                 print(value)
+        elif o.command == "stage-ready":
+            sha = stage_ready(o.env)
+            write_outputs(sha=sha or "")
+            if sha:
+                log("%s: checks passed for %s" % (o.env, sha[:10]))
         elif not o.env:
             raise Stop("--env is required")
         elif o.command == "deploy":

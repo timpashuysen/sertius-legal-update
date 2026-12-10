@@ -49,11 +49,17 @@ variable "app_settings" {
   default     = {}
 }
 
+variable "db_public" {
+  description = "Give the database a public endpoint too (for the collection on GitHub). Off by default."
+  type        = bool
+  default     = false
+}
+
 variable "db_public_cidrs" {
   description = <<-EOT
-    Who may reach the database's public endpoint. The collection runs on GitHub's machines, whose addresses
-    change, so it is open (TLS and a long random password still apply) until the collection runs in Scaleway.
-    The web server uses the private network and needs none of this.
+    Who may reach the database's public endpoint when db_public is on. The collection runs on GitHub's
+    machines, whose addresses change, so it is then open (TLS and a long random password still apply) until
+    the collection runs in Scaleway. The web server uses the private network and needs none of this.
   EOT
   type        = list(string)
   default     = ["0.0.0.0/0"]

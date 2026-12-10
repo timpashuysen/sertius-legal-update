@@ -32,7 +32,6 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
     env:
       STAGE: ${{ matrix.stage }}
-      HAS_SCW: ${{ secrets.SCW_SECRET_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -108,16 +107,3 @@ jobs:
             sleep 5
           done
           exit 1
-      # The stage on Scaleway (ops/HOSTING.md): that stage's code, production data, its own database. Only when
-      # the code passed its pipeline and site checks; the preview above is published either way.
-      - name: Deploy the stage to Scaleway
-        if: env.HAS_SCW == 'true' && steps.pipeline.outcome == 'success' && steps.site.outcome == 'success'
-        continue-on-error: true
-        uses: ./.github/actions/scaleway-deploy
-        with:
-          env: ${{ matrix.stage }}
-          src: stg
-          branch: ${{ matrix.stage }}
-          access-key: ${{ secrets.SCW_ACCESS_KEY }}
-          secret-key: ${{ secrets.SCW_SECRET_KEY }}
-          project-id: ${{ secrets.SCW_PROJECT_ID }}

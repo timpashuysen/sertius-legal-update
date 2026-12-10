@@ -116,6 +116,8 @@ class BuildContextTest(unittest.TestCase):
         (self.src / "data" / "compliance" / "text").mkdir()
         (self.src / "data" / "digest.json").write_text("{}")
         (self.src / "flags").mkdir()
+        (self.src / "db").mkdir()
+        (self.src / "db" / "schema.sql").write_text("create table if not exists x (a int);")
         for n in hosting.SITE_FILES:
             (self.src / n).write_text("<html><head><title>T</title></head><body class=x><p>hi</p></body></html>")
         subprocess.run(["git", "init", "-q"], cwd=self.src)
@@ -140,6 +142,38 @@ class BuildContextTest(unittest.TestCase):
         self.assertTrue((out / "data" / "compliance" / "text").exists())     # only the top-level data/text goes
         self.assertTrue((out / "data" / "digest.json").exists())
         self.assertFalse((out / "server" / ".env").exists())
+
+
+    def test_the_schema_goes_in_for_the_start_up(self):
+        self.assertTrue((self.build("dev") / "db" / "schema.sql").exists())
+
+    def test_links_are_refused(self):
+        os.symlink("../.git/config", self.src / "server" / "config.lnk")
+        with self.assertRaises(hosting.Stop):
+            self.build("production")
+
+
+class StageReadyTest(unittest.TestCase):
+    def write(self, checks):
+        root = pathlib.Path(tempfile.mkdtemp())
+        (root / "dev").mkdir()
+        (root / "dev" / "build.json").write_text(json.dumps({"sha": "abc123", "short": "abc", "checks": checks}))
+        return root
+
+    def test_only_a_stage_whose_pipeline_and_site_passed(self):
+        self.assertEqual(hosting.stage_ready("dev", self.write({"pipeline": "passed", "site": "passed", "review": "failed"})), "abc123")
+        self.assertIsNone(hosting.stage_ready("dev", self.write({"pipeline": "failed", "site": "passed"})))
+        self.assertIsNone(hosting.stage_ready("staging", self.write({})))
+
+
+class MaskTest(unittest.TestCase):
+    def test_every_line_of_a_secret_is_masked_in_a_run(self):
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), mock.patch("sys.stdout", new=io.StringIO()) as out:
+            hosting.mask("-----BEGIN KEY-----\nabc\n-----END KEY-----")
+        self.assertEqual(out.getvalue().count("::add-mask::"), 3)
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": ""}), mock.patch("sys.stdout", new=io.StringIO()) as out:
+            hosting.mask("x")
+        self.assertEqual(out.getvalue(), "")
 
 
 class WaitLiveTest(unittest.TestCase):
@@ -170,7 +204,7 @@ class TofuVarsTest(unittest.TestCase):
         e = hosting.environments()
         for env in hosting.ENVS:
             self.assertIn(env, e)
-            self.assertEqual(set(e[env]) - {"hostname", "dns_ready", "settings"}, set())
+            self.assertEqual(set(e[env]) - {"hostname", "dns_ready", "db_public", "settings"}, set())
             for k in e[env]["settings"]:
                 self.assertNotIn(k, hosting.RESERVED - {"SX_SITE_PUBLIC"})
                 self.assertNotRegex(k, "SECRET|PASSWORD|KEY")
@@ -217,6 +251,15 @@ class CommandTest(unittest.TestCase):
         for name in ("SX_ENV", "SX_PUBLIC_URL", "SX_SECRET", "SX_VERSION", "SX_SITE_PUBLIC", "DATABASE_URL"):
             self.assertIn(name, main_tf)
         self.assertNotIn("SX_DEV_LOGIN", main_tf)
+        self.assertNotIn('FORWARDED_ALLOW_IPS = "*"', main_tf)
+
+    def test_the_key_is_only_used_in_jobs_bound_to_the_scaleway_environment(self):
+        wf = hosting.ROOT / ".github" / "workflows"
+        for f in wf.glob("*.yml"):
+            text = f.read_text()
+            if "secrets.SCW_" in text:
+                self.assertIn("environment: scaleway", text, f.name)
+        self.assertNotIn("SCW_", (wf / "staging.yml").read_text())
 
 
 if __name__ == "__main__":
