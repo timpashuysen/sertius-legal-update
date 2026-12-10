@@ -97,3 +97,9 @@ variable "release_app_key" {
   default     = ""
   sensitive   = true
 }
+
+variable "infra_hash" {
+  description = "Fingerprint of the infrastructure files and inputs besides the image (ops/hosting.py); kept as an output so infra-only changes are applied."
+  type        = string
+  default     = ""
+}

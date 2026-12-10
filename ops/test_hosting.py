@@ -324,6 +324,8 @@ class DeployTest(unittest.TestCase):
         self.label = "0123456789-0123456789ab"
         (self.dir / "build.json").write_text(json.dumps({"env": "dev", "label": self.label, "sha": "c" * 40}))
         self.cmds, self.applied = [], []
+        self.outputs = {"image": "rg.fr-par.scw.cloud/sertius-dev/web:old", "version_label": "9999999999-aaaaaaaaaaaa",
+                        "container_url": "https://c.example", "public_url": "https://c.example"}
         outer = self
 
         class FakeTofu:
@@ -334,8 +336,7 @@ class DeployTest(unittest.TestCase):
             def has(self, address):
                 return True
             def output(self, name):
-                return {"image": "rg.fr-par.scw.cloud/sertius-dev/web:old", "version_label": "9999999999-aaaaaaaaaaaa",
-                        "container_url": "https://c.example", "public_url": "https://c.example"}.get(name, "")
+                return outer.outputs.get(name, "")
             def __call__(self, *args, extra=None, quiet=False):
                 outer.applied.append((extra or {}).get("TF_VAR_version_label"))
 
@@ -369,11 +370,49 @@ class DeployTest(unittest.TestCase):
         self.assertEqual(self.applied, [self.label, "9999999999-aaaaaaaaaaaa"])
         self.assertIn("runs 9999999999-aaaaaaaaaaaa again", str(e.exception))
 
-    def test_same_content_already_live_is_skipped(self):
+    def live_hash(self):
+        return hosting.tofu_vars("dev", "x", "y", {}, {}, "")["TF_VAR_infra_hash"]
+
+    def test_same_content_and_settings_already_live_is_skipped(self):
         (self.dir / "build.json").write_text(json.dumps({"env": "dev", "label": "1111111111-aaaaaaaaaaaa", "sha": "c" * 40}))
+        self.outputs["infra_hash"] = self.live_hash()
         with mock.patch("sys.stdout", new=io.StringIO()):
             self.assertIsNone(hosting.deploy("dev", self.dir, skip_if_live=True, api=hosting.Scaleway(opener=self.api)))
         self.assertEqual(self.applied, [])
+
+    def test_same_content_with_changed_infrastructure_is_applied(self):
+        label = "1111111111-aaaaaaaaaaaa"
+        (self.dir / "build.json").write_text(json.dumps({"env": "dev", "label": label, "sha": "c" * 40}))
+        self.outputs["infra_hash"] = "0" * 16        # what an older infra/ or older settings left in the state
+        with mock.patch.object(hosting, "wait_live", lambda *a, **k: label), mock.patch("sys.stdout", new=io.StringIO()):
+            self.assertEqual(hosting.deploy("dev", self.dir, skip_if_live=True, api=hosting.Scaleway(opener=self.api)), label)
+        self.assertEqual(self.applied, [label])
+
+
+class InfraHashTest(unittest.TestCase):
+    def h(self, env="production", **change):
+        with mock.patch.object(hosting, "environments", lambda: change.get("envs", {
+                "dev": {"hostname": ""}, "staging": {"hostname": ""},
+                "production": {"hostname": "a.example", "rvvb_job": change.get("rvvb", False)}})):
+            return hosting.tofu_vars(env, change.get("image", "i"), change.get("label", "l"),
+                                     change.get("app", {}), {}, change.get("url", ""))["TF_VAR_infra_hash"]
+
+    def test_changes_with_settings_secrets_and_files_not_with_the_image(self):
+        base = self.h()
+        self.assertEqual(base, self.h(image="other", label="other", url="https://x"))
+        self.assertNotEqual(base, self.h(rvvb=True))
+        self.assertNotEqual(base, self.h(app={"SX_X": "1"}))
+        self.assertEqual(base, self.h(envs={"dev": {"hostname": "changed"}, "staging": {"hostname": ""},
+                                            "production": {"hostname": "a.example", "rvvb_job": False}}))
+        with tempfile.TemporaryDirectory() as d:
+            for f in hosting.INFRA.iterdir():
+                if f.is_file():
+                    (pathlib.Path(d) / f.name).write_bytes(f.read_bytes())
+            v = {"env": "production"}
+            same = hosting.infra_hash(v, d)
+            self.assertEqual(same, hosting.infra_hash(v, hosting.INFRA))
+            (pathlib.Path(d) / "main.tf").write_text("# changed")
+            self.assertNotEqual(same, hosting.infra_hash(v, d))
 
 
 class TofuStateTest(unittest.TestCase):

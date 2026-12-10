@@ -47,7 +47,11 @@ A deploy is two jobs:
 A build's label is `<commit>-<content>`: the content part is a fingerprint of everything in the image. After a
 collection run production is skipped when that fingerprint is what already runs, and rebuilt when the served
 data or code changed; the image carries `data/`, so new data needs a new image (about 2 minutes, and the
-registry keeps 15). A deploy whose branch moved on meanwhile (a rollback, a newer release) stands down instead
+registry keeps 15). The skip also needs the same infrastructure: `infra_hash` (kept as an OpenTofu output) is a
+fingerprint of `infra/scaleway`, this environment's entry in `environments.json` and the secret settings, so a
+release that changes only those is applied. After each release to production and each rollback, `hosting.yml`
+runs once more from main's new copy (the call from `promote.yml` runs the copy from before the release), so a
+release that changes the deploy itself takes effect at once. A deploy whose branch moved on meanwhile (a rollback, a newer release) stands down instead
 of undoing it. Deploys of one environment queue behind each other and are never cancelled half-way (OpenTofu
 keeps a lock).
 
