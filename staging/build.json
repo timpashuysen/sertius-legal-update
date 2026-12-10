@@ -1,99 +1,21 @@
 {
  "stage": "staging",
  "next": "production",
- "sha": "9718f0ef9d0e511520f0186d7ddc2fe8d1714b10",
- "short": "9718f0e",
- "built_at": "2026-12-10T21:32:39Z",
+ "sha": "2250908faaea191e7dcf5c2ab22b0f1c0df556d4",
+ "short": "2250908",
+ "built_at": "2026-12-10T21:37:44Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed",
-  "review": "passed"
+  "security": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48651996862",
- "base": "72c608dc8558a17dd5ab312adaf4eeabaa350f4c",
- "merge_base": "4214877bc5fe4dba94b6cd083c6f41e985182fb9",
- "commits": [
-  {
-   "sha": "5cb06f472f051dddc5a12d282c15c5b829e32a50",
-   "short": "5cb06f4",
-   "message": "Release page: show each stage's addresses (#41)",
-   "author": "timpashuysen",
-   "date": "2026-12-10T22:25:14+01:00"
-  },
-  {
-   "sha": "4e4cb24f1ae3c3c36986e66364b6bc1d0cb73876",
-   "short": "4e4cb24",
-   "message": "Footer: release and operations links on GitHub Pages for a connected browser",
-   "author": "Claude",
-   "date": "2026-12-10T21:20:41Z"
-  }
- ],
- "files": [
-  {
-   "path": "index.html",
-   "status": "M"
-  },
-  {
-   "path": "ops/RELEASE.md",
-   "status": "M"
-  },
-  {
-   "path": "release.html",
-   "status": "M"
-  },
-  {
-   "path": "release.js",
-   "status": "M"
-  },
-  {
-   "path": "site/app.js",
-   "status": "M"
-  },
-  {
-   "path": "site/test_release.py",
-   "status": "M"
-  }
- ],
- "review": {
-  "verdict": "pass",
-  "summary": "This release adds the server and website addresses to each stage on the release page. It also shows Releases and Operations links in the site footer on GitHub Pages, but only in a browser that has already been connected with a release token. Nothing here is a security risk or likely to break the site, all three languages are covered, and only minor tidy-ups are noted.",
-  "findings": [
-   {
-    "severity": "low",
-    "file": "release.js",
-    "text": "The Scaleway addresses of the production, staging and dev app servers are now hard-coded in a public repository. They were reachable anyway, but now anyone can find them. Confirm that dev and staging really require sign-in on every staff and API route, and are not just hidden."
-   },
-   {
-    "severity": "low",
-    "file": "site/app.js",
-    "text": "On GitHub Pages the footer links appear whenever 'slu-release-token' exists in localStorage. The token is only checked for presence and is never sent or validated, so this is a convenience flag, not access control. That is acceptable because release.html and ops.html are public files on Pages anyway. However, localStorage is shared by every project site under timpashuysen.github.io."
-   },
-   {
-    "severity": "low",
-    "file": "site/app.js",
-    "text": "The link base is taken from the first path segment of the address. On the project site this gives /sertius-legal-update/, which is correct, and the dev and staging previews point back to the main release and operations pages. If the site were ever served from the domain root, the first segment could be a file name like index.html, which would produce broken links. Also check that ops.html is actually published to GitHub Pages; this change does not show it."
-   },
-   {
-    "severity": "low",
-    "file": "index.html",
-    "text": "The old comment above staffLinks still says no links are shown on GitHub Pages, which now contradicts the new behaviour. The same footer code is duplicated in index.html and site/app.js, so both copies must stay in sync."
-   },
-   {
-    "severity": "low",
-    "file": "site/test_release.py",
-    "text": "The new address check reads 'a:nth-of-type(1)' and then all address links, so the first link is counted twice. This is harmless but redundant. 'import urllib.parse' was added as a separate line from the other imports."
-   }
-  ],
-  "parts": 1,
-  "model": "claude-opus-5-5",
-  "at": "2026-12-10T21:32:34Z"
- },
- "notes": {
-  "technical": "- Release page (release.html, release.js): each stage card (dev, staging, production) now lists its app server address on Scaleway and its public site address on GitHub Pages (/dev/, /staging/ previews). Addresses are kept in one `ADDRESSES` object at the top of release.js; labels added in EN/NL/FR. Follow-up: production still uses the Scaleway function URL until a sertius.be name exists, then edit `ADDRESSES`.\n- Public site (index.html, site/app.js): footer staff links (Releases, Operations) now also appear on GitHub Pages, but only in a browser holding the release-page GitHub token (localStorage key `slu-release-token`). Previously no links showed there. Risk: the links are shown based on the mere presence of a token, not a validated one; the target pages still require a working token, so this is convenience, not access control.\n- Public site: the staff-link drawing was refactored into a shared function used by both the app-server and GitHub Pages paths. App-server behaviour (/api/me/links) is unchanged.\n- Tests (site/test_release.py): new Playwright check in all three languages that each stage shows a Scaleway app address and a GitHub Pages address.\n- Docs (ops/RELEASE.md): new section explaining where the addresses are set.\n- Note: index.html and site/app.js received the identical change, so index.html is presumably a built copy of site/app.js; make sure future edits go through the source.",
-  "customer": null,
-  "model": "claude-sonnet-5-5"
- }
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48653002904",
+ "base": "2250908faaea191e7dcf5c2ab22b0f1c0df556d4",
+ "merge_base": "2250908faaea191e7dcf5c2ab22b0f1c0df556d4",
+ "commits": [],
+ "files": [],
+ "review": null,
+ "notes": null
 }
