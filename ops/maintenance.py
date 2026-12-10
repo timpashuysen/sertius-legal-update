@@ -318,6 +318,13 @@ def classify_pr(pr):
     return eco, "major"   # anything unrecognised waits for a person
 
 
+def own_action(title):
+    """True for an update of one of GitHub's own actions (actions/..., github/...), the only ones whose major
+    updates are merged into dev without a person."""
+    names = re.findall(r"\b([\w.\-]+)/[\w.\-]+(?= from )", title)
+    return bool(names) and all(n in ("actions", "github") for n in names)
+
+
 def checks_state(sha, net):
     runs = net.gh(f"repos/{REPO}/commits/{sha}/check-runs?per_page=100", what="checks of an update")
     if runs is None:
@@ -345,7 +352,9 @@ def handle_updates(net, merge=False, today=None):
                 "opened": pr.get("created_at"), "base": pr.get("base", {}).get("ref")}
         state = checks_state(pr["head"]["sha"], net)
         item["checks"] = state
-        ok = kind == "minor" and eco in AUTO_ECOSYSTEMS and item["base"] == UPDATE_BRANCH and state == "passed" and not pr.get("draft")
+        if kind == "major" and eco == "github_actions" and own_action(pr["title"]):
+            kind = item["kind"] = "major-own-action"   # Tim, 10 Dec 2026: GitHub's own actions merge into dev even across majors
+        ok = kind in ("minor", "major-own-action") and eco in AUTO_ECOSYSTEMS and item["base"] == UPDATE_BRANCH and state == "passed" and not pr.get("draft")
         touches_wf = eco == "github_actions"
         if ok and merge and not (touches_wf and MERGE_TOKEN == TOKEN):
             r = net.gh(f"repos/{REPO}/pulls/{pr['number']}/merge", token=MERGE_TOKEN, method="PUT",
