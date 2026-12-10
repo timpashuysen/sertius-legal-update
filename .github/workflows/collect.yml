@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pypdf==5.1.0
+      - run: pip install -q -r pipeline/requirements.txt
       - name: Offline tests
         run: python -m unittest discover -s pipeline -p "test_*.py"
       - name: Council of State (only between 22:00 and 05:00 Belgian time)
@@ -67,7 +67,6 @@ jobs:
         env:
           LOCAL_DB: postgresql://postgres:postgres@localhost:5432/sertius
         run: |
-          pip install -q "psycopg[binary]==3.2.*"
           export DATABASE_URL="$LOCAL_DB"
           python db/load.py
           python db/test_db.py

@@ -32,14 +32,18 @@ ITEMS.length=0;for(var i=0;i<60;i++)ITEMS.push({id:"item-"+i,d:"2026-"+String(12
   h:"Headline "+i,a:"Short "+i,b:"Long "+i,nl:["Kop","Kort","Lang"],fr:["Titre","Court","Long"],u:[["Official","https://eur-lex.europa.eu/x"]],inbox:["eu:"+i],
   scope:"Scope",dates:{adopted:"2026-01-01",published:"2026-01-02",in_force:"2026-02-01"}});
 applyGroups({groups:[{point:"p",members:[{id:"eu:0",d:"2026-12-10",url:"https://x",ref:"A"},{id:"eu:1",d:"2026-12-10",url:"https://y",ref:"B"}]}]});
-ST=__ST__;PROC=__PROC__;
+ST=__ST__;PROC=__PROC__;MAINT=__MAINT__;
 ["en","nl","fr"].forEach(function(l){state.lang=l;
   check(l+" list",listHTML().html);state.page=2;check(l+" list page 2",listHTML().html);state.page=1;
   check(l+" item",viewItem(ITEMS[0]));check(l+" about",viewAbout());check(l+" status",viewStatus());
+  if(viewStatus().indexOf(SL[l].swRow)<0){bad++;console.log("FAIL "+l+" status has no software line");}
   chrome();check(l+" footer",document.getElementById("foot").innerHTML);});
 process.exit(bad?1:0);
 """
 TEST = TEST.replace("__ST__", json.dumps(data("status.json", {"ran": "2026-01-01T00:00:00+00:00", "sources": {}}))).replace("__PROC__", json.dumps(data("processing.json", {})))
+SAMPLE_MAINT = {"checked": "2026-12-01T04:17:00+00:00", "summary": {"light": "r", "checked_at": "2026-12-01T04:17:00+00:00",
+    "text": {"en": "1 serious known vulnerability (pypdf).", "nl": "1 ernstige gekende kwetsbaarheid (pypdf).", "fr": "1 vulnérabilité connue grave (pypdf)."}}}
+TEST = TEST.replace("__MAINT__", json.dumps(data("maintenance.json", SAMPLE_MAINT)))
 
 with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
     f.write(STUB + js + TEST)
