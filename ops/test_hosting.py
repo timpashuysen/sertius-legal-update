@@ -165,6 +165,17 @@ class BuildContextTest(unittest.TestCase):
         wf = (hosting.ROOT / ".github" / "workflows" / "hosting.yml").read_text()
         self.assertIn("env.ENV_NAME == 'production' && secrets.RELEASE_APP_KEY || ''", wf)
 
+    def test_a_missing_release_app_is_reported_not_fatal(self):
+        import contextlib
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"RELEASE_APP_ID": "", "RELEASE_APP_KEY": ""}), \
+                mock.patch.object(hosting, "env_settings", lambda env: {"hostname": "", "dns_ready": False, "db_public": False,
+                                  "db_public_cidrs": [], "settings": {}, "rvvb_job": True}), \
+                contextlib.redirect_stdout(out):
+            v = hosting.tofu_vars("production", "i", "l", {}, {}, "")
+        self.assertEqual(v["TF_VAR_release_app_key"], "")
+        self.assertIn("::error title=Tribunal job::", out.getvalue())
+
     def test_the_schema_goes_in_for_the_start_up(self):
         self.assertTrue((self.build("dev") / "db" / "schema.sql").exists())
 
