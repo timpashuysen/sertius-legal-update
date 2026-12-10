@@ -97,6 +97,7 @@ class Client:
             raise ValueError("BEDROCK_REGION must be an EU region, not %r" % self.region)
         self.cap, self.spent, self.calls, self.tokens = cap_usd, 0.0, 0, [0, 0]
         self.transport = transport or (self._bedrock if self.via == "bedrock-eu" else self._post)
+        self.timeout = 180
 
     def available(self):
         if self.transport not in (self._post, self._bedrock):
@@ -106,7 +107,7 @@ class Client:
     def _send(self, req):
         for attempt in range(4):
             try:
-                with urllib.request.urlopen(req(), timeout=180) as r:
+                with urllib.request.urlopen(req(), timeout=self.timeout) as r:
                     return json.loads(r.read())
             except urllib.error.HTTPError as e:
                 if e.code in (429, 500, 502, 503, 529) and attempt < 3:
@@ -140,11 +141,17 @@ class Client:
             return urllib.request.Request(url, data=data, method="POST", headers=h)
         return self._send(req)
 
-    def ask(self, model, system, user, max_tokens=2000):
+    def ask(self, model, system, user, max_tokens=2000, output_config=None):
+        """output_config: optional, e.g. {"effort": "high", "format": {"type": "json_schema", "schema": {...}}}
+        for a reply that is guaranteed to be one JSON object of that shape."""
         if self.spent >= self.cap:
             raise CapReached("spending cap of $%.2f reached" % self.cap)
-        out = self.transport({"model": model, "max_tokens": max_tokens, "system": system,
-                              "messages": [{"role": "user", "content": user}]})
+        payload = {"model": model, "max_tokens": max_tokens, "system": system,
+                   "messages": [{"role": "user", "content": user}]}
+        if output_config:
+            payload["output_config"] = output_config
+        out = self.transport(payload)
+        self.last_stop = out.get("stop_reason")
         u = out.get("usage", {})
         i = u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
         o = u.get("output_tokens", 0)

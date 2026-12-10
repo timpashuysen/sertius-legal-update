@@ -62,6 +62,44 @@ class ReleaseOps(unittest.TestCase):
         self.staging_checked()
         self.assertEqual(len(calls), 1)
 
+    def test_large_change_reviewed_in_parts_without_cutting(self):
+        big = "".join("line %d of the sign-in server\n" % i for i in range(3000))
+        self.dev_change("big", **{"server__auth.py": big, "server__admin.py": big, "pipeline__assess.py": "V=2\n"})
+        sh(self.prod, "fetch", "-q", "origin")
+        rng = "origin/main...origin/staging"
+        parts = R.review_parts(rng, limit=60000)
+        joined = "".join(parts)
+        self.assertGreater(len(parts), 1)
+        self.assertTrue(all(len(p) <= 60000 + 200 for p in parts))
+        for name in ("server/auth.py", "server/admin.py", "pipeline/assess.py", "line 2999 of"):
+            self.assertIn(name, joined)
+        seen = []
+        os.environ["ANTHROPIC_API_KEY"], ask = "test", R.ask_json
+        verdicts = iter(["pass", "block", "concerns", "pass", "pass", "pass"])
+        R.ask_json = lambda llm, cap, model, system, user, schema, effort: seen.append(user) or {
+            "verdict": next(verdicts), "summary": "s%d" % len(seen),
+            "findings": [{"severity": "low" if len(seen) == 1 else "high", "file": "f", "text": "t"}]}
+        old_part, R.REVIEW_PART = R.REVIEW_PART, 60000
+        claude, R.claude = R.claude, lambda: type(sys)("llm")
+        try:
+            out = self._review(rng, [])
+        finally:
+            R.ask_json, R.REVIEW_PART, R.claude = ask, old_part, claude
+            del os.environ["ANTHROPIC_API_KEY"]
+        self.assertEqual(len(seen), len(parts))
+        self.assertEqual((out["verdict"], out["parts"], out["findings"][0]["severity"]), ("block", len(parts), "high"))
+        self.assertIn("Reviewed in %d parts" % len(parts), out["summary"])
+
+    def test_tests_run_without_credentials(self):
+        os.environ.update(ANTHROPIC_API_KEY="k", AWS_SECRET_ACCESS_KEY="a", LLM_ROUTE="bedrock-eu")
+        try:
+            env = R.offline_env()
+        finally:
+            for k in ("ANTHROPIC_API_KEY", "AWS_SECRET_ACCESS_KEY", "LLM_ROUTE"):
+                del os.environ[k]
+        self.assertFalse({"ANTHROPIC_API_KEY", "AWS_SECRET_ACCESS_KEY", "LLM_ROUTE"} & set(env))
+        self.assertIn("PATH", env)
+
     def tearDown(self):
         R.review = self._review
         self.tmp.cleanup()
