@@ -48,10 +48,6 @@
   },
   "recent": [
    {
-    "at": "2026-12-09T20:13:11+00:00",
-    "by": {}
-   },
-   {
     "at": "2026-12-09T21:33:58+00:00",
     "by": {}
    },
@@ -227,13 +223,18 @@
    {
     "at": "2026-12-10T20:11:34+00:00",
     "by": {}
+   },
+   {
+    "at": "2026-12-10T20:24:15+00:00",
+    "by": {}
    }
   ],
   "api": {
    "calls": 0,
    "input_tokens": 0,
    "output_tokens": 0,
-   "usd": 0.0
+   "usd": 0.0,
+   "route": "anthropic"
   },
   "key_present": true,
   "updated": "2026-12-10",
@@ -248,7 +249,8 @@
    "calls": 0,
    "input_tokens": 0,
    "output_tokens": 0,
-   "usd": 0.0
+   "usd": 0.0,
+   "route": "anthropic"
   },
   "updated": "2026-12-10"
  },
