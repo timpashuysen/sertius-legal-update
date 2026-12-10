@@ -1,0 +1,163 @@
+{
+ "_about": "Keys and secrets with their expiry dates, for the operations page (ops/health.py). NAMES, PLACES AND DATES ONLY: never a value, never a key id. expires: date the key stops working; rotate_by: date we chose to replace a key that does not expire; status planned = not created yet. Update the dates here (through dev) after renewing a key.",
+ "warn_days": 30,
+ "red_days": 14,
+ "keys": [
+  {
+   "id": "scaleway-deploy",
+   "name": "Scaleway deploy key (github-deploy)",
+   "where": "GitHub environment scaleway: SCW_ACCESS_KEY, SCW_SECRET_KEY",
+   "expires": "2027-12-10",
+   "what": {
+    "en": "Lets the automatic runs put dev, staging and production on Scaleway.",
+    "nl": "Laat de automatische runs dev, staging en productie op Scaleway zetten.",
+    "fr": "Permet aux exécutions automatiques de déployer dev, staging et production sur Scaleway."
+   },
+   "renew": {
+    "en": "Scaleway console > IAM > API keys > Generate, for application github-deploy and project sertius-legal-update. Paste both values into the GitHub environment scaleway, then delete the old key.",
+    "nl": "Scaleway-console > IAM > API keys > Generate, voor applicatie github-deploy en project sertius-legal-update. Plak beide waarden in de GitHub-omgeving scaleway en verwijder daarna de oude sleutel.",
+    "fr": "Console Scaleway > IAM > API keys > Generate, pour l'application github-deploy et le projet sertius-legal-update. Collez les deux valeurs dans l'environnement GitHub scaleway, puis supprimez l'ancienne clé."
+   },
+   "who": "Tim"
+  },
+  {
+   "id": "anthropic",
+   "name": "Claude API key (ANTHROPIC_API_KEY)",
+   "where": "GitHub repository secret ANTHROPIC_API_KEY",
+   "expires": null,
+   "what": {
+    "en": "Lets the pipeline call Claude directly (the route used until the EU route is live, then the fallback).",
+    "nl": "Laat de pijplijn Claude rechtstreeks aanroepen (de route tot de EU-route live is, daarna de reserve).",
+    "fr": "Permet au pipeline d'appeler Claude directement (la voie utilisée jusqu'à la mise en service de la voie UE, ensuite la voie de secours)."
+   },
+   "renew": {
+    "en": "Claude Console > API keys: create a key in the same workspace, paste it into the repository secret, wait for one good run, then disable the old key.",
+    "nl": "Claude Console > API keys: maak een sleutel in dezelfde workspace, plak hem in het repository-secret, wacht op één geslaagde ronde en schakel dan de oude sleutel uit.",
+    "fr": "Claude Console > API keys : créez une clé dans le même espace de travail, collez-la dans le secret du dépôt, attendez une collecte réussie, puis désactivez l'ancienne clé."
+   },
+   "who": "Tim"
+  },
+  {
+   "id": "release-app",
+   "name": "Release app private key (RELEASE_APP_KEY)",
+   "where": "GitHub repository secret RELEASE_APP_KEY (GitHub App 6155180)",
+   "expires": null,
+   "what": {
+    "en": "Lets the release page promote and roll back, including changes to the automatic runs.",
+    "nl": "Laat de releasepagina promoveren en terugdraaien, ook wijzigingen aan de automatische runs.",
+    "fr": "Permet à la page des versions de promouvoir et de revenir en arrière, y compris les changements aux exécutions automatiques."
+   },
+   "renew": {
+    "en": "GitHub > Settings > Developer settings > GitHub Apps > the release app > Generate a private key. Paste it into RELEASE_APP_KEY, then delete the old key on the same page.",
+    "nl": "GitHub > Settings > Developer settings > GitHub Apps > de release-app > Generate a private key. Plak die in RELEASE_APP_KEY en verwijder daarna de oude sleutel op dezelfde pagina.",
+    "fr": "GitHub > Settings > Developer settings > GitHub Apps > l'application de mise en production > Generate a private key. Collez-la dans RELEASE_APP_KEY, puis supprimez l'ancienne clé sur la même page."
+   },
+   "who": "Tim"
+  },
+  {
+   "id": "aws-bedrock",
+   "name": "AWS access key (github-bedrock)",
+   "status": "planned",
+   "where": "GitHub repository secrets AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY",
+   "expires": null,
+   "rotate_every_days": 90,
+   "what": {
+    "en": "Lets the pipeline call Claude in the EU through Amazon Bedrock.",
+    "nl": "Laat de pijplijn Claude in de EU aanroepen via Amazon Bedrock.",
+    "fr": "Permet au pipeline d'appeler Claude dans l'UE via Amazon Bedrock."
+   },
+   "renew": {
+    "en": "AWS console > IAM > Users > github-bedrock > Security credentials: create a second key, paste both values into the two GitHub secrets, wait for one good run, then deactivate and delete the old key.",
+    "nl": "AWS-console > IAM > Users > github-bedrock > Security credentials: maak een tweede sleutel, plak beide waarden in de twee GitHub-secrets, wacht op één geslaagde ronde en deactiveer en verwijder dan de oude sleutel.",
+    "fr": "Console AWS > IAM > Users > github-bedrock > Security credentials : créez une deuxième clé, collez les deux valeurs dans les deux secrets GitHub, attendez une collecte réussie, puis désactivez et supprimez l'ancienne clé."
+   },
+   "who": "Tim"
+  },
+  {
+   "id": "microsoft-signin",
+   "name": "Microsoft sign-in secret (SX_MICROSOFT_CLIENT_SECRET)",
+   "status": "planned",
+   "warn_days": 42,
+   "where": "Scaleway Secret Manager, staging and production",
+   "expires": null,
+   "what": {
+    "en": "Lets the app sign people in with Microsoft.",
+    "nl": "Laat de app mensen aanmelden met Microsoft.",
+    "fr": "Permet à l'application de connecter les personnes avec Microsoft."
+   },
+   "renew": {
+    "en": "Entra admin center > App registrations > our app > Certificates & secrets > New client secret. Put it in the secret store, redeploy, then delete the old secret.",
+    "nl": "Entra-beheercentrum > App registrations > onze app > Certificates & secrets > New client secret. Zet het in de geheimenkluis, opnieuw uitrollen en verwijder dan het oude geheim.",
+    "fr": "Centre d'administration Entra > App registrations > notre application > Certificates & secrets > New client secret. Placez-le dans le coffre de secrets, redéployez, puis supprimez l'ancien secret."
+   },
+   "who": "Tim"
+  },
+  {
+   "id": "google-signin",
+   "name": "Google sign-in secret (SX_GOOGLE_CLIENT_SECRET)",
+   "status": "planned",
+   "rotate_every_days": 365,
+   "where": "Scaleway Secret Manager, staging and production",
+   "expires": null,
+   "what": {
+    "en": "Lets the app sign people in with Google.",
+    "nl": "Laat de app mensen aanmelden met Google.",
+    "fr": "Permet à l'application de connecter les personnes avec Google."
+   },
+   "renew": {
+    "en": "Google Auth Platform > Clients > our client > add secret. Put it in the secret store, redeploy, then disable the old secret.",
+    "nl": "Google Auth Platform > Clients > onze client > add secret. Zet het in de geheimenkluis, opnieuw uitrollen en schakel dan het oude geheim uit.",
+    "fr": "Google Auth Platform > Clients > notre client > add secret. Placez-le dans le coffre de secrets, redéployez, puis désactivez l'ancien secret."
+   },
+   "who": {
+    "en": "the owner of the Google project",
+    "nl": "de eigenaar van het Google-project",
+    "fr": "le propriétaire du projet Google"
+   }
+  },
+  {
+   "id": "session-key",
+   "name": "Sign-in session key (SX_SECRET)",
+   "status": "planned",
+   "where": "Scaleway Secret Manager, one per environment",
+   "expires": null,
+   "what": {
+    "en": "Protects a sign-in while it is in progress.",
+    "nl": "Beschermt een aanmelding terwijl die bezig is.",
+    "fr": "Protège une connexion en cours."
+   },
+   "renew": {
+    "en": "Replace it in the infrastructure settings and redeploy. Only sign-ins in progress at that moment have to start again.",
+    "nl": "Vervang hem in de infrastructuurinstellingen en rol opnieuw uit. Alleen aanmeldingen die op dat moment bezig zijn, moeten opnieuw.",
+    "fr": "Remplacez-la dans les réglages d'infrastructure et redéployez. Seules les connexions en cours à ce moment doivent recommencer."
+   },
+   "who": {
+    "en": "a superuser with host access",
+    "nl": "een superuser met toegang tot de hosting",
+    "fr": "un superutilisateur ayant accès à l'hébergement"
+   }
+  },
+  {
+   "id": "database-passwords",
+   "name": "Database passwords",
+   "status": "planned",
+   "where": "Scaleway Secret Manager (inside DATABASE_URL), one per environment",
+   "expires": null,
+   "what": {
+    "en": "The app's login to its database.",
+    "nl": "De aanmelding van de app bij zijn databank.",
+    "fr": "La connexion de l'application à sa base de données."
+   },
+   "renew": {
+    "en": "Replace the password in the infrastructure settings and redeploy.",
+    "nl": "Vervang het wachtwoord in de infrastructuurinstellingen en rol opnieuw uit.",
+    "fr": "Remplacez le mot de passe dans les réglages d'infrastructure et redéployez."
+   },
+   "who": {
+    "en": "a superuser with host access",
+    "nl": "een superuser met toegang tot de hosting",
+    "fr": "un superutilisateur ayant accès à l'hébergement"
+   }
+  }
+ ]
+}
