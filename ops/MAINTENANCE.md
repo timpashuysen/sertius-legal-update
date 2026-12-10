@@ -1,7 +1,7 @@
 # Software maintenance and security
 
 Everything the app is built on is checked automatically. Nobody needs to open GitHub: the result is a
-line on the status page (`#status`, "Software and security"), in `data/maintenance.json`, and as the
+light on the public status page (`#status`, "Software and security", a general line only: no package names or counts, so the public page never advertises an open hole), the detail in `data/maintenance.json`, and as the
 "updates" signal on the operations page (`ops/report_signal.py`, when present).
 
 ## What runs
