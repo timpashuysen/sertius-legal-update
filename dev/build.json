@@ -1,9 +1,9 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "f2a359774042dd5444c1418f37d240420b3d3b61",
- "short": "f2a3597",
- "built_at": "2026-12-10T19:22:21Z",
+ "sha": "500574567243764ff32e6fd36582435186f35e13",
+ "short": "5005745",
+ "built_at": "2026-12-10T19:38:06Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
@@ -12,10 +12,45 @@
   "security": "passed",
   "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48626851021",
- "base": "4a9e1c53675bb9563b8645e43a72e539e1f59b92",
- "merge_base": "4a9e1c53675bb9563b8645e43a72e539e1f59b92",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48629320212",
+ "base": "50c2bdae9debfbb980d8df62f5520102a3584eb2",
+ "merge_base": "ce62673bd200fd7d39a29f37840573086d7be13c",
  "commits": [
+  {
+   "sha": "500574567243764ff32e6fd36582435186f35e13",
+   "short": "5005745",
+   "message": "Spending page: staff footer with the pages this person may open (#22)",
+   "author": "timpashuysen",
+   "date": "2026-12-10T20:32:20+01:00"
+  },
+  {
+   "sha": "572a6b99bc1c27196c64135b554ced0e1602ae7d",
+   "short": "572a6b9",
+   "message": "Operations page on the app server: /staff/ops/ops.js and health.json",
+   "author": "Claude",
+   "date": "2026-12-10T19:27:39Z"
+  },
+  {
+   "sha": "849170d825dd604fd68c6510308bfe5323dfb8bf",
+   "short": "849170d",
+   "message": "Footer links to staff pages, shown only to those who may open them",
+   "author": "Claude",
+   "date": "2026-12-10T19:25:37Z"
+  },
+  {
+   "sha": "1c1ba5b5cb612292cd45b120b67105e88a3fb3cb",
+   "short": "1c1ba5b",
+   "message": "Hosting docs: two-job deploy, database accounts, closed public endpoint",
+   "author": "Claude",
+   "date": "2026-12-10T19:23:54Z"
+  },
+  {
+   "sha": "0134950eae2aadb51016b998748544d8f1e95f3e",
+   "short": "0134950",
+   "message": "Hosting: build without the key, least-privilege database accounts, closed DB endpoint by default",
+   "author": "t",
+   "date": "2026-12-10T19:21:56Z"
+  },
   {
    "sha": "f3f481cd8c57e281e2862308e8aecf8a61ceb2e1",
    "short": "f3f481c",
@@ -122,32 +157,11 @@
    "date": "2026-12-10T17:10:30Z"
   },
   {
-   "sha": "3cda665d4e41f94b284ee26b55ba978b6fa51b41",
-   "short": "3cda665",
-   "message": "Two-superuser check, emergency procedure, personal data export, erasure and retention",
-   "author": "Claude",
-   "date": "2026-12-10T17:09:47Z"
-  },
-  {
    "sha": "a632b81e357477d874720f3deebbad93b25649b4",
    "short": "a632b81",
    "message": "Add software update and security checks",
    "author": "Claude",
    "date": "2026-12-10T17:07:20Z"
-  },
-  {
-   "sha": "5d32474f1514dc43bece6f02921b2a9ecef1f4ca",
-   "short": "5d32474",
-   "message": "Admin page, security review fixes",
-   "author": "Claude",
-   "date": "2026-12-10T16:57:32Z"
-  },
-  {
-   "sha": "35bc57149a8b4644d8494324e47170b6a5520fb0",
-   "short": "35bc571",
-   "message": "Add sign-in (Microsoft, Google, Apple), five roles and user and customer management",
-   "author": "Claude",
-   "date": "2026-12-10T16:47:19Z"
   }
  ],
  "files": [
@@ -160,11 +174,19 @@
    "status": "A"
   },
   {
+   "path": ".github/workflows/backup.yml",
+   "status": "A"
+  },
+  {
    "path": ".github/workflows/codeql.yml",
    "status": "A"
   },
   {
    "path": ".github/workflows/collect.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/heartbeat.yml",
    "status": "M"
   },
   {
@@ -177,7 +199,7 @@
   },
   {
    "path": ".github/workflows/monitor.yml",
-   "status": "M"
+   "status": "A"
   },
   {
    "path": ".github/workflows/pr-checks.yml",
@@ -196,10 +218,6 @@
    "status": "M"
   },
   {
-   "path": ".gitignore",
-   "status": "M"
-  },
-  {
    "path": "CLAUDE.md",
    "status": "M"
   },
@@ -208,12 +226,44 @@
    "status": "M"
   },
   {
-   "path": "db/schema.sql",
+   "path": "db/README.md",
    "status": "M"
+  },
+  {
+   "path": "db/backup.py",
+   "status": "A"
+  },
+  {
+   "path": "db/load.py",
+   "status": "M"
+  },
+  {
+   "path": "db/records.py",
+   "status": "A"
+  },
+  {
+   "path": "db/restore.py",
+   "status": "A"
+  },
+  {
+   "path": "db/schema_pipeline.sql",
+   "status": "A"
+  },
+  {
+   "path": "db/test_backup.py",
+   "status": "A"
   },
   {
    "path": "db/test_db.py",
    "status": "M"
+  },
+  {
+   "path": "db/test_migration.py",
+   "status": "A"
+  },
+  {
+   "path": "db/test_restore.py",
+   "status": "A"
   },
   {
    "path": "index.html",
@@ -241,7 +291,11 @@
   },
   {
    "path": "ops.html",
-   "status": "M"
+   "status": "A"
+  },
+  {
+   "path": "ops.js",
+   "status": "A"
   },
   {
    "path": "ops/HOSTING.md",
@@ -253,7 +307,7 @@
   },
   {
    "path": "ops/OPS.md",
-   "status": "M"
+   "status": "A"
   },
   {
    "path": "ops/RELEASE.md",
@@ -265,7 +319,7 @@
   },
   {
    "path": "ops/health.py",
-   "status": "M"
+   "status": "A"
   },
   {
    "path": "ops/hosting.py",
@@ -280,12 +334,20 @@
    "status": "A"
   },
   {
+   "path": "ops/monitor.json",
+   "status": "A"
+  },
+  {
    "path": "ops/release.py",
    "status": "M"
   },
   {
+   "path": "ops/report_signal.py",
+   "status": "A"
+  },
+  {
    "path": "ops/test_health.py",
-   "status": "M"
+   "status": "A"
   },
   {
    "path": "ops/test_hosting.py",
@@ -297,10 +359,6 @@
   },
   {
    "path": "pipeline/assess.py",
-   "status": "M"
-  },
-  {
-   "path": "pipeline/collect.py",
    "status": "M"
   },
   {
@@ -321,31 +379,23 @@
   },
   {
    "path": "server/.env.example",
-   "status": "A"
+   "status": "M"
   },
   {
    "path": "server/Dockerfile",
-   "status": "A"
-  },
-  {
-   "path": "server/EMERGENCY.md",
-   "status": "A"
+   "status": "M"
   },
   {
    "path": "server/README.md",
-   "status": "A"
-  },
-  {
-   "path": "server/admin.py",
-   "status": "A"
+   "status": "M"
   },
   {
    "path": "server/app.py",
-   "status": "A"
+   "status": "M"
   },
   {
    "path": "server/auth.py",
-   "status": "A"
+   "status": "M"
   },
   {
    "path": "server/billing.json",
@@ -356,32 +406,24 @@
    "status": "A"
   },
   {
-   "path": "server/config.py",
-   "status": "A"
-  },
-  {
-   "path": "server/emergency.py",
-   "status": "A"
-  },
-  {
    "path": "server/init_db.py",
    "status": "A"
   },
   {
-   "path": "server/privacy.py",
+   "path": "server/ops.py",
    "status": "A"
   },
   {
-   "path": "server/providers.py",
-   "status": "A"
+   "path": "server/release.py",
+   "status": "M"
   },
   {
    "path": "server/requirements.txt",
-   "status": "A"
+   "status": "M"
   },
   {
    "path": "server/roles.py",
-   "status": "A"
+   "status": "M"
   },
   {
    "path": "server/spending.py",
@@ -389,11 +431,11 @@
   },
   {
    "path": "server/static/admin.html",
-   "status": "A"
+   "status": "M"
   },
   {
    "path": "server/static/admin.js",
-   "status": "A"
+   "status": "M"
   },
   {
    "path": "server/static/icon.html",
@@ -408,11 +450,15 @@
    "status": "A"
   },
   {
-   "path": "server/store.py",
+   "path": "server/static/stafflinks.js",
    "status": "A"
   },
   {
    "path": "server/test_admin.py",
+   "status": "M"
+  },
+  {
+   "path": "server/test_ops.py",
    "status": "A"
   },
   {
@@ -421,7 +467,7 @@
   },
   {
    "path": "server/test_server.py",
-   "status": "A"
+   "status": "M"
   },
   {
    "path": "server/test_spending.py",
@@ -429,7 +475,7 @@
   },
   {
    "path": "server/texts.py",
-   "status": "A"
+   "status": "M"
   },
   {
    "path": "site/app.js",
@@ -464,6 +510,10 @@
    "status": "A"
   },
   {
+   "path": "site/test_ops.py",
+   "status": "A"
+  },
+  {
    "path": "site/test_site.py",
    "status": "M"
   },
@@ -474,58 +524,79 @@
  ],
  "review": {
   "verdict": "concerns",
-  "summary": "This is a very large change that adds Scaleway hosting, sign-in and roles, a spending page, update automation and an icon. It holds no secrets and does not look likely to break the current GitHub Pages site or the pipeline. There are several security and reliability points worth a look before promoting; none is clearly blocking, but much of the security-critical server code was cut off and could not be reviewed.",
+  "summary": "Reviewed in 2 parts. Part 1: This part adds hosting on Scaleway, backups, an operations page, automatic software update checks and a fuller database copy of the pipeline's files. The key-handling design is careful: the Scaleway key never sits where untested code runs, secrets are masked, and the database stays private by default. A few smaller bugs are worth fixing: backup restore tests could raise false alarms, one workflow name probably does not match, and two page scripts do needless repeat work. None of these block promotion. Part 2: This part adds the staff spending and operations pages, footer links to staff pages, the Bedrock EU route for Claude, a database setup step at server start and the page icon. Access checks are consistent, no secrets are exposed, and the costly billing reads are cached, so nothing here blocks promotion. The main issue is that the server image built by this Dockerfile does not include the operations page files, so that page would show 'not found' in production; there are also a few smaller points.",
   "findings": [
    {
     "severity": "medium",
+    "file": "db/backup.py",
+    "text": "The backup opens its connection in psycopg's default mode, which has already started a transaction. The later \"begin isolation level repeatable read read only\" is then ignored with a warning, so the transaction runs at read committed. The row counts saved in the manifest are therefore not taken from the snapshot that pg_dump uses. If anything writes during the backup (a collection run, the web server), the monthly restore test will see different counts and turn the backups light red without cause. Fix: connect with autocommit=True before issuing BEGIN, or set con.isolation_level and con.read_only before the first query."
+   },
+   {
+    "severity": "medium",
+    "file": "server/Dockerfile",
+    "text": "The image copies index.html, compliance.html, release.html and release.js but not ops.html or ops.js. /staff/ops/ and /staff/ops/ops.js read both from SX_SITE_DIR (/app), so they would return 404 on the app server, while the footer link to Operations is still shown to admins. The tests write their own ops.html into a temp directory, so they do not catch this. Add ops.html and ops.js to the COPY line, unless ops/hosting.py adds them separately."
+   },
+   {
+    "severity": "medium",
+    "file": "pipeline/llm.py",
+    "text": "bedrock_model() builds the Bedrock id by putting 'eu.anthropic.' in front of the Anthropic API name (e.g. eu.anthropic.claude-sonnet-5-5). Bedrock inference profile ids usually carry a date and version suffix (…-YYYYMMDD-v1:0), so every call may fail with an invalid-model error when LLM_ROUTE=bedrock-eu is switched on. The default route is unaffected. Confirm the real profile ids with `python pipeline/llm.py` before switching, or keep an explicit mapping table."
+   },
+   {
+    "severity": "low",
+    "file": "db/backup.py",
+    "text": "pg_dump receives the full DATABASE_URL, password included, as a command-line argument (--dbname). That makes the password visible in the runner's process list. Passing it through the PGPASSWORD or PGDATABASE environment variables would keep it out of argv."
+   },
+   {
+    "severity": "low",
+    "file": ".github/workflows/monitor.yml",
+    "text": "Workflow names disagree: monitor.yml listens for a workflow called \"Staging checks and preview\", while hosting.yml listens for \"Dev and staging checks and preview\". At most one of them matches staging.yml's real name. If hosting.yml is the wrong one, dev and staging are never deployed after their checks. If monitor.yml is wrong, the operations page only updates on its 30-minute timer after staging builds."
+   },
+   {
+    "severity": "low",
+    "file": "ops.js",
+    "text": "The Reload button handler contains a pasted copy of the staff-footer loader. Each click on Reload adds another <script src=\"/staff/links.js\"> to the page, so the staff footer script runs again every time. The duplicated lines should be removed from the click handler."
+   },
+   {
+    "severity": "low",
+    "file": "index.html",
+    "text": "staffLinks() is called from chrome(), which runs on every render (each route change and each language switch). On the app server this sends a new /api/me/links request each time. It is harmless but chatty; fetching once and re-rendering only on language change would be enough."
+   },
+   {
+    "severity": "low",
     "file": ".github/workflows/hosting.yml",
-    "text": "The dev and staging deploy builds the dev/staging branch's Dockerfile and starts the image on a runner whose job holds the Scaleway deploy key (broad FullAccess rights on the project). The comment says that code 'never runs on a machine that holds the key', but it does run there in Docker. It is isolated from the key only if hosting.py never passes host env, mounts, the docker socket or --network host. Verify this, or build and smoke-test the image in a separate job without the key."
-   },
-   {
-    "severity": "medium",
-    "file": ".github/workflows/maintenance.yml",
-    "text": "Minor and patch Dependabot updates are auto-merged into dev with the release app token, which can also change workflow files. After the dev checks they are auto-deployed to the dev Scaleway environment. A compromised minor release of a package or Action reaches dev, and a keyed build runner, with no human in the loop. Consider excluding workflow and Action updates from auto-merge, or pinning Actions to commit SHAs."
-   },
-   {
-    "severity": "medium",
-    "file": ".github/workflows/promote.yml",
-    "text": "Production is deployed to Scaleway from promote.yml and rollback.yml outside the 'scaleway-production' concurrency group used by hosting.yml. hosting.yml also deploys production after every collection run. A release and a collection deploy can therefore run at the same time. The OpenTofu lock makes one fail rather than queue, and the later one may overwrite the image that was just released or rolled back."
-   },
-   {
-    "severity": "medium",
-    "file": "infra/scaleway/main.tf",
-    "text": "The web server connects with sx_app, an instance admin user (is_admin = true), so any SQL injection or server bug gets full database rights. The commented default db_public_cidrs is 0.0.0.0/0. It is off today, but switching db_public on would expose an admin account to the whole internet. Plan a least-privilege runtime role and a narrower allowlist before enabling."
+    "text": "After every successful collection run (roughly every two hours), the build job builds, smoke-tests and uploads a production image, even while no Scaleway key exists and the deploy job can only say \"no key yet\". This uses Actions minutes and artifact storage for nothing until hosting starts. Consider skipping the build when the key is absent, for example with a cheap pre-check job in the scaleway environment that exposes only whether the key exists."
    },
    {
     "severity": "low",
-    "file": "server/auth.py",
-    "text": "auth.py, admin.py, emergency.py, privacy.py, billing.py and admin.js (sessions, OAuth callbacks, role checks, emergency links, admin HTML rendering) are cut from the diff and could not be reviewed. This is the highest-risk new code and deserves a dedicated look before it is exposed on a public container."
+    "file": "db/test_db.py",
+    "text": "test_db.py now also runs test_migration.py, which creates and drops a scratch database and loads all the data twice. It also runs test_restore.py. This makes every collection run's database step noticeably longer. It also needs CREATE DATABASE rights, so test_db.py can no longer be pointed at a hosted database where those rights are missing."
    },
    {
     "severity": "low",
-    "file": "infra/scaleway/main.tf",
-    "text": "SX_INIT_SCHEMA=1 with max_scale up to 5 means several instances may run the schema migrations, including the role-conversion DO block and constraint changes, at the same time on cold start. This can cause start-up errors or lock waits."
+    "file": "site/app.js",
+    "text": "staffLinks() is called from chrome(), which runs on every render (every route change, filter or page change). Each call is a fresh no-store fetch to /api/me/links. Fetching once per language change would avoid a stream of needless requests to the app server."
    },
    {
     "severity": "low",
-    "file": "ops/keys.json",
-    "text": "The public repository and ops page now list every key, where it is stored, who renews it and when it expires. No values are included, but this hands an attacker an inventory and a timing map. Consider moving it behind /staff/ sooner."
+    "file": "server/static/spending.js",
+    "text": "Switching language on the spending page redraws the page but does not call window.sxStaffLinks, so the staff footer stays in the previous language (admin.js does call it). The page also stores its language under 'slu-lang' while the admin page uses 'sx_lang', so the chosen language does not carry over between the two staff pages."
    },
    {
     "severity": "low",
-    "file": ".github/workflows/collect.yml",
-    "text": "The explicit psycopg install was removed in favour of pipeline/requirements.txt. If that file does not pin psycopg, the database load step silently fails, because it is continue-on-error. Confirm that psycopg is listed."
+    "file": "pipeline/llm.py",
+    "text": "Cache-read and cache-creation tokens are added to input tokens at full input price. This errs on the safe side for the spending cap, but it overstates the 'estimated' Claude cost shown on the spending page if prompt caching is ever used."
    }
   ],
+  "parts": 2,
   "model": "claude-opus-5-5",
-  "at": "2026-12-10T19:22:10Z"
+  "at": "2026-12-10T19:37:54Z"
  },
  "notes": {
-  "technical": "- Hosting: new `infra/scaleway/` (OpenTofu) and `ops/hosting.py` define dev, staging and production on Scaleway Paris, each with its own container, private database and secrets. Deploys run from `hosting.yml`, `promote.yml` and `rollback.yml`. Nothing deploys until the Scaleway key is added to the GitHub environment `scaleway` (main only), so every step currently says so and does nothing. Follow-up: Scaleway account, key, DNS under sertius.be.\n- Hosting safety: dev and staging code is only built into an image and never runs on a machine holding the key. Release checks the Scaleway server separately and rolls back only Scaleway if it fails. setup-opentofu is pinned to a commit, the Scaleway provider is matched to 2.94.1 (public database endpoint is now a load_balancer block), and logs show only counts of secrets.\n- New `server/` web app: sign-in with Microsoft, Google and Apple, five roles (superuser, admin, sertius, customer, site), user and customer admin page, emergency sign-in procedure, personal data export, erasure and retention. Schema change in `db/schema.sql`: person roles change from external/internal/legal to the new five, with an automatic migration of old rows. Risk: run the migration against a copy first. Keep two superusers.\n- New staff pages: `/staff/spending/` (cost per platform per month, month to date; read-only billing keys only in production's secret store, no Anthropic Admin key on the web server) and the release page at `/staff/release/`, now included in the server image. Operations page now lists keys and passwords with expiry dates (`ops/keys.json`, `ops/health.py`); a key without renewal steps or name no longer crashes it.\n- Pipeline: Claude can run through Amazon Bedrock EU profiles, selected by repository variable `LLM_ROUTE` (`anthropic` default, `bedrock-eu`). Bedrock needs secrets `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`; processing stays in the EU, about 10% dearer. No automatic fallback between routes. Follow-up: set the variable and secrets before switching.\n- Maintenance: new twice-daily `maintenance.yml` and `ops/maintenance.py` check vulnerabilities, versions, end of support and the image, and write `data/maintenance.json`. Dependabot proposals go to dev; minor and patch ones are merged automatically when checks pass. Also new: `pr-checks.yml` (tests on every pull request, high CVEs block merging) and CodeQL scanning. Package versions now live in `pipeline/requirements.txt`; python-multipart upgraded to 0.0.34 to clear three high CVEs.\n- Every page (site, compliance, ops) gets the Sertius nine-dot symbol as icon, embedded in the HTML via `site/icon.py` and `site/head.html`.\n- Tests: new tests for server, spending, hosting, maintenance, icon and LLM routes; the release test's auth stub no longer leaks into other server tests.",
+  "technical": "- Hosting on Scaleway Paris defined as code (infra/scaleway, ops/hosting.py, hosting.yml, scaleway-deploy action): dev, staging, production, each with its own container, database and secrets. Build job has no secrets; deploy job (environment `scaleway`, main only) pushes the image, applies, health-checks and rolls back on failure. Does nothing until SCW_ACCESS_KEY, SCW_SECRET_KEY and SCW_PROJECT_ID exist. Follow-up: Scaleway account, key, DNS under sertius.be.\n- Database: schema_pipeline.sql, load.py, restore.py and records.py now keep everything from data/ in PostgreSQL and rebuild it without loss. SX_ENV names the environment and a load with a different name is refused. Backups (db/backup.py, backup.yml): daily dump, 14 kept plus monthly, monthly restore test. Risk: dumps will hold personal data, so keep the bucket private, in the EU, at another provider. Needs BACKUP_S3_* secrets and DATABASE_URL.\n- Operations page (ops.html, ops.js, ops/health.py, monitor.yml): traffic lights for site, collection runs, sources, Claude costs, releases, updates, backups and key expiry (ops/keys.json). Results go to branch ops-state, and red lights open and close GitHub issues with a mail to the owner. Follow-up: SMTP and ALERT_* secrets for mail.\n- Software maintenance (maintenance.yml, dependabot.yml, codeql.yml, pr-checks.yml, ops/maintenance.py): Dependabot proposals go to dev only; passing minor and patch updates are merged into dev automatically, majors and base images wait for a person. Vulnerability gate on PRs, CodeQL, Trivy image scan, results in data/maintenance.json. python-multipart raised to 0.0.34 (three high CVEs in 0.0.20). Package versions now live in pipeline/requirements.txt.\n- Claude can run through Amazon Bedrock EU profiles, selected with the LLM_ROUTE variable (default anthropic; about 10% dearer on bedrock-eu). Needs AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and optionally BEDROCK_REGION. No automatic fallback. collect, promote, rollback and staging workflows pass the new variables.\n- Web server: new staff spending page /staff/spending/ (server/spending.py, billing.py) showing cost per platform per month. Only the read-only billing keys in production's secret store are used and the Anthropic Admin key is not on the web server. Also new: staff operations page at /staff/ops/ and the release page at /staff/release/ now included in the image, plus a staff footer (stafflinks.js) with only the pages the person may open. Keys light no longer crashes on a key without renewal steps or name.\n- Site: Sertius nine-dot icon added to every page (site/icon.py, head.html, embedded in compliance.html and others). Run with site build --check to confirm all pages carry it.\n- Hosting follow-up: the OpenTofu provider is matched to Scaleway 2.94.1 (public DB endpoint as load_balancer block). The DB endpoint is closed by default, database accounts are least-privilege, and the setup-opentofu action is pinned to a commit. test_release's auth stub no longer leaks into other server tests.",
   "customer": {
-   "en": "- Every page of the Sertius Legal Update now shows the Sertius nine-dot symbol as its browser tab icon.\n- Sertius staff: a new Spending page shows the cost per platform per month and this month so far.\n- Sertius staff: the Operations page now lists keys and passwords with their expiry dates, so renewals are not missed.",
-   "nl": "- Elke pagina van de Sertius Legal Update toont nu het negenpuntensymbool van Sertius als icoon in het browsertabblad.\n- Voor Sertius-medewerkers: een nieuwe pagina Uitgaven toont de kosten per platform per maand en de maand tot nu toe.\n- Voor Sertius-medewerkers: de pagina Operaties toont nu sleutels en wachtwoorden met hun vervaldatum, zodat verlengingen niet vergeten worden.",
-   "fr": "- Chaque page de la Sertius Legal Update affiche désormais le symbole à neuf points de Sertius comme icône dans l'onglet du navigateur.\n- Pour le personnel de Sertius : une nouvelle page Dépenses indique les coûts par plateforme et par mois, ainsi que le mois en cours.\n- Pour le personnel de Sertius : la page Opérations répertorie désormais les clés et mots de passe avec leur date d'expiration, afin de ne pas manquer un renouvellement."
+   "en": "- New icon: the Sertius nine-dot symbol now shows as the page icon on every page.\n- New staff pages (for people with access): a spending page with cost per platform per month and this month so far, and an operations page with keys and passwords and their expiry dates.\n- Staff now see a footer with links to the staff pages they are allowed to open, and only those.",
+   "nl": "- Nieuw icoon: het negenpuntssymbool van Sertius staat nu als paginapictogram op elke pagina.\n- Nieuwe pagina's voor medewerkers (met toegang): een uitgavenpagina met de kosten per platform per maand en deze maand tot nu toe, en een operatiepagina met sleutels en wachtwoorden en hun vervaldatums.\n- Medewerkers zien nu onderaan links naar de medewerkerspagina's die ze mogen openen, en alleen die.",
+   "fr": "- Nouvelle icône : le symbole à neuf points de Sertius s'affiche désormais comme icône de page sur chaque page.\n- Nouvelles pages pour le personnel (avec accès) : une page des dépenses avec le coût par plateforme et par mois et le mois en cours, et une page d'exploitation avec les clés et mots de passe et leurs dates d'expiration.\n- Le personnel voit maintenant en bas de page des liens vers les pages du personnel qu'il peut ouvrir, et uniquement celles-ci."
   },
   "model": "claude-sonnet-5-5"
  }
