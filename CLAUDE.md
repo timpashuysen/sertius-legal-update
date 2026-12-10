@@ -69,7 +69,7 @@ python -m unittest discover -s pipeline -p "test_*.py"
 
 ## Database
 
-Built inside every run from the data files, checked (`db/test_db.py`), exported to `data/compliance/*.csv`, and dumped as a run artifact kept 90 days. Nothing persists between runs and it holds no personal data. Subscribers, sites and review need a hosted database; setting the secret `DATABASE_URL` makes the workflow load one. Locally: PostgreSQL 16, `pip install "psycopg[binary]"`, then `db/load.py` and `db/test_db.py`.
+Built inside every run from the data files, checked (`db/test_db.py`), exported to `data/compliance/*.csv`, and dumped as a run artifact kept 90 days. Nothing persists between runs yet and it holds no personal data. Since 10 December 2026 it holds everything the pipeline keeps in `data/` (bookmarks, court indexes, every collected record and text, run status history), so `db/restore.py` can rebuild `data/` from it; every run checks that without loss. Backups and monthly restore tests: `db/backup.py`, `.github/workflows/backup.yml`. One database per environment, named by `SX_ENV`. Subscribers, sites and review need a hosted database; setting the secret `DATABASE_URL` makes the workflow load one. Locally: PostgreSQL 16, `pip install "psycopg[binary]"`, then `db/load.py` and `db/test_db.py`.
 
 The schema already has customer > site > activity with descriptions, a per-site verdict table, editions with legal review, handpicked items and an editorial piece. The step that fills the per-site verdicts does not exist yet.
 

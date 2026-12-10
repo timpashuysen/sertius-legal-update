@@ -1,0 +1,64 @@
+name: Backups
+# Daily dump of the hosted database, and on the first of each month (or when ticked) a test restore of the
+# newest dump into a throwaway PostgreSQL in this run. Never touches the hosted database beyond reading it.
+# Until the secret DATABASE_URL exists there is nothing to back up: the run only reports that.
+# Dumps go to S3-compatible storage (secrets BACKUP_S3_BUCKET, BACKUP_S3_ENDPOINT, BACKUP_S3_REGION,
+# BACKUP_S3_KEY, BACKUP_S3_SECRET). See db/backup.py.
+on:
+  schedule:
+    - cron: "40 2 * * *"
+  workflow_dispatch:
+    inputs:
+      restore_test:
+        description: "restore test"
+        type: boolean
+        default: false
+permissions:
+  contents: write          # ops/signal.py writes the operations light to the ops-state branch
+concurrency:
+  group: backup
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      HAS_DB: ${{ secrets.DATABASE_URL != '' }}
+      SX_ENV: production
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+      BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+      BACKUP_S3_REGION: ${{ secrets.BACKUP_S3_REGION }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET }}
+      RESTORE_TEST_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q "psycopg[binary]==3.2.*" boto3
+          # pg_dump must be at least the server's version; the runner image ships PostgreSQL 16 tools
+          pg_dump --version
+      - name: Report that there is no hosted database yet
+        if: env.HAS_DB != 'true'
+        run: python db/backup.py not-hosted
+      - name: Back up
+        if: env.HAS_DB == 'true'
+        run: python db/backup.py backup
+      - name: Restore test (first of the month, or when ticked)
+        if: env.HAS_DB == 'true' && always()
+        run: |
+          if [ "${{ inputs.restore_test }}" = "true" ] || [ "$(date -u +%d)" = "01" ]; then
+            python db/backup.py restore-test
+          else
+            echo "not the first of the month"
+          fi

@@ -125,5 +125,15 @@ with psycopg.connect(url) as con, con.cursor() as cur:
           one("with x as (insert into edition (frequency, period_start, period_end) values ('weekly','2026-11-23','2026-11-29') returning id) select count(*) from x") == 1)
     con.rollback()
 
+# The database holds everything the pipeline keeps in files, loads again without duplicating, and backups
+# work: the checks of db/schema_pipeline.sql and db/backup.py, run here so every workflow that runs this file
+# runs them too.
+import pathlib, subprocess  # noqa: E402
+for extra_check in ("test_restore.py", "test_migration.py", "test_backup.py"):
+    r = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / extra_check)], capture_output=True, text=True)
+    lines = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.startswith(("ok ", "FAIL", "Ran ", "OK", "FAILED"))]
+    print("\n".join(lines))
+    check(extra_check + " passed", r.returncode == 0)
+
 print("ALL OK" if ok else "FAILURES")
 sys.exit(0 if ok else 1)
