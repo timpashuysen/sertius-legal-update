@@ -58,6 +58,10 @@ jobs:
           FROM: ${{ inputs.from }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          LLM_ROUTE: ${{ vars.LLM_ROUTE }}
+          BEDROCK_REGION: ${{ vars.BEDROCK_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           BY: ${{ inputs.by }}
           NOTE: ${{ inputs.note }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -159,6 +163,10 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          LLM_ROUTE: ${{ vars.LLM_ROUTE }}
+          BEDROCK_REGION: ${{ vars.BEDROCK_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           APP: ${{ steps.app.outputs.token != '' }}
         run: |
           detail="$(tail -n 1 /tmp/live.txt 2>/dev/null || echo 'The check did not run.')"

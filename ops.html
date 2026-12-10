@@ -109,6 +109,8 @@ ul.lights > li:last-child{border-bottom:0}
 .lt ul.det .lamp{width:10px;height:10px;flex-basis:10px;margin-top:5px}
 .foot{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 0;font-size:14px}
 .small{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+.lt ul.det .dm{display:block;font-size:12px;color:var(--muted)}
+.lt ul.det .dd{display:block;font-size:13px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -151,7 +153,7 @@ var L = {
  en:{h:"Operations", lead:"Everything that keeps the Legal Update running, on one page. Green is fine. Amber and blue need a look. Red needs action; you also get an email for it.",
      all:"Everything is running", some:["1 thing to look at","{n} things to look at"], bad:["1 problem needs attention","{n} problems need attention"], checked:"Checked {w}",
      st:{green:"OK", amber:"Look at this", red:"Needs action", blue:"Waiting for you", grey:"Not set up yet"},
-     doL:"What to do:", details:"Details", srcAll:"All sources",
+     doL:"What to do:", details:"Details", srcAll:"All sources", keysAll:"All keys", where:"Stored in", who:"Renewed by",
      stale:"The checks have not run since {w}. The lights below may be out of date.", staleDo:"Ask for the operations checks to be restarted.",
      load:"Loading…", fail:"The checks could not be loaded. Try again in a few minutes; if it stays like this, ask for the operations checks to be restarted.",
      links:{status:"Status of the sources", release:"Releases", compliance:"Compliance log", site:"Live site", issues:"Open alerts"},
@@ -160,7 +162,7 @@ var L = {
  nl:{h:"Beheer", lead:"Alles wat de Legal Update draaiende houdt, op één pagina. Groen is in orde. Oranje en blauw verdienen een blik. Rood vraagt actie; daarvoor krijgt u ook een e-mail.",
      all:"Alles loopt", some:["1 punt om te bekijken","{n} punten om te bekijken"], bad:["1 probleem vraagt aandacht","{n} problemen vragen aandacht"], checked:"Gecontroleerd {w}",
      st:{green:"In orde", amber:"Bekijk dit", red:"Actie nodig", blue:"Wacht op u", grey:"Nog niet ingesteld"},
-     doL:"Wat te doen:", details:"Details", srcAll:"Alle bronnen",
+     doL:"Wat te doen:", details:"Details", srcAll:"Alle bronnen", keysAll:"Alle sleutels", where:"Bewaard in", who:"Vernieuwd door",
      stale:"De controles zijn niet meer gelopen sinds {w}. De lichten hieronder zijn mogelijk niet actueel.", staleDo:"Vraag om de beheercontroles opnieuw te starten.",
      load:"Laden…", fail:"De controles konden niet worden geladen. Probeer het over enkele minuten opnieuw; blijft het zo, vraag dan om de beheercontroles opnieuw te starten.",
      links:{status:"Status van de bronnen", release:"Releases", compliance:"Nalevingslogboek", site:"Live site", issues:"Open meldingen"},
@@ -169,7 +171,7 @@ var L = {
  fr:{h:"Exploitation", lead:"Tout ce qui fait tourner la Legal Update, sur une seule page. Vert : tout va bien. Orange et bleu : à regarder. Rouge : une action est nécessaire ; vous recevez aussi un e-mail.",
      all:"Tout fonctionne", some:["1 point à regarder","{n} points à regarder"], bad:["1 problème demande attention","{n} problèmes demandent attention"], checked:"Vérifié {w}",
      st:{green:"OK", amber:"À regarder", red:"Action requise", blue:"Vous attend", grey:"Pas encore en place"},
-     doL:"Que faire :", details:"Détails", srcAll:"Toutes les sources",
+     doL:"Que faire :", details:"Détails", srcAll:"Toutes les sources", keysAll:"Toutes les clés", where:"Conservée dans", who:"Renouvelée par",
      stale:"Les contrôles n'ont plus tourné depuis {w}. Les voyants ci-dessous ne sont peut-être plus à jour.", staleDo:"Demandez de relancer les contrôles d'exploitation.",
      load:"Chargement…", fail:"Les contrôles n'ont pas pu être chargés. Réessayez dans quelques minutes ; si cela persiste, demandez de relancer les contrôles d'exploitation.",
      links:{status:"État des sources", release:"Mises en production", compliance:"Registre de conformité", site:"Site en ligne", issues:"Alertes ouvertes"},
@@ -206,8 +208,10 @@ function lightHTML(x){
   var t = T(), c = RANK[x.light] === undefined ? "grey" : x.light, link = safeUrl(x.link);
   var det = "";
   if (x.details && x.details.length){
-    det = '<details'+(c === "green" ? '' : ' open')+'><summary>'+esc(t.srcAll)+'</summary><ul class="det">'+x.details.map(function(s){
-      return '<li>'+lamp(s.light)+'<span>'+esc(tx(s.text))+'</span></li>'; }).join("")+'</ul></details>';
+    det = '<details'+(c === "green" ? '' : ' open')+'><summary>'+esc(x.id === "keys" ? t.keysAll : t.srcAll)+'</summary><ul class="det">'+x.details.map(function(s){
+      var meta = [s.where ? t.where+": "+s.where : "", s.who ? t.who+": "+(typeof s.who === "object" ? tx(s.who) : s.who) : ""].filter(Boolean).join(" · ");
+      return '<li>'+lamp(s.light)+'<span>'+esc(tx(s.text))+(meta ? '<span class="dm">'+esc(meta)+'</span>' : '')+
+        (s.action && s.light !== "green" && s.light !== "grey" && tx(s.action) !== tx(x.action) ? '<span class="dd"><b>'+esc(t.doL)+'</b> '+esc(tx(s.action))+'</span>' : '')+'</span></li>'; }).join("")+'</ul></details>';
   }
   return '<li id="l-'+esc(x.id)+'">'+lamp(c)+'<div class="lt"><h2>'+esc(tx(x.title))+' <span class="st">'+esc(t.st[c])+'</span></h2>'+
     '<p>'+esc(tx(x.text))+'</p>'+

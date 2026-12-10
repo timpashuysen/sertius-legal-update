@@ -86,7 +86,8 @@ with `release`, `by`, `note`. Two ways:
   start the usual workflows. The app server uses the same app.
 - Without it, the built-in `GITHUB_TOKEN` is used: promotions that change `.github/workflows/` are refused
   with a plain reason, and promote/rollback start the collection and the stage builds themselves.
-- `ANTHROPIC_API_KEY` (already a secret) for the review and the notes. Without it the review cannot run and
+- Claude credentials for the review and the notes: `ANTHROPIC_API_KEY` (already a secret), or on the EU route
+  (`LLM_ROUTE=bedrock-eu`) `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`; see `pipeline/llm.py`. Without it the review cannot run and
   promotion stays blocked.
 
 ## Tests

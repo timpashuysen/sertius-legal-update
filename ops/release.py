@@ -9,7 +9,7 @@ Three stages, each a branch: dev -> staging -> main (production).
 
 Run from a checkout of main with full history and a remote "origin". promote and rollback commit and push
 themselves (retrying when the pipeline pushed data in between), record the step in ops/releases.json with
-release notes written by Claude when ANTHROPIC_API_KEY is set, and print "changed=pipeline,site,..." last.
+release notes written by Claude when its credentials are set (see pipeline/llm.py), and print "changed=pipeline,site,..." last.
 """
 import argparse, datetime, json, os, pathlib, re, subprocess, sys
 
@@ -104,13 +104,23 @@ French with the same content. Never mention AI, models, prompts, code, branches 
 changes for them, use null instead of the object."""
 
 
+def claude():
+    """pipeline/llm.py when Claude credentials are set for its route (LLM_ROUTE), otherwise None."""
+    try:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "pipeline"))
+        import llm
+        return llm if llm.configured() else None
+    except Exception as e:  # noqa: BLE001
+        print("Claude not available: %s" % e, file=sys.stderr)
+        return None
+
+
 def release_notes(rng, listed, kind="promote", restores=None):
     """Claude-written notes, or None when there is no key or the call fails: a release never waits on notes."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    llm = claude()
+    if not llm:
         return None
     try:
-        sys.path.insert(0, str(ROOT / "pipeline"))
-        import llm
         diff = git("diff", "--stat", rng, *PATHSPEC) + "\n\n" + git("diff", "-U2", rng, *PATHSPEC)
         head = ("This release rolls production back to %s; the diff shows what is undone.\n\n" % restores) if kind == "rollback" else ""
         user = head + "Commits:\n" + "\n".join("- %s (%s)" % (c["message"], c["author"]) for c in listed) + \
@@ -176,11 +186,10 @@ summary: two or three plain sentences for a non-programmer who decides whether t
 
 def review(rng, listed):
     """A Claude review of the change. None when there is no key; a 'not run' record when the call fails."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    llm = claude()
+    if not llm:
         return None
     try:
-        sys.path.insert(0, str(ROOT / "pipeline"))
-        import llm
         diff = git("diff", "--stat", rng, *PATHSPEC) + "\n\n" + git("diff", "-U4", rng, *PATHSPEC)
         user = "Commits:\n" + "\n".join("- %s (%s)" % (c["message"], c["author"]) for c in listed) + \
             "\n\nDiff (may be cut):\n" + diff[:150000]

@@ -77,6 +77,7 @@ python -m unittest discover -s pipeline -p "test_*.py"
 - Package versions live in `pipeline/requirements.txt` only. Updates arrive as proposals to dev; minor and patch ones are merged there automatically when their checks pass (ops/MAINTENANCE.md).
 - Spending caps per run: assessment 6 dollars, writing 6, grouping 1. Models: `claude-haiku-5-5` for titles and the first reading of rulings, `claude-sonnet-5-5` for the second reading, writing and grouping.
 - Secrets: `ANTHROPIC_API_KEY` (repository secret; it has never been in a chat and must not be), variable `ANTHROPIC_WORKSPACE_ID`, optional secret `DATABASE_URL`.
+- Claude route: repository variable `LLM_ROUTE` = `anthropic` (default, global) or `bedrock-eu` (Amazon Bedrock EU inference profiles, processing in the EU, 10% dearer; the owner chose this route on 10 December 2026). Bedrock needs secrets `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` and optionally variable `BEDROCK_REGION` (default `eu-central-1`). No automatic fallback between routes. `python pipeline/llm.py` makes one tiny call per model to prove a route. The scheduled Claude task for the tribunal is not on this route.
 
 ## Sign-in and roles
 
