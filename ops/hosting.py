@@ -335,9 +335,10 @@ def deploy(env, src, label=None, api=None, branch=None, skip_if_live=False):
 
     found = api.app_secrets(env)
     app, extra, ignored = secrets_for_server(found)
-    log("secrets for %s: %s" % (env, ", ".join(sorted(app)) or "none yet"))
+    # counts only: nothing read from Secret Manager is written to the log, not even names
+    log("%d secret settings for %s from Secret Manager" % (len(app), env))
     if ignored:
-        log("ignored in /sertius/%s (not for the server, or set by OpenTofu): %s" % (env, ", ".join(ignored)))
+        log("%d entries in /sertius/%s ignored (not SX_ settings, or set by OpenTofu; see ops/HOSTING.md)" % (len(ignored), env))
 
     with tempfile.TemporaryDirectory() as ctx:
         build_context(src, env, ctx)
