@@ -1,6 +1,33 @@
 {
  "releases": [
   {
+   "id": "release-7",
+   "number": 7,
+   "kind": "promote",
+   "stage": "production",
+   "from": "staging",
+   "to": "production",
+   "sha": "72cadc2143145779217a42754da3304ef9b48886",
+   "source_sha": "2b7e7e5b6de02c7b221d7ff89da401687e58fda2",
+   "staging_sha": "2b7e7e5b6de02c7b221d7ff89da401687e58fda2",
+   "at": "2026-12-10T23:01:52Z",
+   "by": "Tim Pashuysen",
+   "note": "Promoted by Claude for Tim",
+   "commits": [
+    {
+     "short": "bc8e39c",
+     "message": "Hosting: infra-only releases are applied; release deploys run main's new hosting.yml (#47)",
+     "author": "timpashuysen"
+    }
+   ],
+   "notes": {
+    "technical": "- Deploy logic (ops/hosting.py): the \"already live, skip\" check now also compares a new infra_hash with the one stored in OpenTofu state. infra_hash fingerprints the infra/scaleway files, this environment's entry in environments.json and all input values (secrets hashed, never shown), but not the image. A release that changes only infrastructure or settings is now applied.\n- OpenTofu (infra/scaleway): new variable and output infra_hash. The first deploy per environment after this release sees an empty or different hash and applies once, even if the content is unchanged. Expect one extra apply per environment.\n- Workflow (hosting.yml): now also runs after the Promote and Rollback workflows complete, from main's new copy of the file. This way a release that changes the deploy itself takes effect at once, since the workflow_call from promote.yml still runs the old copy.\n- Workflow targets: rollback maps to production. Promote maps to production only when the run title starts with \"Promote staging \"; dev to staging is ignored (staging checks already deploy it). Other cases give an empty env list and the build and deploy jobs are skipped. Follow-up: the title match depends on the promote run's display title, so check it if that naming changes.\n- Risk: production now gets one extra hosting run after each production release or rollback. It exits with nothing to do when the image and infra_hash already match. Runs queue per environment and are not cancelled.\n- Tests (ops/test_hosting.py): added cases for skip when content and settings match, apply when infra changed, and hash sensitivity to settings, secrets and files but not the image. Docs updated in ops/HOSTING.md.\n- No data, database or site content changes.",
+    "customer": null,
+    "model": "claude-sonnet-5-5"
+   },
+   "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48668288937"
+  },
+  {
    "id": "release-6",
    "number": 6,
    "kind": "promote",
