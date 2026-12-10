@@ -1,0 +1,38 @@
+name: Code scanning
+# CodeQL reads the Python, JavaScript and workflow code for security problems. Findings are counted in
+# data/maintenance.json (ops/maintenance.py) and shown on the status page; on a public repository the
+# findings themselves are visible to the repository's maintainers only.
+on:
+  push:
+    branches: [staging]
+    paths-ignore: ["data/**", "staging/**", "ops/releases.json", "pipeline/NIGHT.md"]
+  pull_request:
+    branches: [staging, main]
+  schedule:
+    - cron: "37 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-extended
+          config: |
+            paths-ignore: [data, staging, index.html]
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"

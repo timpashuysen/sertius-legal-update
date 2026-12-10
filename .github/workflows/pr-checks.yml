@@ -1,0 +1,56 @@
+name: Checks on proposed changes
+# Runs the offline tests on every pull request, including the automatic update proposals. Read-only:
+# it never pushes and gets no secrets. ops/maintenance.py merges an update only when these passed.
+on:
+  pull_request:
+    branches: [staging, main]
+permissions:
+  contents: read
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sertius
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install
+        run: |
+          if [ -f pipeline/requirements.txt ]; then pip install -q -r pipeline/requirements.txt; else pip install -q pypdf==5.1.0 "psycopg[binary]==3.2.*"; fi
+          if [ -f server/requirements.txt ]; then pip install -q -r server/requirements.txt; fi
+      - name: Pipeline and operations tests
+        run: |
+          python -m unittest discover -s pipeline -p "test_*.py"
+          if [ -d ops ]; then python -m unittest discover -s ops -p "test_*.py"; fi
+      - name: Site build and site test
+        run: |
+          python site/build.py --check
+          python site/test_site.py
+      - name: Database load and checks
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/sertius
+        run: |
+          python db/load.py
+          python db/test_db.py
+      - name: Server tests
+        if: hashFiles('server/requirements.txt') != ''
+        run: python -m unittest discover -s server -t . -p "test_*.py"
+      - name: Known vulnerabilities (serious ones with a fix block)
+        run: python ops/maintenance.py --gate .
