@@ -74,3 +74,13 @@ variable "alert_email" {
   type        = string
   default     = ""
 }
+
+variable "rvvb_job" {
+  description = <<-EOT
+    Run the scheduled tribunal job (server/rvvb_job.py: rulings from dbrc.be, committed to main as the release
+    app). Production only; off until switched on in infra/scaleway/environments.json. Needs SX_GITHUB_APP_ID and
+    SX_GITHUB_APP_KEY in Secret Manager under /sertius/production.
+  EOT
+  type        = bool
+  default     = false
+}

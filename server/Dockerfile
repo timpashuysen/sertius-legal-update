@@ -7,6 +7,8 @@ COPY server/requirements.txt server/requirements.txt
 RUN pip install --no-cache-dir -r server/requirements.txt
 COPY server/ server/
 COPY db/schema.sql db/schema.sql
+# the scheduled tribunal job (server/rvvb_job.py) runs this image with its own command
+COPY pipeline/rvvb_fetch.py pipeline/rvvb_fetch.py
 COPY index.html compliance.html release.html release.js ops.html ops.js ./
 COPY flags/ flags/
 COPY data/ data/
