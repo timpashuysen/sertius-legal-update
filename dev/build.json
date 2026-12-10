@@ -1,97 +1,21 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "bc8e39cc89c13c7a3bef2bb7e05579365d3efdcd",
- "short": "bc8e39c",
- "built_at": "2026-12-10T22:53:10Z",
+ "sha": "2b7e7e5b6de02c7b221d7ff89da401687e58fda2",
+ "short": "2b7e7e5",
+ "built_at": "2026-12-10T22:57:12Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed",
-  "review": "passed"
+  "security": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48666577692",
- "base": "8ca0fe9c20464f659b8c0db3f22cc8db38ec24d4",
- "merge_base": "ec386008ad6cfaa39fa6c383dcf28801bccd6e75",
- "commits": [
-  {
-   "sha": "bc8e39cc89c13c7a3bef2bb7e05579365d3efdcd",
-   "short": "bc8e39c",
-   "message": "Hosting: infra-only releases are applied; release deploys run main's new hosting.yml (#47)",
-   "author": "timpashuysen",
-   "date": "2026-12-10T23:51:08+01:00"
-  }
- ],
- "files": [
-  {
-   "path": ".github/workflows/hosting.yml",
-   "status": "M"
-  },
-  {
-   "path": "infra/scaleway/outputs.tf",
-   "status": "M"
-  },
-  {
-   "path": "infra/scaleway/variables.tf",
-   "status": "M"
-  },
-  {
-   "path": "ops/HOSTING.md",
-   "status": "M"
-  },
-  {
-   "path": "ops/hosting.py",
-   "status": "M"
-  },
-  {
-   "path": "ops/test_hosting.py",
-   "status": "M"
-  }
- ],
- "review": {
-  "verdict": "concerns",
-  "summary": "This change makes production pick up releases that change only the hosting setup or settings; before, such releases could be skipped because the website image itself had not changed. Nothing in it looks like a security hole or a likely outage. Two points should be checked before promoting: whether the new trigger relies on a run title that the promote workflow actually produces, and whether it also fires after a failed or cancelled release or rollback.",
-  "findings": [
-   {
-    "severity": "medium",
-    "file": ".github/workflows/hosting.yml",
-    "text": "Production is chosen only when the promote run's display_title starts with \"Promote staging \". If promote.yml has no matching run-name, display_title is the workflow name (\"Promote dev to staging, or staging to production\"), so envs is always [] and the follow-up deploy after a release silently does nothing. Confirm promote.yml's run-name produces this prefix; no test covers this branch."
-   },
-   {
-    "severity": "medium",
-    "file": ".github/workflows/hosting.yml",
-    "text": "workflow_run with types [completed] also fires when the promote or rollback run failed or was cancelled. The targets step does not check github.event.workflow_run.conclusion, and no such check is visible in this diff. A failed or aborted release or rollback would still start a production deploy from main's copy of the workflow. Make sure a conclusion == 'success' guard applies to these two new triggers."
-   },
-   {
-    "severity": "low",
-    "file": ".github/workflows/hosting.yml",
-    "text": "After a rollback, the second run uses main's newest hosting.yml and hosting.py (and possibly main's infra/scaleway) rather than the rolled-back release's. This is intended for releases, but for a rollback it can reapply newer infrastructure or deploy logic than the release being restored. Worth confirming that this is the desired behaviour."
-   },
-   {
-    "severity": "low",
-    "file": "ops/hosting.py",
-    "text": "infra_hash includes the secret values and is stored as a non-sensitive OpenTofu output, so it may appear in apply output in this public repository's Actions logs. It is a truncated SHA-256 over the files and all settings combined, so brute-forcing a secret is impractical. Still, consider a keyed hash (HMAC with a secret) or marking the output sensitive."
-   },
-   {
-    "severity": "low",
-    "file": "ops/hosting.py",
-    "text": "The skip check now runs after reading Secret Manager. A post-collection deploy that used to stop early now needs that call to succeed, and fails if Scaleway's secret API is down. Also, any setting whose value changes between runs (for example a timestamp or sha in extra) would defeat the skip and re-apply production after every collection run. The tests only cover image, label and URL being excluded."
-   },
-   {
-    "severity": "low",
-    "file": "ops/hosting.py",
-    "text": "Existing environments have no infra_hash output yet, so the first deploy of each environment after this release re-applies even when nothing changed. This is expected and harmless, but production will see one extra apply."
-   }
-  ],
-  "parts": 1,
-  "model": "claude-opus-5-5",
-  "at": "2026-12-10T22:53:06Z"
- },
- "notes": {
-  "technical": "- Deploy logic (ops/hosting.py): the \"already live, skip\" shortcut now also requires the same infrastructure. A new fingerprint, infra_hash, covers infra/scaleway files, this environment's entry in environments.json and all input values (secrets hashed, never logged). It is stored as an OpenTofu output (infra/scaleway/outputs.tf, variables.tf). If the image content is unchanged but the hash differs, the deploy now applies.\n- Hosting workflow (.github/workflows/hosting.yml): now also triggers via workflow_run after the promote and rollback workflows, running main's new copy of hosting.yml. Previously the call from promote.yml ran the old copy, so changes to the deploy itself only took effect on the next release.\n- Trigger scope: promote runs deploy production only when the run title starts with \"Promote staging\"; dev-to-staging promotions yield an empty target list and the build and deploy jobs are skipped. Rollbacks always target production.\n- Tests (ops/test_hosting.py): added coverage for skip when content and settings match, apply when infra changed, and the hash's sensitivity to settings, secrets and files but not the image.\n- Docs (ops/HOSTING.md): describes infra_hash and the extra post-release run.\n- Risk: the first deploy of each environment after this release has no infra_hash in state, so it will apply once even if nothing else changed. Expect one extra production run after every release or rollback; it should normally end in \"nothing to do\".\n- Follow-up: check the first production run after release, and that the promote/rollback workflow names match the strings in hosting.yml exactly (a rename would silently stop the trigger).",
-  "customer": null,
-  "model": "claude-sonnet-5-5"
- }
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48667349167",
+ "base": "2b7e7e5b6de02c7b221d7ff89da401687e58fda2",
+ "merge_base": "2b7e7e5b6de02c7b221d7ff89da401687e58fda2",
+ "commits": [],
+ "files": [],
+ "review": null,
+ "notes": null
 }
