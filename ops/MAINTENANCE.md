@@ -1,8 +1,8 @@
 # Software maintenance and security
 
 Everything the app is built on is checked automatically. Nobody needs to open GitHub: the result is a
-line on the status page (`#status`, "Software and security") and in `data/maintenance.json`, which the
-operations page also reads.
+line on the status page (`#status`, "Software and security"), in `data/maintenance.json`, and as the
+"updates" signal on the operations page (`ops/report_signal.py`, when present).
 
 ## What runs
 
@@ -53,8 +53,8 @@ Dependabot proposal ──▶ pull request to staging ──(pr-checks + CodeQL)
 ## Release gate
 
 `python ops/maintenance.py --gate <checkout>` exits 1 when a pinned or installed package has a serious
-known vulnerability with a fix. The staging build uses it as the check "security"; pr-checks runs it on
-every pull request. If the vulnerability database cannot be reached it warns and does not block.
+known vulnerability with a fix. pr-checks runs it on every pull request; the staging build is to use it as
+the check "security" (added by the staging work). If the vulnerability database cannot be reached it warns and does not block.
 
 ## Files
 

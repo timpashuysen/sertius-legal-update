@@ -129,7 +129,7 @@ class Updates(unittest.TestCase):
         checks = {"sha1": "success", "sha2": "success", "sha3": "failure", "sha4": "success", "sha5": "success"}
         ans = {"/pulls?state=open": prs, "/merge": {"merged": True}}
         for sha, c in checks.items():
-            ans[f"/commits/{sha}/check-runs"] = {"check_runs": [{"status": "completed", "conclusion": c}]}
+            ans[f"/commits/{sha}/check-runs"] = {"check_runs": [{"name": "tests", "status": "completed", "conclusion": c}]}
         net = FakeNet(ans)
         with mock.patch.object(m, "MERGE_TOKEN", m.TOKEN):
             res = m.handle_updates(net, merge=True)
@@ -140,9 +140,16 @@ class Updates(unittest.TestCase):
         self.assertEqual(len(merges), 1)
         self.assertEqual(merges[0][2], {"merge_method": "squash", "sha": "sha1"})
 
+    def test_no_merge_before_the_tests_ran(self):
+        net = FakeNet({"/pulls?state=open": [self.pr(1, "Bump pypdf from 7.3.1 to 7.4.0 in /pipeline", "dependabot/pip/pipeline/pypdf-7.4.0")],
+                       "/check-runs": {"check_runs": [{"name": "analyze (python)", "status": "completed", "conclusion": "success"}]}, "/merge": {"merged": True}})
+        res = m.handle_updates(net, merge=True)
+        self.assertEqual(res["merged"], [])
+        self.assertEqual(res["waiting"][0]["checks"], "pending")
+
     def test_no_merge_without_flag(self):
         net = FakeNet({"/pulls?state=open": [self.pr(1, "Bump pypdf from 7.3.1 to 7.4.0 in /pipeline", "dependabot/pip/pipeline/pypdf-7.4.0")],
-                       "/check-runs": {"check_runs": [{"status": "completed", "conclusion": "success"}]}})
+                       "/check-runs": {"check_runs": [{"name": "tests", "status": "completed", "conclusion": "success"}]}})
         res = m.handle_updates(net, merge=False)
         self.assertEqual(res["merged"], [])
         self.assertFalse(any(c[1].endswith("/merge") for c in net.calls))

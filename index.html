@@ -1012,7 +1012,8 @@ function statusLines(st, proc, now){
 function softwareLine(m, now){
   var L = SL[state.lang], sm = m && m.summary;
   if (!sm || !sm.light || !sm.text) return null;
-  var at = sm.checked_at || m.checked, day = new Date(at).toLocaleDateString("sv-SE", {timeZone:"Europe/Brussels"}), n = daysAgo(day, now);
+  var at = sm.checked_at || m.checked; if (!at || isNaN(new Date(at).getTime())) return null;
+  var day = new Date(at).toLocaleDateString("sv-SE", {timeZone:"Europe/Brussels"}), n = daysAgo(day, now);
   var light = sm.light, note = (sm.text[state.lang] || sm.text.en || "");
   if (n > 2){ light = light === "r" ? "r" : "a"; note = L.swStale.replace("{n}", n)+". "+note; }
   return {light: light, name: L.swRow, note: note+" ("+L.swChk.replace("{d}", rel(day, now))+")"};

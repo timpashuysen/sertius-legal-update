@@ -34,14 +34,16 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
       - name: Staging branch (created from main the first time)
         run: |
           git fetch -q origin staging || { git push -q origin origin/main:refs/heads/staging && git fetch -q origin staging; }
           git worktree add -q stg origin/staging
           # staging code, production data
           rm -rf stg/data && cp -r data stg/data
-      - run: pip install -q pypdf==5.1.0 "psycopg[binary]==3.2.*"
+      - name: Install the stage's own package versions
+        run: |
+          if [ -f stg/pipeline/requirements.txt ]; then pip install -q -r stg/pipeline/requirements.txt; else pip install -q pypdf==5.1.0 "psycopg[binary]==3.2.*"; fi
       - name: Pipeline tests
         id: pipeline
         continue-on-error: true

@@ -29,6 +29,7 @@ EOL_WARN_DAYS = 180
 KNOWN_EOL = {("python", "3.11"): "2027-10-31", ("python", "3.12"): "2028-10-31", ("python", "3.13"): "2029-10-31",
              ("python", "3.14"): "2030-10-31", ("nodejs", "20"): "2026-04-30", ("nodejs", "22"): "2027-04-30",
              ("nodejs", "24"): "2028-04-30", ("postgresql", "16"): "2028-11-09", ("postgresql", "17"): "2029-11-08"}
+REQUIRED_CHECK = "tests"                          # the job in pr-checks.yml
 AUTO_ECOSYSTEMS = ("pip", "github_actions")       # docker base images always wait for a person
 
 
@@ -192,7 +193,7 @@ def check_packages(pkg_lists, req_files, net, root=ROOT):
 
 
 def vuln_detail(vid, pkg, net, version="0"):
-    d = net.get(f"https://api.osv.dev/v1/vulns/{vid}") or {}
+    d = net.get(f"https://api.osv.dev/v1/vulns/{vid}", what=f"details of {vid}") or {}
     sev = (d.get("database_specific") or {}).get("severity") or ""
     if not sev:
         for a in d.get("affected", []):
@@ -202,6 +203,8 @@ def vuln_detail(vid, pkg, net, version="0"):
         if norm((a.get("package") or {}).get("name", "")) != pkg:
             continue
         for rg in a.get("ranges", []):
+            if rg.get("type") != "ECOSYSTEM":
+                continue   # GIT ranges hold commit ids, not versions
             fixed += [e["fixed"] for e in rg.get("events", []) if "fixed" in e]
     alias = next((x for x in d.get("aliases", []) if x.startswith("CVE-")), None)
     sev = str(sev).upper().replace("MODERATE", "MEDIUM") or "UNKNOWN"
@@ -319,8 +322,8 @@ def checks_state(sha, net):
     if runs is None:
         return "unknown"
     runs = runs.get("check_runs", [])
-    if not runs:
-        return "pending"
+    if not any(r.get("name") == REQUIRED_CHECK for r in runs):
+        return "pending"   # the tests from pr-checks.yml must have run, not only the other checks
     if any(r.get("status") != "completed" for r in runs):
         return "pending"
     if all(r.get("conclusion") in ("success", "skipped", "neutral") for r in runs):
@@ -529,6 +532,8 @@ def gate(checkout, net=None):
             blocking += bool(serious and d["fixed"])
             print(f"{'BLOCKING' if serious and d['fixed'] else 'note'}: {n} {v}: {d['cve'] or d['id']} ({d['severity']})"
                   + (f", fixed in {d['fixed']}" if d["fixed"] else ", no fix yet") + (f": {d['summary']}" if d["summary"] else ""))
+    if net.errors:
+        print("warning: some vulnerability details could not be read, so their severity is unknown: " + "; ".join(net.errors[:5]))
     print(f"{len(pins)} packages checked, {blocking} blocking")
     return 1 if blocking else 0
 
@@ -539,6 +544,7 @@ def main(argv=None):
     ap.add_argument("--trivy", help="Trivy JSON report of the server image")
     ap.add_argument("--merge", action="store_true", help="merge passing minor and patch updates into staging")
     ap.add_argument("--out", default=str(ROOT / "data" / "maintenance.json"))
+    ap.add_argument("--signal", help="also write the operations-page signal (ops/report_signal.py --from-json) here")
     ap.add_argument("--gate", metavar="CHECKOUT", help="release check only: exit 1 on a serious, fixable vulnerability")
     args = ap.parse_args(argv)
     if args.gate:
@@ -546,7 +552,13 @@ def main(argv=None):
     rep = build(args)
     pathlib.Path(args.out).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", "utf-8")
     s = rep["summary"]
-    print(json.dumps(s))
+    if args.signal:
+        sig = {"id": "updates", "checked_at": s["checked_at"], "light": {"g": "green", "a": "amber", "r": "red"}[s["light"]],
+               "text": s["text"], "facts": {k: s[k] for k in ("vulnerable", "serious", "waiting", "merged", "runtimes_ending")}}
+        if s["action"]:
+            sig["action"] = s["action"]
+        pathlib.Path(args.signal).write_text(json.dumps(sig, ensure_ascii=False), "utf-8")
+    print(json.dumps({k: s[k] for k in ("light", "vulnerable", "serious", "waiting", "merged")}))
     if rep["updates"]["merged"]:
         print("MERGED=" + ",".join(str(m["number"]) for m in rep["updates"]["merged"]))
     return 0
