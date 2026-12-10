@@ -16,7 +16,7 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 |---|---|
 | `pipeline/collect.py` | Collects every source except the two below. No AI. Writes `data/inbox.json`, `data/text/`, `data/status.json` |
 | `pipeline/rvs_fetch.py` | Council of State rulings by number. Runs only 22:00 to 05:00 Belgian time, one request per 6 s: the Council's own policy for automated use |
-| `pipeline/rvvb_fetch.py` | Flemish permit tribunal (dbrc.be). Not run by GitHub (the site refuses it) but by a scheduled Claude task; its replacement is the Scaleway job `server/rvvb_job.py` (production, off until `rvvb_job` is switched on in `infra/scaleway/environments.json`) |
+| `pipeline/rvvb_fetch.py` | Flemish permit tribunal (dbrc.be). Not run by GitHub (the site refuses it) but by a scheduled Claude task; its replacement is the Scaleway job `server/rvvb_job.py` (production; switched on 10 December 2026 with `rvvb_job` in `infra/scaleway/environments.json`) |
 | `pipeline/assess.py` | One verdict per publication through the Claude API. Rulings are read in full under a stricter test |
 | `pipeline/write_entries.py` | Writes the entries from the official text, three languages |
 | `pipeline/group_rulings.py` | Groups rulings that decide the same point of law |

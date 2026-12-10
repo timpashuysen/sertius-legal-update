@@ -311,6 +311,14 @@ def tofu_vars(env, image, label, app, extra, default_url):
     v = {"env": env, "image": image, "version_label": label, "hostname": s["hostname"], "dns_ready": s["dns_ready"],
          "db_public": s["db_public"], "db_public_cidrs": s["db_public_cidrs"], "default_url": default_url, "app_settings": s["settings"], "app_secrets": app,
          "rvvb_job": s["rvvb_job"]}
+    if env == "production":
+        # the release app, for the tribunal job; the deploy job passes them from GitHub (never on the command line)
+        v["release_app_id"] = os.environ.get("RELEASE_APP_ID", "").strip()
+        v["release_app_key"] = os.environ.get("RELEASE_APP_KEY", "")
+        if s["rvvb_job"] and not (v["release_app_id"] and v["release_app_key"]):
+            # loud, but not fatal: a rollback must never be blocked by this job's settings
+            print("::error title=Tribunal job::rvvb_job is on but RELEASE_APP_ID or RELEASE_APP_KEY did not reach the "
+                  "deploy; the job sertius-production-rvvb is not made (or is removed). See ops/HOSTING.md.", flush=True)
     v.update(extra)
     # TF_VAR_* in the environment, never on the command line where a process list would show them
     return {"TF_VAR_" + k: (json.dumps(val) if not isinstance(val, str) else val) for k, val in v.items()}
@@ -363,7 +371,15 @@ def bootstrap():
     if bucket not in names:
         s3.create_bucket(Bucket=bucket, CreateBucketConfiguration={"LocationConstraint": REGION})
         log("made bucket " + bucket)
+    s3.put_bucket_acl(Bucket=bucket, ACL="private")
     s3.put_bucket_versioning(Bucket=bucket, VersioningConfiguration={"Status": "Enabled"})
+    # the state holds secrets (database passwords, the release app's key): old versions go after 30 days
+    try:
+        s3.put_bucket_lifecycle_configuration(Bucket=bucket, LifecycleConfiguration={"Rules": [{
+            "ID": "old-state-versions", "Status": "Enabled", "Filter": {"Prefix": ""},
+            "NoncurrentVersionExpiration": {"NoncurrentDays": 30}}]})
+    except Exception as e:      # never block a deploy on this
+        log("old state versions are kept (lifecycle rule refused: %s)" % str(e)[:120])
     log("state bucket %s ready (private, versioned)" % bucket)
 
 
