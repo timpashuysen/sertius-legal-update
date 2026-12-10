@@ -41,6 +41,8 @@ async def fake_require_staff(request):
 auth_stub = types.ModuleType("server.auth")
 async def fake_require_permission(request, permission):
     person = await fake_require_staff(request)
+    if permission == "view_release":       # any staff member, as in server/roles.py
+        return person
     if permission != "deploy" or person["role"] != "superuser":
         raise HTTPException(403, "not allowed")
     return person
@@ -48,9 +50,21 @@ async def fake_require_permission(request, permission):
 
 auth_stub.require_staff = fake_require_staff
 auth_stub.require_permission = fake_require_permission
+_real_auth = sys.modules.get("server.auth")
 sys.modules["server.auth"] = auth_stub
 
 from server import release  # noqa: E402
+
+# Put things back for the other test modules in the same run: the real server.auth, and no release module
+# bound to the stub (server.app imports its own).
+import server as _server_pkg  # noqa: E402
+if _real_auth is not None:
+    sys.modules["server.auth"] = _real_auth
+else:
+    sys.modules.pop("server.auth", None)
+sys.modules.pop("server.release", None)
+if getattr(_server_pkg, "release", None) is release:
+    del _server_pkg.release
 import logging  # noqa: E402
 
 logging.getLogger("sertius.release").setLevel(logging.CRITICAL)  # quiet; assertLogs lowers it where checked

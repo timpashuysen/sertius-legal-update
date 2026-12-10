@@ -14,7 +14,7 @@ import os
 from starlette.applications import Starlette
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
-from starlette.responses import FileResponse, PlainTextResponse, RedirectResponse
+from starlette.responses import JSONResponse, FileResponse, PlainTextResponse, RedirectResponse
 from starlette.routing import Mount, Route
 
 from . import auth as auth_module
@@ -122,7 +122,8 @@ def create_app(settings=None, store=None, http=None):
         return FileResponse(full, headers=headers, media_type=mimetypes.guess_type(full)[0])
 
     async def health(request):
-        return PlainTextResponse("ok")
+        # the build (commit and time) in a header, so a deploy can see when the new one is live
+        return PlainTextResponse("ok", headers={"X-Sertius-Version": os.environ.get("SX_VERSION", "")})
 
     async def staff_home(request):
         await auth.require_staff(request)
@@ -133,7 +134,34 @@ def create_app(settings=None, store=None, http=None):
             return RedirectResponse("/auth/login?next=" + auth.safe_next(request.url.path), 303)
         return PlainTextResponse(exc.detail or "", status_code=exc.status_code)
 
-    routes = auth.routes() + [Route("/healthz", health), Route("/staff/", staff_home)]
+    async def my_links(request):
+        """The staff pages this person may open, for the footer. Empty for everyone else."""
+        from .roles import staff_pages
+        from .texts import STAFF_LINKS
+        person = await auth.current(request)
+        lang = request.query_params.get("lang")
+        lang = lang if lang in STAFF_LINKS else auth.lang(request)
+        words = STAFF_LINKS[lang]
+        links = [{"key": k, "href": path, "label": words[k]} for k, path in staff_pages(person)]
+        return JSONResponse({"label": words["label"] if links else "", "links": links},
+                            headers={"Cache-Control": "private, no-store"})
+
+    async def links_js(request):
+        return FileResponse(os.path.join(os.path.dirname(__file__), "static", "stafflinks.js"),
+                            media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+    async def ops_page(request):
+        await auth.require_permission(request, "read_operations")
+        path = os.path.join(site_root, "ops.html")
+        if not os.path.isfile(path):
+            raise HTTPException(404)
+        return FileResponse(path, media_type="text/html", headers={"Cache-Control": "no-store"})
+
+    from . import ops as ops_module   # the operations page's script and its health.json (read_operations)
+
+    routes = auth.routes() + [Route("/healthz", health), Route("/staff/", staff_home),
+                              Route("/api/me/links", my_links), Route("/staff/links.js", links_js),
+                              Route("/staff/ops/", ops_page)] + ops_module.routes(site_root)
     if isinstance(store, PgStore):
         from .admin import Admin
         routes += Admin(store).routes()
@@ -142,6 +170,8 @@ def create_app(settings=None, store=None, http=None):
         routes.append(Mount("/staff/release", routes=release.routes))
     except ImportError:
         pass
+    from . import spending   # what the platforms cost: /staff/spending/ (superuser and admin)
+    routes.append(Mount("/staff/spending", routes=spending.routes))
     routes += [Route("/", site), Route("/{path:path}", site)]
 
     @contextlib.asynccontextmanager

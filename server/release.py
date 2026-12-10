@@ -307,7 +307,10 @@ def _note(body: dict) -> str:
 # ---------------------------------------------------------------- routes
 
 async def page(request: Request) -> Response:
-    # The page itself is public on the static site too; it asks /auth/me who is signed in.
+    # On the app server the page is for staff only (permission view_release, like the footer link);
+    # the copy on the static site asks /auth/me who is signed in.
+    if require_permission is not None:
+        await require_permission(request, "view_release")
     try:
         html = PAGE.read_text(encoding="utf-8")
     except OSError:

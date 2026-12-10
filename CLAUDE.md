@@ -8,7 +8,7 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 
 - Site: https://timpashuysen.github.io/sertius-legal-update/ (GitHub Pages from `main`, public, noindex)
 - Status page: `#status` on the site. Compliance log: `compliance.html`. Operations page (staff): `ops.html`.
-- Everything runs in GitHub Actions in this repository. There is no server and no hosted database yet.
+- Everything runs in GitHub Actions in this repository. Hosting on Scaleway (Paris) is chosen (10 December 2026) and defined in `infra/scaleway/`; it starts once the Scaleway key is in GitHub (`ops/HOSTING.md`). Until then there is no server and no hosted database.
 
 ## Layout
 
@@ -30,7 +30,12 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 | `.github/workflows/collect.yml` | The whole pipeline in order, then commits `data/` |
 | `.github/workflows/heartbeat.yml` | Starts `collect.yml` on time, because GitHub's own timer skips runs |
 | `.github/workflows/add-source.yml` | Adds an editorial source from an issue. Never tested |
+| `pipeline/requirements.txt` | The pipeline's exact package versions; every workflow installs from it |
+| `ops/maintenance.py`, `.github/workflows/maintenance.yml` | Twice-daily software and security check, writes `data/maintenance.json`. See `ops/MAINTENANCE.md` |
+| `.github/dependabot.yml`, `pr-checks.yml`, `codeql.yml` | Update proposals to dev, tests on every pull request, code scanning |
+| `infra/scaleway/`, `ops/hosting.py` | Hosting on Scaleway Paris: dev, staging, production, each with container, database, secrets. Deploys from `hosting.yml` (after the dev/staging checks and each collection run), `promote.yml`, `rollback.yml`. See `ops/HOSTING.md` |
 | `ops.html`, `ops/health.py`, `ops/monitor.json` | Operations page (traffic lights) and alerts; `.github/workflows/monitor.yml` writes to branch `ops-state`. See `ops/OPS.md` |
+| `server/spending.py`, `server/billing.py` | Spending page `/staff/spending/` (superuser and admin): cost per platform per month, billed or estimated; read-only billing keys only in production's secret store. See `ops/SPENDING.md` |
 
 Leftovers that are no longer used: `pipeline/DIGEST.md`, `pipeline/limits.json`, `pipeline/editorial_fetch.py`, `data/builtin.json`, `data/feed.json`, `data/digest-state.json`. `pipeline/NIGHT.md` is only a file to touch when a run has to be started by a push.
 
@@ -69,8 +74,10 @@ python -m unittest discover -s pipeline -p "test_*.py"
 - `data/` changes with every run. Always `git pull --rebase origin main` before committing, and do not edit data files by hand: the next run overwrites them or conflicts.
 - The workflow checks out the newest `main`, not the commit that started it.
 - Changing `VERSION` in `assess.py` re-assesses all ~9,000 publications. Changing `RULING_VERSION` re-reads every ruling that passed (about 20 dollars last time). Rulings stay off the site until re-read, so the site never mixes two ways of selecting.
+- Package versions live in `pipeline/requirements.txt` only. Updates arrive as proposals to dev; minor and patch ones are merged there automatically when their checks pass (ops/MAINTENANCE.md).
 - Spending caps per run: assessment 6 dollars, writing 6, grouping 1. Models: `claude-haiku-5-5` for titles and the first reading of rulings, `claude-sonnet-5-5` for the second reading, writing and grouping.
 - Secrets: `ANTHROPIC_API_KEY` (repository secret; it has never been in a chat and must not be), variable `ANTHROPIC_WORKSPACE_ID`, optional secret `DATABASE_URL`.
+- Claude route: repository variable `LLM_ROUTE` = `anthropic` (default, global) or `bedrock-eu` (Amazon Bedrock EU inference profiles, processing in the EU, 10% dearer; the owner chose this route on 10 December 2026). Bedrock needs secrets `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` and optionally variable `BEDROCK_REGION` (default `eu-central-1`). No automatic fallback between routes. `python pipeline/llm.py` makes one tiny call per model to prove a route. The scheduled Claude task for the tribunal is not on this route.
 
 ## Sign-in and roles
 
@@ -119,7 +126,7 @@ The schema already has customer > site > activity with descriptions, a per-site 
 ## Open items
 
 1. **Staatsblad route.** Options: ask Etaamb's maintainers; ask the Staatsblad service of FPS Justice for a sanctioned feed (best coming from Sertius); test from a production server once there is one. Whatever interim route is used is to be replaced by the production server.
-2. **Hosting decision**, then accounts in Sertius' name. Candidates and reasoning are in the Claude project document "Sertius legal update - production proposal". DNS for sertius.be is at Telenet; mail is Microsoft 365.
+2. **Hosting**: Scaleway Paris chosen by the owner on 10 December 2026; defined as code (`ops/HOSTING.md`). Waiting for the Scaleway account in Sertius' name, its API key in GitHub, and addresses under sertius.be (DNS at Telenet; mail is Microsoft 365).
 3. **Per-site assessment step**: assess each relevant entry against the customer, site and activity descriptions and fill `site_applicability`. A hand-made example of the intended result exists as a private mock-up (customer profile for a real chemicals company); it is deliberately not in this public repository.
 4. **Review screen** for the legal department: approve, edit or reject entries; editions with handpicked items and an editorial piece.
 5. **Sign-up, confirmation, unsubscribe and sending.** Each mail is composed per person; the outside service only delivers.

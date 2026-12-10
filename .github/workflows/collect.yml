@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pypdf==5.1.0
+      - run: pip install -q -r pipeline/requirements.txt
       - name: Offline tests
         run: python -m unittest discover -s pipeline -p "test_*.py"
       - name: Council of State (only between 22:00 and 05:00 Belgian time)
@@ -47,17 +47,29 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          LLM_ROUTE: ${{ vars.LLM_ROUTE }}
+          BEDROCK_REGION: ${{ vars.BEDROCK_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: python pipeline/assess.py
       - name: Write entries for relevant publications
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          LLM_ROUTE: ${{ vars.LLM_ROUTE }}
+          BEDROCK_REGION: ${{ vars.BEDROCK_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: python pipeline/write_entries.py
       - name: Group rulings on the same point of law
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          LLM_ROUTE: ${{ vars.LLM_ROUTE }}
+          BEDROCK_REGION: ${{ vars.BEDROCK_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: python pipeline/group_rulings.py
       # The database is rebuilt in this run from the files, checked, and exported. Without a hosted
       # database (secret DATABASE_URL) it lives only for the run: the compliance log goes to data/compliance
@@ -67,7 +79,6 @@ jobs:
         env:
           LOCAL_DB: postgresql://postgres:postgres@localhost:5432/sertius
         run: |
-          pip install -q "psycopg[binary]==3.2.*"
           export DATABASE_URL="$LOCAL_DB"
           python db/load.py
           python db/test_db.py

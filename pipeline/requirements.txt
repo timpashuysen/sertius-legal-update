@@ -1,0 +1,4 @@
+# Python packages for the pipeline (pipeline/, db/, ops/). Exact versions: updates arrive as proposals
+# to the staging branch (.github/dependabot.yml) and are checked there before they reach production.
+pypdf==7.3.1
+psycopg[binary]==3.3.10

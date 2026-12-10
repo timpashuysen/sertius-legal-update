@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 
 BXL = ZoneInfo("Europe/Brussels")
 LANGS = ("en", "nl", "fr")
-ORDER = ("site", "run", "sources", "costs", "release", "updates", "backups")
+ORDER = ("site", "run", "sources", "costs", "release", "updates", "backups", "keys")
 RANK = {"red": 4, "amber": 3, "blue": 2, "grey": 1, "green": 0}
 UA = "sertius-monitor"
 
@@ -37,7 +37,20 @@ T = {
   "release": {"en": "Releases", "nl": "Releases", "fr": "Mises en production"},
   "updates": {"en": "Software updates and security", "nl": "Software-updates en beveiliging", "fr": "Mises à jour et sécurité"},
   "backups": {"en": "Backups", "nl": "Back-ups", "fr": "Sauvegardes"},
+  "keys": {"en": "Keys and passwords", "nl": "Sleutels en wachtwoorden", "fr": "Clés et mots de passe"},
  },
+ "k_ok": {"en": "{n} keys in use. Next to renew: {name} on {d}.", "nl": "{n} sleutels in gebruik. Eerstvolgende vernieuwing: {name} op {d}.", "fr": "{n} clés utilisées. Prochain renouvellement : {name} le {d}."},
+ "k_ok_none": {"en": "{n} keys in use; none of them expires.", "nl": "{n} sleutels in gebruik; geen enkele vervalt.", "fr": "{n} clés utilisées ; aucune n'expire."},
+ "k_one": {"en": "{name}: expires on {d}.", "nl": "{name}: vervalt op {d}.", "fr": "{name} : expire le {d}."},
+ "k_rot": {"en": "{name}: replace by {d}.", "nl": "{name}: vervangen tegen {d}.", "fr": "{name} : à remplacer d'ici le {d}."},
+ "k_never": {"en": "{name}: does not expire.", "nl": "{name}: vervalt niet.", "fr": "{name} : n'expire pas."},
+ "k_planned": {"en": "{name}: not created yet.", "nl": "{name}: nog niet aangemaakt.", "fr": "{name} : pas encore créée."},
+ "k_soon": {"en": "{name} expires in {n} days, on {d}.", "nl": "{name} vervalt over {n} dagen, op {d}.", "fr": "{name} expire dans {n} jours, le {d}."},
+ "k_gone": {"en": "{name} expired on {d}: what depends on it no longer works.", "nl": "{name} is vervallen op {d}: wat ervan afhangt, werkt niet meer.", "fr": "{name} a expiré le {d} : ce qui en dépend ne fonctionne plus."},
+ "k_due": {"en": "{name} should be replaced by {d} ({n} days).", "nl": "{name} moet vervangen worden tegen {d} ({n} dagen).", "fr": "{name} doit être remplacée d'ici le {d} ({n} jours)."},
+ "k_many": {"en": "{n} keys need renewing soon: {names}.", "nl": "{n} sleutels moeten binnenkort vernieuwd worden: {names}.", "fr": "{n} clés doivent bientôt être renouvelées : {names}."},
+ "k_renew": {"en": "Renew this key, then update its date in ops/keys.json.", "nl": "Vernieuw deze sleutel en pas daarna de datum aan in ops/keys.json.", "fr": "Renouvelez cette clé, puis mettez à jour sa date dans ops/keys.json."},
+ "k_many_do": {"en": "Open the list below; each key says how to renew it.", "nl": "Open de lijst hieronder; bij elke sleutel staat hoe u hem vernieuwt.", "fr": "Ouvrez la liste ci-dessous ; chaque clé indique comment la renouveler."},
  "site_ok": {"en": "The site answers normally.", "nl": "De site antwoordt normaal.", "fr": "Le site répond normalement."},
  "site_bad": {"en": "The site does not answer properly: {what}.", "nl": "De site antwoordt niet goed: {what}.", "fr": "Le site ne répond pas correctement : {what}."},
  "site_do": {"en": "Usually GitHub recovers within the hour. If it stays red, check githubstatus.com and ask for a fix.",
@@ -345,10 +358,66 @@ def light_backups(ctx, cfg, now):
     return light("backups", "amber", T["bk_none"], T["bk_none_do"])
 
 
+def key_lines(keys, now):
+    """One line per key. Dates only: the registry (ops/keys.json) never holds a value."""
+    keys = keys or {}
+    today = now.astimezone(BXL).date()
+    out = []
+    for k in keys.get("keys", []):
+        if not isinstance(k, dict) or not k.get("id") or not k.get("name"):
+            continue   # an entry without id or name cannot be shown
+        fill = {"name": k["name"], "where": k.get("where", "")}
+        x = {"id": k["id"], "name": {l: k["name"] for l in LANGS}, "light": "green", "action": None, "where": k.get("where", ""), "who": k.get("who", "")}
+        if k.get("status") == "planned":
+            x.update(light="grey", text=tr("k_planned", **fill))
+            out.append(x)
+            continue
+        due, kind = None, None
+        if k.get("expires"):
+            due, kind = parse(k["expires"]).date(), "exp"
+        elif k.get("rotate_by"):
+            due, kind = parse(k["rotate_by"]).date(), "rot"
+        elif k.get("rotate_every_days") and k.get("created"):
+            due, kind = parse(k["created"]).date() + timedelta(days=k["rotate_every_days"]), "rot"
+        if not due:
+            x["text"] = tr("k_never", **fill)
+            out.append(x)
+            continue
+        left = (due - today).days
+        x["due"], x["left"] = due.isoformat(), left
+        d = dmy(due.isoformat())
+        warn, red = k.get("warn_days", keys.get("warn_days", 30)), k.get("red_days", keys.get("red_days", 14))
+        if left > warn:
+            x["text"] = tr("k_one" if kind == "exp" else "k_rot", d=d, **fill)
+        else:
+            x["light"] = "red" if left <= red else "amber"
+            x["text"] = tr("k_gone", d=d, **fill) if left < 0 and kind == "exp" else tr("k_soon" if kind == "exp" else "k_due", d=d, n=max(left, 0), **fill)
+            renew = k.get("renew")
+            x["action"] = renew if isinstance(renew, dict) and all(renew.get(l) for l in LANGS) else T["k_renew"]
+        out.append(x)
+    return out
+
+
+def light_keys(ctx, cfg, now):
+    lines = key_lines(ctx.get("keys"), now)
+    live = [x for x in lines if x["light"] != "grey"]
+    if not live:
+        return light("keys", "grey", T["notyet"], details=lines)
+    bad = sorted([x for x in live if x["light"] != "green"], key=lambda x: x["left"])
+    if not bad:
+        dated = sorted([x for x in live if "due" in x], key=lambda x: x["left"])
+        text = tr("k_ok", n=len(live), name=dated[0]["name"], d=dmy(dated[0]["due"])) if dated else tr("k_ok_none", n=len(live))
+        return light("keys", "green", text, details=lines)
+    worst = max(bad, key=lambda x: RANK[x["light"]])["light"]
+    if len(bad) == 1:
+        return light("keys", worst, bad[0]["text"], bad[0]["action"], details=lines)
+    return light("keys", worst, tr("k_many", n=len(bad), names={l: ", ".join(x["name"][l] for x in bad) for l in LANGS}), T["k_many_do"], details=lines)
+
+
 def evaluate(ctx, cfg, now, costs):
     src, lines = light_sources(ctx, cfg, now)
     lights = [light_site(ctx, cfg, now), light_run(ctx, cfg, now), src, light_costs(ctx, cfg, now, costs),
-              light_release(ctx, cfg, now), light_updates(ctx, cfg, now), light_backups(ctx, cfg, now)]
+              light_release(ctx, cfg, now), light_updates(ctx, cfg, now), light_backups(ctx, cfg, now), light_keys(ctx, cfg, now)]
     known = set(ORDER)
     for id, sig in sorted((ctx.get("signals") or {}).items()):   # signals for lights this file does not know yet
         if id not in known:
@@ -369,6 +438,11 @@ def problems(health):
                 if s["light"] == "red":
                     out.append({"key": "source " + s["id"], "title": {l: T["title"]["sources"][l] + ": " + s["name"][l] for l in LANGS},
                                 "text": s["text"], "action": s.get("action") or T["src_do_red"], "link": x.get("link")})
+        elif x["id"] == "keys":
+            for k in x.get("details") or []:
+                if k["light"] == "red":
+                    out.append({"key": "key " + k["id"], "title": {l: T["title"]["keys"][l] + ": " + k["name"][l] for l in LANGS},
+                                "text": k["text"], "action": k.get("action") or {}, "link": None})
         elif x["light"] == "red":
             out.append({"key": x.get("alert_key") or x["id"], "title": x["title"], "text": x["text"], "action": x.get("action") or {}, "link": x.get("link")})
     return out
@@ -532,7 +606,7 @@ def gather(root, state, cfg, env, offline=False):
     ctx = {"status": read_json(root / "data/status.json"), "processing": read_json(root / "data/processing.json"),
            "groups": read_json(root / "data/ruling-groups.json"), "build": read_json(root / "staging/build.json"),
            "releases": read_json(root / "ops/releases.json"), "maintenance": read_json(root / "data/maintenance.json"),
-           "signals": {}}
+           "keys": read_json(root / "ops/keys.json"), "signals": {}}
     for f in sorted((state / "signals").glob("*.json")) if (state / "signals").is_dir() else []:
         s = read_json(f)
         if isinstance(s, dict) and s.get("light") in ("green", "amber", "red") and isinstance(s.get("text"), dict):

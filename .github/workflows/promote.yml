@@ -46,7 +46,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q pypdf==5.1.0
+      - run: pip install -q -r pipeline/requirements.txt
       - name: Promote
         id: release
         shell: bash
@@ -55,6 +55,10 @@ jobs:
           FROM: ${{ inputs.from }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          LLM_ROUTE: ${{ vars.LLM_ROUTE }}
+          BEDROCK_REGION: ${{ vars.BEDROCK_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           BY: ${{ inputs.by }}
           NOTE: ${{ inputs.note }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -96,6 +100,10 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          LLM_ROUTE: ${{ vars.LLM_ROUTE }}
+          BEDROCK_REGION: ${{ vars.BEDROCK_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           APP: ${{ steps.app.outputs.token != '' }}
         run: |
           detail="$(tail -n 1 /tmp/live.txt 2>/dev/null || echo 'The check did not run.')"
@@ -110,3 +118,18 @@ jobs:
           python ops/release.py rollback --release "$prev" --by "automatic check" --note "$detail" $flag
           echo "::error::$detail Production was rolled back to $prev."
           exit 1
+
+  # Production on Scaleway (ops/HOSTING.md): whatever main holds once the release job is done, so the released
+  # code, or the code it rolled back to. A job of its own, so only this job has the Scaleway key; the image is
+  # built in a job without it (hosting.yml). Skipped when Scaleway already serves exactly that content.
+  scaleway:
+    needs: promote
+    if: ${{ !cancelled() && inputs.from == 'staging' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/hosting.yml
+    with:
+      env: production
+      action: deploy
+      skip_if_live: true
+    secrets: inherit    # only the deploy job (environment scaleway) uses any; the build job reads none

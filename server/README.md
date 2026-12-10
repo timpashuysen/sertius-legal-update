@@ -27,6 +27,7 @@ Without `DATABASE_URL` the server keeps people and sessions in memory (developme
 | `store.py` | People, identities, sessions, sign-in log in PostgreSQL (or memory for tests) |
 | `texts.py` | Sign-in page texts in English, Dutch and French |
 | `config.py` | Every setting, from the environment; refuses unsafe combinations at start |
+| `spending.py`, `billing.py`, `billing.json` | `/staff/spending/`: what each platform costs, per month and this month so far. See `ops/SPENDING.md` |
 
 ## Who signs in how
 
@@ -42,7 +43,7 @@ A person with a Sertius role who signs in any other way is refused. Removing som
 | Role | May |
 |---|---|
 | superuser | everything below, plus deploy (promote a release) and manage admins and superusers |
-| admin | manage users and customers (organisations, sites, the personalised switch); everything below |
+| admin | manage users and customers (organisations, sites, the personalised switch); see what the platforms cost (`/staff/spending/`, ops/SPENDING.md); everything below |
 | sertius | read everything, edit customer content (descriptions, profiles, topics, levels) |
 | customer | general read; the organisation's personalisation and every site of it, if the organisation is personalised |
 | site | general read; that one site's personalisation, if the organisation is personalised |

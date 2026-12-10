@@ -1,0 +1,8 @@
+{
+  "_about": "Settings for the spending page (server/billing.py, /staff/spending/). No figures and no secrets here: this repository is public. See ops/SPENDING.md. claude_limit_usd is used when ops/monitor.json is not there (it is not in the server image).",
+  "months": 12,
+  "order": ["claude", "aws", "scaleway", "github"],
+  "cache_minutes": 180,
+  "claude_limit_usd": {"day": 25, "month": 150},
+  "fixed": []
+}
