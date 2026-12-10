@@ -46,6 +46,33 @@
  ],
  "staging": [
   {
+   "id": "staging-2",
+   "number": 2,
+   "kind": "promote",
+   "stage": "staging",
+   "from": "dev",
+   "to": "staging",
+   "sha": "f2187d19c0acdd1d2c710cb1f045f765df2e0eb7",
+   "source_sha": "100faa44439ee2a144952933c16041fd90fc49f0",
+   "dev_sha": "100faa44439ee2a144952933c16041fd90fc49f0",
+   "at": "2026-12-10T20:02:37Z",
+   "by": "Tim Pashuysen",
+   "note": "Promoted by Claude for Tim",
+   "commits": [
+    {
+     "short": "669f9c2",
+     "message": "Hosting: the Scaleway image takes every top-level file the Dockerfile copies",
+     "author": "Claude"
+    }
+   ],
+   "notes": {
+    "technical": "- Hosting tooling (ops/hosting.py): the Scaleway image build context now takes every top-level file that server/Dockerfile copies with a `COPY ... ./` line, plus index.html and compliance.html. Pages added to the Dockerfile come along without a code change here.\n- Non-HTML files are copied unchanged; only .html files get the stage banner.\n- Guard: a copied name with a slash, a leading dot or unusual characters stops the build with a clear error. Risk: a Dockerfile COPY line of another form (e.g. directories to ./) will now fail the build instead of being skipped silently.\n- The CODE list now also includes release.html, release.js, ops.html and ops.js. Follow-up: check that these files exist in the repo and that the change detection that uses CODE behaves as expected.\n- Tests (ops/test_hosting.py): new test checks that every file the Dockerfile copies is present in the built context.\n- No change to the pipeline, database or site content itself; the effect is on what ends up in the deployed image.",
+    "customer": null,
+    "model": "claude-sonnet-5-5"
+   },
+   "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48635152327"
+  },
+  {
    "id": "staging-1",
    "number": 1,
    "kind": "promote",
