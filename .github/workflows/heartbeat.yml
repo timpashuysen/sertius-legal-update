@@ -34,3 +34,4 @@ jobs:
           sleep "$wait"
           gh workflow run collect.yml --repo "$REPO" --ref main || true
           gh workflow run heartbeat.yml --repo "$REPO" --ref main || true
+          gh workflow run monitor.yml --repo "$REPO" --ref main || true   # the operations checks, in case GitHub skipped their timer

@@ -7,7 +7,7 @@ Handover for anyone, person or Claude, who picks this repository up. Written 10 
 A legal-change digest for the Belgian environmental consultancy Sertius, built by Tim Pashuysen as a preview. Official publications are collected every couple of hours, each one gets a logged verdict (relevant or not), and relevant ones get a short entry in English, Dutch and French on a static site.
 
 - Site: https://timpashuysen.github.io/sertius-legal-update/ (GitHub Pages from `main`, public, noindex)
-- Status page: `#status` on the site. Compliance log: `compliance.html`.
+- Status page: `#status` on the site. Compliance log: `compliance.html`. Operations page (staff): `ops.html`.
 - Everything runs in GitHub Actions in this repository. There is no server and no hosted database yet.
 
 ## Layout
@@ -29,6 +29,7 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 | `.github/workflows/collect.yml` | The whole pipeline in order, then commits `data/` |
 | `.github/workflows/heartbeat.yml` | Starts `collect.yml` on time, because GitHub's own timer skips runs |
 | `.github/workflows/add-source.yml` | Adds an editorial source from an issue. Never tested |
+| `ops.html`, `ops/health.py`, `ops/monitor.json` | Operations page (traffic lights) and alerts; `.github/workflows/monitor.yml` writes to branch `ops-state`. See `ops/OPS.md` |
 
 Leftovers that are no longer used: `pipeline/DIGEST.md`, `pipeline/limits.json`, `pipeline/editorial_fetch.py`, `data/builtin.json`, `data/feed.json`, `data/digest-state.json`. `pipeline/NIGHT.md` is only a file to touch when a run has to be started by a push.
 
