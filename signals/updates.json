@@ -1,0 +1,22 @@
+{
+ "id": "updates",
+ "checked_at": "2026-12-10T20:14:12+00:00",
+ "light": "red",
+ "text": {
+  "en": "The server image has serious vulnerabilities with a fix available.",
+  "nl": "Het serverimage heeft ernstige kwetsbaarheden waarvoor een oplossing bestaat.",
+  "fr": "L'image du serveur présente des vulnérabilités graves pour lesquelles un correctif existe."
+ },
+ "action": {
+  "en": "Ask the developer to apply the update, then promote it on the release page.",
+  "nl": "Vraag de ontwikkelaar de update toe te passen en zet ze daarna door op de releasepagina.",
+  "fr": "Demandez au développeur d'appliquer la mise à jour, puis publiez-la sur la page des versions."
+ },
+ "facts": {
+  "vulnerable": 0,
+  "serious": 0,
+  "waiting": 1,
+  "merged": 0,
+  "runtimes_ending": 0
+ }
+}
