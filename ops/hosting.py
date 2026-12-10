@@ -325,8 +325,14 @@ class Tofu:
              "-backend-config=key=%s.tfstate" % self.env, quiet=True)
 
     def has(self, address):
-        out = run(["tofu", "-chdir=" + self.dir, "state", "list"], env=tofu_env({"TF_DATA_DIR": self.data}), quiet=True)
-        return address in out.split()
+        """Whether the state holds this resource. A new environment has no state at all yet: then False."""
+        p = subprocess.run(["tofu", "-chdir=" + self.dir, "state", "list"], capture_output=True, text=True,
+                           env=tofu_env({"TF_DATA_DIR": self.data}))
+        if p.returncode != 0:
+            if "No state file was found" in (p.stderr + p.stdout):
+                return False
+            raise Stop("tofu state list failed: %s" % (p.stderr or p.stdout).strip()[-800:])
+        return address in p.stdout.split()
 
     def output(self, name):
         p = subprocess.run(["tofu", "-chdir=" + self.dir, "output", "-raw", name], capture_output=True, text=True,

@@ -344,6 +344,20 @@ class DeployTest(unittest.TestCase):
         self.assertEqual(self.applied, [])
 
 
+class TofuStateTest(unittest.TestCase):
+    def test_a_new_environment_without_state_has_nothing(self):
+        t = hosting.Tofu("dev")
+        empty = subprocess.CompletedProcess([], 1, "", "Error: No state file was found\n")
+        with mock.patch.object(hosting.subprocess, "run", return_value=empty):
+            self.assertFalse(t.has("scaleway_registry_namespace.web"))
+        listed = subprocess.CompletedProcess([], 0, "scaleway_registry_namespace.web\n", "")
+        with mock.patch.object(hosting.subprocess, "run", return_value=listed):
+            self.assertTrue(t.has("scaleway_registry_namespace.web"))
+        broken = subprocess.CompletedProcess([], 1, "", "Error: access denied")
+        with mock.patch.object(hosting.subprocess, "run", return_value=broken), self.assertRaises(hosting.Stop):
+            t.has("scaleway_registry_namespace.web")
+
+
 class CommandTest(unittest.TestCase):
     def test_without_a_key_it_says_what_is_missing(self):
         clean = {k: v for k, v in os.environ.items() if not k.startswith("SCW_")}
