@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: write          # ops/signal.py writes the operations light to the ops-state branch
+  contents: write          # ops/report_signal.py writes the operations light to the ops-state branch
 concurrency:
   group: backup
 jobs:

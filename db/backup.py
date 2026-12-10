@@ -16,7 +16,7 @@ workflow's own throwaway server). It never touches the database that was backed 
 Retention: the newest 14 dumps, plus the first dump of each month for 12 months.
 
 Each command ends by writing the operations signal `backups` (see the operations page): through
-ops/signal.py when it exists, else as OPS_SIGNAL_DIR/backups.json, else printed. Red when the last good
+ops/report_signal.py when it exists, else as OPS_SIGNAL_DIR/backups.json, else printed. Red when the last good
 backup is older than 36 hours, or the last restore test failed or is older than 40 days.
 """
 import datetime as dt, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile
@@ -296,7 +296,7 @@ T = {
 
 def signal(m):
     light, text, action, facts = assess(m) if m is not None else ("amber", T["not_hosted"], T["do_nothing"], {})
-    helper = ROOT / "ops" / "signal.py"
+    helper = ROOT / "ops" / "report_signal.py"
     if helper.exists() and not os.environ.get("OPS_SIGNAL_DIR"):
         cmd = [sys.executable, str(helper), "backups", "--light", light, "--en", text["en"], "--nl", text["nl"], "--fr", text["fr"]]
         if action:
@@ -305,7 +305,7 @@ def signal(m):
             if v is not None:
                 cmd += ["--fact", "%s=%s" % (k, v)]
         r = subprocess.run(cmd, capture_output=True, text=True)
-        print("signal:", light, "(written)" if r.returncode == 0 else "(ops/signal.py failed: %s)" % r.stderr[-200:])
+        print("signal:", light, "(written)" if r.returncode == 0 else "(ops/report_signal.py failed: %s)" % r.stderr[-200:])
         return
     doc = {"id": "backups", "checked_at": now().isoformat().replace("+00:00", "Z"), "light": light, "text": text,
            "facts": facts}
