@@ -1,9 +1,9 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "2d65498900db1fdf64e3e5a382e84c2c9b272682",
- "short": "2d65498",
- "built_at": "2026-12-10T22:01:13Z",
+ "sha": "22ceee55b0ea790af99665afddff6d0f5a4b03cc",
+ "short": "22ceee5",
+ "built_at": "2026-12-10T22:05:50Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
@@ -12,10 +12,17 @@
   "security": "passed",
   "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48657407752",
- "base": "58aab04166b7b48a409bc70dbf05e2c4b2917b85",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48658310004",
+ "base": "49f972c1721bd520cee5c61b9e7ce224a9b77d14",
  "merge_base": "2250908faaea191e7dcf5c2ab22b0f1c0df556d4",
  "commits": [
+  {
+   "sha": "642ab7cfbda7e483a43959b7300d66350a1d647c",
+   "short": "642ab7c",
+   "message": "Merge major updates of GitHub's own actions into dev once tests pass (Tim, 10 Dec)",
+   "author": "Claude",
+   "date": "2026-12-10T21:59:45Z"
+  },
   {
    "sha": "2d65498900db1fdf64e3e5a382e84c2c9b272682",
    "short": "2d65498",
@@ -102,55 +109,62 @@
    "status": "M"
   },
   {
+   "path": "ops/MAINTENANCE.md",
+   "status": "M"
+  },
+  {
+   "path": "ops/maintenance.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/test_maintenance.py",
+   "status": "M"
+  },
+  {
    "path": "server/texts.py",
    "status": "M"
   }
  ],
  "review": {
   "verdict": "concerns",
-  "summary": "This release mostly upgrades the standard GitHub building blocks that run the automated jobs, by several major versions at once. It also sets the future production web address and softens the test banner wording. No security hole or data loss is visible, but the big jumps in the release and deploy tools should be watched on the first run, because one failure in the deploy step would be hidden.",
+  "summary": "This release updates GitHub's own building blocks used by the automation, lets future major updates of those blocks merge into dev without a person, sets the future production address (inactive until the DNS record exists), and rewords the test banner. Nothing here is a security hole or data risk, but the deploy, promote and rollback workflows now run on new major versions that the automatic checks do not exercise. Run a dev deploy and a trial promote or rollback before relying on them.",
   "findings": [
    {
     "severity": "medium",
     "file": ".github/workflows/hosting.yml",
-    "text": "download-artifact jumps from v4 to v8, across several major versions whose download and output-path behaviour changed. The step has continue-on-error: true, so if v8 cannot fetch the image from the other workflow run (inputs such as run-id or github-token, or a changed path layout), the deploy silently treats it as 'no image' and stands down instead of failing. Check that the first deploy after promotion actually pushes an image."
+    "text": "download-artifact jumps from v4 to v8. Releases after v4 changed how artifacts downloaded by ID or name are unpacked. The image step has continue-on-error: true and is read as \"no image, stand down\", so a breaking change would silently stop deploys rather than fail visibly. Confirm one real dev or staging deploy actually loads and pushes the image."
    },
    {
     "severity": "medium",
     "file": ".github/workflows/promote.yml",
-    "text": "create-github-app-token jumps from v1 to v3, and promote.yml and rollback.yml depend on it to push releases that change workflows. If the action's inputs or behaviour changed (for example app-id or private-key handling), the token is empty and the job falls back to github.token, so workflow-changing releases and rollbacks would be refused. Do a dry run of promote and rollback after merging."
+    "text": "create-github-app-token jumps from v1 to v3 in promote.yml, rollback.yml and maintenance.yml. None of these run in pr-checks, so \"tests pass\" says nothing about them. If v3 changed inputs or behaviour, the token step fails the job, and promotion and especially rollback (the safety net) would break. Trigger a harmless run (e.g. maintenance, or a dry-run promote) after this lands."
    },
    {
     "severity": "low",
-    "file": ".github/workflows/checkout",
-    "text": "checkout v4→v7 and setup-node v4→v7 are large jumps. Newer checkout versions store persisted credentials outside .git/config, and newer setup-node can enable package caching automatically. Workflows that later run git push with the checkout token (staging, maintenance, promote) should be confirmed to still push."
+    "file": "ops/maintenance.py",
+    "text": "New policy: major updates of actions/* and github/* are auto-merged into dev with the release-app token, which can change workflows. own_action only inspects the name directly before \" from \" in the PR title. A title like \"Bump evil/x and actions/checkout from 1 to 2\" would pass; the test only covers the reverse order. The risk depends on the existing filter that only Dependabot PRs are considered, which is not visible in this diff. Consider checking every owner/name in the title, or the branch name, and confirm the author check exists."
    },
    {
     "severity": "low",
-    "file": ".github/workflows/maintenance.yml",
-    "text": "Third-party actions that handle secrets (RELEASE_APP_KEY, the backup S3 keys) are referenced by mutable major tags. Only opentofu is pinned to a commit SHA. This pattern predates the release, but it is worth pinning since the repository is public and these jobs hold powerful tokens."
+    "file": "ops/MAINTENANCE.md",
+    "text": "The stated rationale, that breaking changes of GitHub's own actions only concern self-hosted runners and proxies, is not always true. download-artifact v5, for example, changed path behaviour. Dev and staging still gate production, so this is acceptable, but someone should still read the changelogs of auto-merged majors."
    },
    {
     "severity": "low",
     "file": "server/texts.py",
-    "text": "Only the English 'staging' banner text was changed to the neutral 'Test environment'. The texts.py change is one line, so the Dutch and French versions of this string were not touched and may still say 'staging'. Check that all three languages match the intended neutral wording."
-   },
-   {
-    "severity": "low",
-    "file": "infra/scaleway/environments.json",
-    "text": "The production hostname is now legalupdate.sertius.be with dns_ready false. Confirm that ops/hosting.py does not try to bind or certify the custom domain before dns_ready is true, so a deploy does not fail or loop while the Telenet CNAME is missing."
+    "text": "Only the English \"staging\" banner text was changed to \"Test environment\". The site is in three languages; check that the Dutch and French strings for this key were reworded the same way so the banner stays consistent."
    }
   ],
   "parts": 1,
   "model": "claude-opus-5-5",
-  "at": "2026-12-10T22:01:09Z"
+  "at": "2026-12-10T22:05:43Z"
  },
  "notes": {
-  "technical": "- CI workflows (.github/workflows/*): bumped GitHub Actions to checkout v7, setup-node v7, download-artifact v8 and create-github-app-token v3 (dependabot PRs #31-#34). Affects collect, backup, monitor, maintenance, promote, rollback, staging, hosting, pr-checks, codeql and add-source. Risk: major version jumps, so watch the next runs of each workflow, especially promote/rollback (app token) and hosting (artifact download).\n- Hosting config (infra/scaleway/environments.json): production hostname set to legalupdate.sertius.be. dns_ready stays false, so nothing is switched on until the CNAME exists. Follow-up: create the CNAME, then set dns_ready to true.\n- Site (server/texts.py): the banner on the non-production site now says \"Test environment\" instead of \"Staging environment\". English text only; check whether the Dutch and French banner texts need the same neutral wording.\n- No pipeline, database or data changes.",
+  "technical": "- **Workflows:** bumped GitHub's own actions across all workflow files: checkout 4→7, setup-node 4→7, download-artifact 4→8, create-github-app-token 1→3. Merged after tests passed. Risk: majors of checkout and download-artifact change runner requirements; watch the next collect, backup, staging and promote runs for failures.\n- **Maintenance (ops/maintenance.py):** new `own_action` check. Major updates of actions under `actions/` or `github/` are now auto-merged into dev once checks pass. Majors of other actions, pip and base images still wait for a person. Mixed titles (own plus third-party) do not qualify. Covered by a new unit test.\n- **Docs (ops/MAINTENANCE.md):** records the rule as Tim's decision of 10 Dec. Workflow-file updates still need the release app token to merge; without it they wait.\n- **Hosting (infra/scaleway/environments.json):** production hostname set to legalupdate.sertius.be. `dns_ready` stays false, so nothing goes live until the CNAME exists. Follow-up: create the CNAME, then set `dns_ready` to true.\n- **Site (server/texts.py):** the banner on non-production environments now says \"Test environment\" instead of \"Staging environment\". English text only; the Dutch and French banners were not changed in this diff, so check they are consistent.",
   "customer": {
-   "en": "- The banner on the test version of the site now reads \"Test environment: for testing, not the published version.\" The published site is unchanged.",
-   "nl": "- De banner op de testversie van de site luidt nu \"Test environment: for testing, not the published version.\" De gepubliceerde site blijft ongewijzigd.",
-   "fr": "- Le bandeau de la version de test du site indique désormais \"Test environment: for testing, not the published version.\" Le site publié reste inchangé."
+   "en": "- The banner on the test version of the site now reads \"Test environment: for testing, not the published version.\"\n- No other changes to the site or its content.",
+   "nl": "- De banner op de testversie van de site luidt nu \"Testomgeving: om te testen, niet de gepubliceerde versie.\"\n- Verder geen wijzigingen aan de site of de inhoud.",
+   "fr": "- Le bandeau de la version de test du site indique désormais « Environnement de test : pour les tests, pas la version publiée ».\n- Aucune autre modification du site ni de son contenu."
   },
   "model": "claude-sonnet-5-5"
  }
