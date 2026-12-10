@@ -143,6 +143,8 @@ def create_app(settings=None, store=None, http=None):
         routes.append(Mount("/staff/release", routes=release.routes))
     except ImportError:
         pass
+    from . import spending   # what the platforms cost: /staff/spending/ (superuser and admin)
+    routes.append(Mount("/staff/spending", routes=spending.routes))
     routes += [Route("/", site), Route("/{path:path}", site)]
 
     @contextlib.asynccontextmanager
