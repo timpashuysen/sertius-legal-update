@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-10T20:43:41Z",
+ "checked_at": "2026-12-10T20:45:23Z",
  "overall": "red",
  "lights": [
   {
@@ -284,9 +284,9 @@
     "fr": "Clés et mots de passe"
    },
    "text": {
-    "en": "3 keys in use. Next to renew: Scaleway deploy key (github-deploy) on 10/12/27.",
-    "nl": "3 sleutels in gebruik. Eerstvolgende vernieuwing: Scaleway deploy key (github-deploy) op 10/12/27.",
-    "fr": "3 clés utilisées. Prochain renouvellement : Scaleway deploy key (github-deploy) le 10/12/27."
+    "en": "4 keys in use. Next to renew: AWS access key (github-bedrock) on 10/3/27.",
+    "nl": "4 sleutels in gebruik. Eerstvolgende vernieuwing: AWS access key (github-bedrock) op 10/3/27.",
+    "fr": "4 clés utilisées. Prochain renouvellement : AWS access key (github-bedrock) le 10/3/27."
    },
    "details": [
     {
@@ -349,14 +349,16 @@
       "nl": "AWS access key (github-bedrock)",
       "fr": "AWS access key (github-bedrock)"
      },
-     "light": "grey",
+     "light": "green",
      "action": null,
      "where": "GitHub repository secrets AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY",
      "who": "Tim",
+     "due": "2027-03-10",
+     "left": 90,
      "text": {
-      "en": "AWS access key (github-bedrock): not created yet.",
-      "nl": "AWS access key (github-bedrock): nog niet aangemaakt.",
-      "fr": "AWS access key (github-bedrock) : pas encore créée."
+      "en": "AWS access key (github-bedrock): replace by 10/3/27.",
+      "nl": "AWS access key (github-bedrock): vervangen tegen 10/3/27.",
+      "fr": "AWS access key (github-bedrock) : à remplacer d'ici le 10/3/27."
      }
     },
     {
