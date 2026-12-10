@@ -1,9 +1,9 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "1ba60846aac5f8bac709c98ed77967ef90c1b29f",
- "short": "1ba6084",
- "built_at": "2026-12-10T20:20:55Z",
+ "sha": "ba8e04d2ef7ab765ac0f68ccc53230f5709f944b",
+ "short": "ba8e04d",
+ "built_at": "2026-12-10T20:24:06Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
@@ -12,10 +12,17 @@
   "security": "passed",
   "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48638559398",
- "base": "aac9be017d89891e9088dd42f9ff8beba4d35375",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48639231150",
+ "base": "7103e631eff5abf7d8015e785e7dee8741db4334",
  "merge_base": "8703ca50affa815741ae25d3de4c68a329f76413",
  "commits": [
+  {
+   "sha": "ba8e04d2ef7ab765ac0f68ccc53230f5709f944b",
+   "short": "ba8e04d",
+   "message": "Hosting: a new environment with no state yet is not an error (#36)",
+   "author": "timpashuysen",
+   "date": "2026-12-10T21:22:44+01:00"
+  },
   {
    "sha": "b2da2b8677d09d3cc0be1ed378b147ff17d8b276",
    "short": "b2da2b8",
@@ -34,6 +41,14 @@
    "status": "M"
   },
   {
+   "path": "ops/hosting.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/test_hosting.py",
+   "status": "M"
+  },
+  {
    "path": "server/Dockerfile",
    "status": "M"
   },
@@ -48,39 +63,44 @@
  ],
  "review": {
   "verdict": "concerns",
-  "summary": "This change makes the public status page show only a coloured light and a general sentence about software updates, in all three languages, and makes the server image install the operating system's security fixes when it is built. Nothing here breaks the site or the pipeline, and it is safe to promote. However, the package details the change aims to hide are probably still published in a data file the public page downloads, so the privacy gain may be mostly cosmetic.",
+  "summary": "This release hides package details on the public status page, handles a brand-new hosting environment without state, and makes the server image install operating-system security fixes at build time. Nothing here breaks production, and all three languages have the new texts. However, the vulnerability details are probably still publicly downloadable from the data file behind the page, so the stated goal may only be half met.",
   "findings": [
    {
     "severity": "medium",
-    "file": "ops/MAINTENANCE.md",
-    "text": "The goal is that the public page never advertises an open hole, yet the detail stays in data/maintenance.json. If the browser loads that file for the status page (MAINT), or it is committed to the public repository, anyone can still read the affected package names and counts. Consider serving a trimmed public file that holds only the light and date, and keeping the full detail behind single sign-on or out of the public repo."
-   },
-   {
-    "severity": "low",
-    "file": "server/Dockerfile",
-    "text": "The new 'apt-get update && apt-get upgrade' step is cached by Docker like any other step. If ops/hosting.py or the build host reuses the layer cache, later builds keep the old packages and do not pick up new fixes. Building with --pull and --no-cache, or using a periodic cache-busting argument, makes 'take the fixes now' actually hold."
+    "file": "site/app.js",
+    "text": "Package details are hidden only in what the page renders. The browser still fetches data/maintenance.json (MAINT), and MAINTENANCE.md says the detail stays there. If that file is served by the public site or committed to the public repository, anyone can still read which packages are vulnerable. Confirm that the published maintenance.json is trimmed to only `light` and `checked_at`, or that the detailed copy is kept off the public site and out of the repository."
    },
    {
     "severity": "low",
     "file": "site/test_site.py",
-    "text": "The leak check uses /pypdf|vulnerab|kwetsba/i, which does not match the French accented 'vulnérab'. A French leak would pass unnoticed. It also tests only the sample data, so it says little about what real maintenance.json content would show."
+    "text": "The new leak test looks for /pypdf|vulnerab|kwetsba/i. The French wording uses 'vulnérab' (with an accent), so a French leak would not be caught. It also only checks the text after the section heading. Add 'vuln' and accented forms, or check that the rendered note equals one of the swG, swA or swR strings."
+   },
+   {
+    "severity": "low",
+    "file": "ops/hosting.py",
+    "text": "Tofu.has() detects a missing state by matching the English text 'No state file was found'. A future OpenTofu version that changes the wording would make first deploys of new environments fail with Stop again. The error is up to 800 characters of tofu output and is printed into the logs of a public repository: check that it cannot contain credentials or backend config."
+   },
+   {
+    "severity": "low",
+    "file": "server/Dockerfile",
+    "text": "Running apt-get upgrade at build time takes OS security fixes. The trade-off is that builds are no longer reproducible: two builds of the same commit can differ, and an upstream package change can break a build. This is acceptable, but rebuilding regularly from a fresh python:3.12-slim base is still needed."
    },
    {
     "severity": "low",
     "file": "site/app.js",
-    "text": "The light check uses a plain object literal, {g:1,a:1,r:1}[sm.light], so built-in names such as 'toString' pass. The note would then read 'undefined'. The input comes from the project's own JSON, so the risk is minimal; a strict comparison (light === 'g' || light === 'a' || light === 'r') avoids it. The same code sits in index.html."
+    "text": "When the check is stale, a green result is shown as amber but keeps the note 'All software is up to date.', preceded by 'Not checked for N days.'. The two messages contradict each other slightly. This is cosmetic only."
    }
   ],
   "parts": 1,
   "model": "claude-opus-5-5",
-  "at": "2026-12-10T20:20:47Z"
+  "at": "2026-12-10T20:23:59Z"
  },
  "notes": {
-  "technical": "- Public status page (site/app.js, mirrored in the built index.html): the Software and security row now shows only the traffic light (g/a/r) and one fixed general sentence per language. The per-language text from data/maintenance.json (package names, counts) is no longer read by the page. Light values other than g/a/r hide the row.\n- Staleness logic is unchanged: if the last check is more than 2 days old the light goes at least amber and a 'not checked for N days' prefix is added.\n- Row label changed from 'Updates and known vulnerabilities' to 'Software updates' in EN/NL/FR, so the public page no longer hints at open vulnerabilities.\n- site/test_site.py: new check that fails if the rendered software section contains 'pypdf', 'vulnerab' or 'kwetsba'. Risk: it is a keyword check, not a guarantee, so a new package name would not be caught.\n- ops/MAINTENANCE.md updated to describe the public light-only view; detail stays in data/maintenance.json and on the operations page. Follow-up: the code comment says staff see the details on the operations page, so confirm that page really shows them.\n- server/Dockerfile: the image now runs apt-get update and upgrade after the base image, so OS security fixes are picked up at build time without waiting for a new python:3.12-slim. Risk: builds are no longer fully reproducible and add a little build time and image size; a failed apt mirror fails the build.\n- Needs a server image rebuild and redeploy (ops/hosting.py) for the OS fixes to take effect; the site change is live once the site is published.",
+  "technical": "- Public status page (site/app.js, index.html): the \"Software and security\" row now shows only the traffic light and one fixed general sentence per light (green/amber/red) in EN/NL/FR. Package names, counts and the per-language text from maintenance.json are no longer rendered, so the public page does not advertise open vulnerabilities. Detail stays in data/maintenance.json and on the operations page. Row label changed to \"Software updates\".\n- Staleness logic unchanged: if the check is older than 2 days the light drops to amber (red stays red) with a \"not checked for n days\" prefix. A light value outside g/a/r now hides the row.\n- Site test (site/test_site.py): new check fails if the public status view mentions pypdf or vulnerability wording. index.html is regenerated from site/app.js; both carry the same change.\n- Server image (server/Dockerfile): runs apt-get update and upgrade at build time, so OS security fixes land without waiting for a new python:3.12-slim image. Follow-up: images get slightly larger and builds are less reproducible, since the result depends on the package state on build day. The next deploy will pick this up.\n- Hosting (ops/hosting.py, Tofu.has): \"No state file was found\" from tofu state list now means the resource is absent (False), so a brand-new environment no longer aborts. Any other tofu failure now stops with the last 800 characters of output, rather than whatever run() did before. Covered by a new unit test (ops/test_hosting.py).\n- ops/MAINTENANCE.md updated to describe the public light versus the detail kept for staff.",
   "customer": {
-   "en": "- The \"Software and security\" line on the status page is now simpler: a coloured light plus a short general message (all up to date, routine maintenance, or a security update being prepared).\n- The line is now called \"Software updates\". Technical details about individual components are no longer shown on the public page.\n- Behind the scenes, the server also receives operating system security fixes sooner.",
-   "nl": "- De regel \"Software en beveiliging\" op de statuspagina is eenvoudiger: een gekleurd lampje met een korte, algemene boodschap (alles bijgewerkt, gewoon onderhoud of een beveiligingsupdate in voorbereiding).\n- De regel heet nu \"Software-updates\". Technische details over afzonderlijke onderdelen worden niet meer op de openbare pagina getoond.\n- Achter de schermen krijgt de server ook sneller beveiligingsupdates van het besturingssysteem.",
-   "fr": "- La ligne « Logiciels et sécurité » de la page d'état est plus simple : un voyant coloré et un court message général (tout est à jour, maintenance de routine ou mise à jour de sécurité en préparation).\n- La ligne s'intitule désormais « Mises à jour logicielles ». Les détails techniques sur chaque composant ne sont plus affichés sur la page publique.\n- En coulisses, le serveur reçoit aussi plus rapidement les correctifs de sécurité du système d'exploitation."
+   "en": "- The \"Software and security\" section of the Status page is simpler: a green, amber or red light with a short general message (for example \"All software is up to date.\") and the date of the last check.\n- The row is now called \"Software updates\". Details of individual updates are no longer shown on the public page.",
+   "nl": "- Het onderdeel \"Software en beveiliging\" op de Statuspagina is eenvoudiger: een groen, oranje of rood lichtje met een korte algemene boodschap (bijvoorbeeld \"Alle software is bijgewerkt.\") en de datum van de laatste controle.\n- De rij heet nu \"Software-updates\". Details over individuele updates worden niet meer getoond op de openbare pagina.",
+   "fr": "- La section « Logiciels et sécurité » de la page État est plus simple : un feu vert, orange ou rouge avec un court message général (par exemple « Tous les logiciels sont à jour. ») et la date du dernier contrôle.\n- La ligne s'intitule désormais « Mises à jour logicielles ». Les détails des mises à jour ne sont plus affichés sur la page publique."
   },
   "model": "claude-sonnet-5-5"
  }
