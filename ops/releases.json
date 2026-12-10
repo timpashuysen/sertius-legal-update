@@ -1,6 +1,152 @@
 {
  "releases": [
   {
+   "id": "release-2",
+   "number": 2,
+   "kind": "promote",
+   "stage": "production",
+   "from": "staging",
+   "to": "production",
+   "sha": "1252cf67fa4247e6989aa5db1b6fee4a5735aaf1",
+   "source_sha": "f2187d19c0acdd1d2c710cb1f045f765df2e0eb7",
+   "staging_sha": "f2187d19c0acdd1d2c710cb1f045f765df2e0eb7",
+   "at": "2026-12-10T20:13:07Z",
+   "by": "Tim Pashuysen",
+   "note": "Promoted by Claude for Tim",
+   "commits": [
+    {
+     "short": "669f9c2",
+     "message": "Hosting: the Scaleway image takes every top-level file the Dockerfile copies",
+     "author": "Claude"
+    },
+    {
+     "short": "963707e",
+     "message": "Backups: one snapshot for counts and dump, no password on the command line (#25)",
+     "author": "timpashuysen"
+    },
+    {
+     "short": "41f1a0f",
+     "message": "Ops page: ship ops.html/ops.js in the server image, one footer loader, current workflow names",
+     "author": "Claude"
+    },
+    {
+     "short": "5005745",
+     "message": "Spending page: staff footer with the pages this person may open (#22)",
+     "author": "timpashuysen"
+    },
+    {
+     "short": "572a6b9",
+     "message": "Operations page on the app server: /staff/ops/ops.js and health.json",
+     "author": "Claude"
+    },
+    {
+     "short": "849170d",
+     "message": "Footer links to staff pages, shown only to those who may open them",
+     "author": "Claude"
+    },
+    {
+     "short": "1c1ba5b",
+     "message": "Hosting docs: two-job deploy, database accounts, closed public endpoint",
+     "author": "Claude"
+    },
+    {
+     "short": "0134950",
+     "message": "Hosting: build without the key, least-privilege database accounts, closed DB endpoint by default",
+     "author": "t"
+    },
+    {
+     "short": "f3f481c",
+     "message": "Server image: include the release page and its script (served at /staff/release/)",
+     "author": "Claude"
+    },
+    {
+     "short": "5469886",
+     "message": "Sertius' nine-dot symbol as page icon on every page",
+     "author": "Claude"
+    },
+    {
+     "short": "12aac9e",
+     "message": "Spending page: no Anthropic Admin key on the web server",
+     "author": "Claude"
+    },
+    {
+     "short": "83f47b9",
+     "message": "Keys light: no crash on a key without renewal steps or name",
+     "author": "Claude"
+    },
+    {
+     "short": "f430792",
+     "message": "Spending page for staff: cost per platform per month and this month so far",
+     "author": "Claude"
+    },
+    {
+     "short": "3297b49",
+     "message": "Operations page: keys and passwords with expiry dates",
+     "author": "Claude"
+    },
+    {
+     "short": "6818089",
+     "message": "Server: python-multipart 0.0.34 (security gate: three high CVEs in 0.0.20)",
+     "author": "Claude"
+    },
+    {
+     "short": "35b782e",
+     "message": "Hosting: pin setup-opentofu to a commit, log only counts of secrets (code scanning)",
+     "author": "Claude"
+    },
+    {
+     "short": "6f5359b",
+     "message": "Hosting: match the released Scaleway provider (2.94.1): public database endpoint is a load_balancer block",
+     "author": "Claude"
+    },
+    {
+     "short": "160ebdc",
+     "message": "Merge dev; keep test_release's auth stub from leaking into the other server tests",
+     "author": "Claude"
+    },
+    {
+     "short": "03f0e5f",
+     "message": "Hosting: keep the Scaleway key away from dev and staging code, Scaleway-only rollback, private database",
+     "author": "Claude"
+    },
+    {
+     "short": "c8a37d9",
+     "message": "Hosting on Scaleway Paris: dev, staging and production as code, deploys wired into the release flow",
+     "author": "Claude"
+    },
+    {
+     "short": "7062256",
+     "message": "Claude through Amazon Bedrock EU profiles, switchable by LLM_ROUTE",
+     "author": "Claude"
+    },
+    {
+     "short": "be5ec27",
+     "message": "Leave staging.yml to the staging work (it carries the same edits)",
+     "author": "Claude"
+    },
+    {
+     "short": "fc930db",
+     "message": "Review fixes: require the tests before merging, stage installs its own versions, Node 24, ops signal",
+     "author": "Claude"
+    },
+    {
+     "short": "a632b81",
+     "message": "Add software update and security checks",
+     "author": "Claude"
+    }
+   ],
+   "notes": {
+    "technical": "- Hosting: new `infra/scaleway/` (OpenTofu), `ops/hosting.py`, `hosting.yml` and the `scaleway-deploy` action put dev, staging and production on Scaleway Paris. Two jobs per environment: build has no secrets, deploy (environment `scaleway`, main only) pushes the image, applies, health-checks and rolls back on failure. Deploys do nothing until the Scaleway key is in GitHub. Follow-up: add the account, key and DNS; the first real apply is untested; the DB endpoint is closed by default.\n- Pipeline: Claude calls can go through Amazon Bedrock EU via `LLM_ROUTE` (`anthropic` stays the default). Needs `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and optionally `BEDROCK_REGION`. No automatic fallback between routes. Passed to collect, promote, rollback and staging. Follow-up: set the secrets, then run `python pipeline/llm.py` to prove the route.\n- Maintenance: new `maintenance.yml` (twice daily) plus `ops/maintenance.py`, Dependabot to dev, CodeQL, and `pr-checks.yml` (tests and a vulnerability gate on every PR). Minor and patch updates that pass their checks are merged into dev automatically. Writes `data/maintenance.json` to main. Risk: auto-merge into dev; major updates and base images wait for a person.\n- Dependencies: `pipeline/requirements.txt` is now the single version list for all workflows. `python-multipart` goes to 0.0.34 on the server (three high CVEs in 0.0.20).\n- Server: new staff pages `/staff/spending/` (`server/spending.py`, `billing.py`, billing.json), `/staff/ops/` (ops.js, health.json) and the release page `/staff/release/`, all included in the server image. Spending uses read-only billing keys held only in production's secret store; the Anthropic Admin key is not on the web server. `init_db.py` added for least-privilege database accounts. Follow-up: provide the billing keys.\n- Backups: `db/backup.py` takes one snapshot for counts and dump and passes the password via PGPASSWORD instead of the command line. `db/test_db.py` skips the migration test when the role cannot create databases.\n- Operations: `ops/health.py` and the new `ops/keys.json` show keys and passwords with expiry dates; a key with no renewal steps or name no longer crashes it. Monitor workflow names updated to the new workflow names.\n- Site: Sertius nine-dot icon embedded in every page head via `site/icon.py`; staff footer links via `stafflinks.js`. Docs added: HOSTING.md, MAINTENANCE.md, SPENDING.md; CLAUDE.md and OPS.md updated.",
+    "customer": {
+     "en": "- The Sertius nine-dot symbol now appears as the page icon in your browser tab on every page.\n- Staff see a new footer with links to the staff pages they are allowed to open; other users see nothing new.\n- New staff page showing the cost per platform per month and the month so far (administrators only).\n- The operations page for staff now also shows keys and passwords with their expiry dates.\n- The status page now also shows the results of the regular software and security checks.",
+     "nl": "- Het negenpuntensymbool van Sertius verschijnt nu als pagina-icoon in het browsertabblad op elke pagina.\n- Medewerkers zien een nieuwe voettekst met links naar de medewerkerspagina's die ze mogen openen; andere gebruikers zien niets nieuws.\n- Nieuwe pagina voor medewerkers met de kosten per platform per maand en de lopende maand (enkel voor beheerders).\n- De operatiepagina voor medewerkers toont nu ook sleutels en wachtwoorden met hun vervaldatum.\n- De statuspagina toont nu ook de resultaten van de regelmatige software- en beveiligingscontroles.",
+     "fr": "- Le symbole à neuf points de Sertius apparaît désormais comme icône de page dans l'onglet du navigateur, sur chaque page.\n- Le personnel voit un nouveau pied de page avec des liens vers les pages internes auxquelles il a accès; les autres utilisateurs ne voient rien de nouveau.\n- Nouvelle page pour le personnel avec le coût par plateforme et par mois, ainsi que le mois en cours (réservée aux administrateurs).\n- La page d'exploitation du personnel affiche aussi les clés et mots de passe avec leur date d'expiration.\n- La page de statut montre désormais aussi les résultats des contrôles réguliers des logiciels et de la sécurité."
+    },
+    "model": "claude-sonnet-5-5"
+   },
+   "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48637224795"
+  },
+  {
    "id": "release-1",
    "number": 1,
    "kind": "promote",
