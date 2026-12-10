@@ -140,6 +140,19 @@ class Updates(unittest.TestCase):
         self.assertEqual(len(merges), 1)
         self.assertEqual(merges[0][2], {"merge_method": "squash", "sha": "sha1"})
 
+    def test_majors_of_githubs_own_actions_merge_others_wait(self):
+        prs = [self.pr(1, "Update: Bump actions/checkout from 4 to 7", "dependabot/github_actions/dev/actions/checkout-7"),
+               self.pr(2, "Update: Bump someone/tool from 1 to 2", "dependabot/github_actions/dev/someone/tool-2"),
+               self.pr(3, "Update: Bump pypdf from 7.3.1 to 8.0.0 in /pipeline", "dependabot/pip/pipeline/pypdf-8.0.0")]
+        net = FakeNet({"/pulls?state=open": prs, "/merge": {"merged": True},
+                       "/check-runs": {"check_runs": [{"name": "tests", "status": "completed", "conclusion": "success"}]}})
+        with mock.patch.object(m, "MERGE_TOKEN", "app-token"):
+            res = m.handle_updates(net, merge=True)
+        self.assertEqual([x["number"] for x in res["merged"]], [1])
+        self.assertEqual({x["number"]: x["reason"] for x in res["waiting"]}, {2: "decision", 3: "decision"})
+        self.assertTrue(m.own_action("Bump github/codeql-action from 3 to 4"))
+        self.assertFalse(m.own_action("Bump actions/checkout and evil/x from 1 to 2"))
+
     def test_no_merge_before_the_tests_ran(self):
         net = FakeNet({"/pulls?state=open": [self.pr(1, "Bump pypdf from 7.3.1 to 7.4.0 in /pipeline", "dependabot/pip/pipeline/pypdf-7.4.0")],
                        "/check-runs": {"check_runs": [{"name": "analyze (python)", "status": "completed", "conclusion": "success"}]}, "/merge": {"merged": True}})
