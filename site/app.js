@@ -416,18 +416,31 @@ function chrome(){
 }
 /* Links to the staff pages, for those allowed to open them. Only on the app server: the public copy on
    GitHub Pages has no sign-in, so there is nothing to ask and no links are shown. */
+/* On GitHub Pages there is no sign-in: the release and operations pages there work with a GitHub token
+   kept in this browser (release.html, "Connect this browser"). So the links show in a browser that holds
+   that token, and nowhere else. */
+var STAFF_PAGES_L = {en:{label:"Staff", release:"Releases", ops:"Operations"},
+  nl:{label:"Medewerkers", release:"Releases", ops:"Werking"}, fr:{label:"Collaborateurs", release:"Versions", ops:"Fonctionnement"}};
+function staffLinksPages(box){
+  var tok = ""; try { tok = localStorage.getItem("slu-release-token") || ""; } catch (e) {}
+  if (!tok) { box.hidden = true; return; }
+  var seg = location.pathname.split("/")[1] || "", base = "/" + (seg ? seg + "/" : ""), w = STAFF_PAGES_L[state.lang] || STAFF_PAGES_L.en;
+  staffLinksDraw(box, {label:w.label, links:[{href:base+"release.html", label:w.release}, {href:base+"ops.html", label:w.ops}]});
+}
+function staffLinksDraw(box, d){
+  while (box.firstChild) box.removeChild(box.firstChild);
+  if (!d.links || !d.links.length) { box.hidden = true; return; }
+  var h = document.createElement("span"); h.textContent = d.label; box.appendChild(h);
+  d.links.forEach(function(l){ var a = document.createElement("a"); a.href = l.href; a.textContent = l.label; box.appendChild(a); });
+  box.hidden = false;
+}
 function staffLinks(){
   var box = document.getElementById("stafflinks");
-  if (!box || /github\.io$/.test(location.hostname) || location.protocol === "file:") return;
+  if (!box || location.protocol === "file:") return;
+  if (/github\.io$/.test(location.hostname)) { staffLinksPages(box); return; }
   fetch("/api/me/links?lang="+state.lang, {credentials:"same-origin", cache:"no-store"})
     .then(function(r){ return r.ok ? r.json() : {links:[]}; })
-    .then(function(d){
-      while (box.firstChild) box.removeChild(box.firstChild);
-      if (!d.links || !d.links.length) { box.hidden = true; return; }
-      var h = document.createElement("span"); h.textContent = d.label; box.appendChild(h);
-      d.links.forEach(function(l){ var a = document.createElement("a"); a.href = l.href; a.textContent = l.label; box.appendChild(a); });
-      box.hidden = false;
-    })
+    .then(function(d){ staffLinksDraw(box, d); })
     .catch(function(){ box.hidden = true; });
 }
 function render(){
