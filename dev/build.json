@@ -1,21 +1,76 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "2502477f58b761c434d81cbb82c8b410b32c2b1b",
- "short": "2502477",
- "built_at": "2026-12-10T19:54:03Z",
+ "sha": "100faa44439ee2a144952933c16041fd90fc49f0",
+ "short": "100faa4",
+ "built_at": "2026-12-10T19:58:54Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed"
+  "security": "passed",
+  "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48633411736",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48634265408",
  "base": "2502477f58b761c434d81cbb82c8b410b32c2b1b",
  "merge_base": "2502477f58b761c434d81cbb82c8b410b32c2b1b",
- "commits": [],
- "files": [],
- "review": null,
- "notes": null
+ "commits": [
+  {
+   "sha": "669f9c2dd88a6753b55309d6eb330a7f02425912",
+   "short": "669f9c2",
+   "message": "Hosting: the Scaleway image takes every top-level file the Dockerfile copies",
+   "author": "Claude",
+   "date": "2026-12-10T19:53:05Z"
+  }
+ ],
+ "files": [
+  {
+   "path": "ops/hosting.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/test_hosting.py",
+   "status": "M"
+  }
+ ],
+ "review": {
+  "verdict": "concerns",
+  "summary": "This change makes the server image pick up every top-level page or script that the server's Dockerfile copies, instead of only the two pages listed by hand. It looks safe and should not break production, though a few edge cases could make a future build fail with an unclear error. Promoting is reasonable; the points below are worth a later look.",
+  "findings": [
+   {
+    "severity": "low",
+    "file": "ops/hosting.py",
+    "text": "The `CODE` list is still hand-maintained: release.html, release.js, ops.html and ops.js are added, but `site_files()` now finds pages dynamically. A page added to the Dockerfile later will reach the image but not `CODE`, so `superseded()` will not notice code changes to it. Consider deriving `CODE` from `site_files()`."
+   },
+   {
+    "severity": "low",
+    "file": "ops/hosting.py",
+    "text": "A file named in the Dockerfile but missing from the repository makes `shutil.copy2` / `read_text` raise a raw `FileNotFoundError` instead of the usual `Stop` message. Not dangerous, but the deploy log is less clear."
+   },
+   {
+    "severity": "low",
+    "file": "ops/hosting.py",
+    "text": "The Dockerfile parser only handles single-line, space-separated COPY. A COPY split with a backslash continuation is silently skipped, so those files are missing from the context and the docker build fails. A multi-stage `COPY --from=... /path ./` is rejected with `Stop`, and the JSON-array form is ignored."
+   },
+   {
+    "severity": "low",
+    "file": "ops/hosting.py",
+    "text": "Top-level files are copied with `copy2`, which follows symbolic links, while the server/data trees explicitly refuse links. The old `read_text` behaved the same way, and the Dockerfile is controlled by repository authors, so risk is low. A `symlink` check would make the context rule consistent."
+   },
+   {
+    "severity": "low",
+    "file": "ops/test_hosting.py",
+    "text": "The new test treats every COPY argument except the last as a path, including flags such as `--chown=...` (which `site_files` skips). It will fail spuriously if such a flag is ever added."
+   }
+  ],
+  "parts": 1,
+  "model": "claude-opus-5-5",
+  "at": "2026-12-10T19:58:51Z"
+ },
+ "notes": {
+  "technical": "- Hosting tooling (ops/hosting.py): the Scaleway image build context now takes every top-level file that server/Dockerfile copies with a `COPY ... ./` line, plus index.html and compliance.html. Pages added to the Dockerfile come along without a code change here.\n- Non-HTML files are copied unchanged; only .html files get the stage banner.\n- Guard: a copied name with a slash, a leading dot or unusual characters stops the build with a clear error. Risk: a Dockerfile COPY line of another form (e.g. directories to ./) will now fail the build instead of being skipped silently.\n- The CODE list now also includes release.html, release.js, ops.html and ops.js. Follow-up: check that these files exist in the repo and that the change detection that uses CODE behaves as expected.\n- Tests (ops/test_hosting.py): new test checks that every file the Dockerfile copies is present in the built context.\n- No change to the pipeline, database or site content itself; the effect is on what ends up in the deployed image.",
+  "customer": null,
+  "model": "claude-sonnet-5-5"
+ }
 }
