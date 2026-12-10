@@ -54,7 +54,7 @@ with psycopg.connect(url) as con, con.cursor() as cur:
     org = cur.fetchone()[0]
     cur.execute("insert into person (email, first_name, last_name, organisation_id) values ('An@Example.org','An','Peeters',%s) returning id", (org,))
     an = cur.fetchone()[0]
-    cur.execute("insert into person (email, role) values ('legal@example.org','legal') returning id")
+    cur.execute("insert into person (email, role, legal_reviewer) values ('legal@example.org','sertius',true) returning id")
     legal = cur.fetchone()[0]
     try:
         with con.transaction():
