@@ -1,23 +1,23 @@
 {
  "assessment": {
   "scope_from": "2026-01-01",
-  "in_scope": 8943,
-  "assessed": 8943,
+  "in_scope": 8944,
+  "assessed": 8944,
   "waiting": 0,
   "relevant": 668,
-  "not_relevant": 7284,
+  "not_relevant": 7285,
   "excluded_by_rule": 991,
-  "this_run": 0,
+  "this_run": 1,
   "last_run": {
    "codex": {
     "assessed": 0,
     "relevant": 0
    },
-   "eurlex": {
-    "assessed": 0,
+   "council": {
+    "assessed": 1,
     "relevant": 0
    },
-   "council": {
+   "eurlex": {
     "assessed": 0,
     "relevant": 0
    },
@@ -47,19 +47,6 @@
    }
   },
   "recent": [
-   {
-    "at": "2026-12-09T09:44:29+00:00",
-    "by": {
-     "council": {
-      "assessed": 1,
-      "relevant": 0
-     },
-     "eurlex": {
-      "assessed": 15,
-      "relevant": 0
-     }
-    }
-   },
    {
     "at": "2026-12-09T11:29:29+00:00",
     "by": {
@@ -193,13 +180,22 @@
    {
     "at": "2026-12-10T09:39:48+00:00",
     "by": {}
+   },
+   {
+    "at": "2026-12-10T10:42:00+00:00",
+    "by": {
+     "council": {
+      "assessed": 1,
+      "relevant": 0
+     }
+    }
    }
   ],
   "api": {
-   "calls": 0,
-   "input_tokens": 0,
-   "output_tokens": 0,
-   "usd": 0.0
+   "calls": 1,
+   "input_tokens": 852,
+   "output_tokens": 140,
+   "usd": 0.0002
   },
   "key_present": true,
   "updated": "2026-12-10",
