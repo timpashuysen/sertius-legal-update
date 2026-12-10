@@ -1,97 +1,21 @@
 {
  "stage": "staging",
  "next": "production",
- "sha": "2b7e7e5b6de02c7b221d7ff89da401687e58fda2",
- "short": "2b7e7e5",
- "built_at": "2026-12-10T22:59:10Z",
+ "sha": "3c89fa552c56f815a64e257d7bac4f14b4dcf081",
+ "short": "3c89fa5",
+ "built_at": "2026-12-10T23:04:05Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed",
-  "review": "passed"
+  "security": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48667349167",
- "base": "f65c35675cc1a1b01f190fe53ba4d22d05a6ed7e",
- "merge_base": "749ef0b7e301b7859f4ffbe2974dbab98cf51828",
- "commits": [
-  {
-   "sha": "bc8e39cc89c13c7a3bef2bb7e05579365d3efdcd",
-   "short": "bc8e39c",
-   "message": "Hosting: infra-only releases are applied; release deploys run main's new hosting.yml (#47)",
-   "author": "timpashuysen",
-   "date": "2026-12-10T23:51:08+01:00"
-  }
- ],
- "files": [
-  {
-   "path": ".github/workflows/hosting.yml",
-   "status": "M"
-  },
-  {
-   "path": "infra/scaleway/outputs.tf",
-   "status": "M"
-  },
-  {
-   "path": "infra/scaleway/variables.tf",
-   "status": "M"
-  },
-  {
-   "path": "ops/HOSTING.md",
-   "status": "M"
-  },
-  {
-   "path": "ops/hosting.py",
-   "status": "M"
-  },
-  {
-   "path": "ops/test_hosting.py",
-   "status": "M"
-  }
- ],
- "review": {
-  "verdict": "concerns",
-  "summary": "This change makes production redeploy when only the hosting setup or settings change, and adds an extra production deploy after each release or rollback. Nothing here looks likely to break the site or lose data, but a fingerprint of the secret settings ends up in public logs, and two workflow conditions should be confirmed before promoting. Expect every environment to be redeployed once after this release.",
-  "findings": [
-   {
-    "severity": "medium",
-    "file": "ops/hosting.py",
-    "text": "infra_hash is a plain, unsalted SHA-256 over all OpenTofu inputs, secrets included. It is stored as a non-sensitive OpenTofu output, which OpenTofu prints in Actions logs, and those logs are public because the repository is public. Everything else that goes into the hash (the infra files, non-secret settings) is public or easy to guess, so anyone can test guesses offline against weak secret values. Use a keyed hash (HMAC with a key held in the scaleway environment), or mark the output sensitive = true."
-   },
-   {
-    "severity": "medium",
-    "file": ".github/workflows/hosting.yml",
-    "text": "The staging-to-production case only matches when the Promote run's display title starts with \"Promote staging \". That works only if promote.yml sets a matching run-name. Otherwise the title is the workflow name, envs is always [], and the new post-release deploy silently never runs. Check promote.yml's run-name."
-   },
-   {
-    "severity": "medium",
-    "file": ".github/workflows/hosting.yml",
-    "text": "New workflow_run triggers fire on completed, which includes failed and cancelled Promote/Rollback runs. Confirm the targets job (or a job condition) checks workflow_run.conclusion == 'success'. Also confirm that after a rollback this run builds the commit production was rolled back to, not a newer main head, so it cannot undo the rollback."
-   },
-   {
-    "severity": "low",
-    "file": "ops/hosting.py",
-    "text": "If tofu_vars includes any value that changes on every run (for example a commit sha or timestamp), infra_hash never matches. The skip would then stop working, and production would be rebuilt and redeployed after every collection run. Check that only stable inputs are hashed."
-   },
-   {
-    "severity": "low",
-    "file": "ops/hosting.py",
-    "text": "deploy() now calls tofu_vars() once for the skip check and again for the apply. The rvvb_job '::error' annotation is therefore printed twice when the release app credentials are missing."
-   },
-   {
-    "severity": "low",
-    "file": "infra/scaleway/outputs.tf",
-    "text": "Existing states have no infra_hash output, so the first run after this release redeploys every environment once, including production after the next collection run. This is expected, but worth knowing when promoting."
-   }
-  ],
-  "parts": 1,
-  "model": "claude-opus-5-5",
-  "at": "2026-12-10T22:59:04Z"
- },
- "notes": {
-  "technical": "- Deploy logic (ops/hosting.py): the \"already live, skip\" check now also compares a new infra_hash with the one stored in OpenTofu state. infra_hash fingerprints the infra/scaleway files, this environment's entry in environments.json and all input values (secrets hashed, never shown), but not the image. A release that changes only infrastructure or settings is now applied.\n- OpenTofu (infra/scaleway): new variable and output infra_hash. The first deploy per environment after this release sees an empty or different hash and applies once, even if the content is unchanged. Expect one extra apply per environment.\n- Workflow (hosting.yml): now also runs after the Promote and Rollback workflows complete, from main's new copy of the file. This way a release that changes the deploy itself takes effect at once, since the workflow_call from promote.yml still runs the old copy.\n- Workflow targets: rollback maps to production. Promote maps to production only when the run title starts with \"Promote staging \"; dev to staging is ignored (staging checks already deploy it). Other cases give an empty env list and the build and deploy jobs are skipped. Follow-up: the title match depends on the promote run's display title, so check it if that naming changes.\n- Risk: production now gets one extra hosting run after each production release or rollback. It exits with nothing to do when the image and infra_hash already match. Runs queue per environment and are not cancelled.\n- Tests (ops/test_hosting.py): added cases for skip when content and settings match, apply when infra changed, and hash sensitivity to settings, secrets and files but not the image. Docs updated in ops/HOSTING.md.\n- No data, database or site content changes.",
-  "customer": null,
-  "model": "claude-sonnet-5-5"
- }
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48668362036",
+ "base": "3c89fa552c56f815a64e257d7bac4f14b4dcf081",
+ "merge_base": "3c89fa552c56f815a64e257d7bac4f14b4dcf081",
+ "commits": [],
+ "files": [],
+ "review": null,
+ "notes": null
 }
