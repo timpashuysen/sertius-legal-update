@@ -147,6 +147,15 @@ class BuildContextTest(unittest.TestCase):
     def test_the_schema_goes_in_for_the_start_up(self):
         self.assertTrue((self.build("dev") / "db" / "schema.sql").exists())
 
+    def test_every_top_level_file_the_dockerfile_copies_is_in_the_context(self):
+        with tempfile.TemporaryDirectory() as out:
+            hosting.build_context(hosting.ROOT, "dev", pathlib.Path(out) / "ctx")
+            for line in (hosting.ROOT / "server" / "Dockerfile").read_text().splitlines():
+                parts = line.split()
+                if parts[:1] == ["COPY"]:
+                    for name in parts[1:-1]:
+                        self.assertTrue((pathlib.Path(out) / "ctx" / name.rstrip("/")).exists(), name)
+
     def test_links_are_refused(self):
         os.symlink("../.git/config", self.src / "server" / "config.lnk")
         with self.assertRaises(hosting.Stop):
