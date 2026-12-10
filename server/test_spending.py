@@ -41,19 +41,6 @@ class Platforms:
                 return httpx.Response(status, text='{"__type":"UnrecognizedClientException"}' if status == 400 else "no")
         if host == "www.ecb.europa.eu":
             return httpx.Response(200, text=ECB)
-        if host == "api.anthropic.com":
-            assert req.headers["x-api-key"] == "admin-key"
-            if "page" not in q:
-                return J({"data": [
-                    {"starting_at": "2026-11-29T00:00:00Z", "ending_at": "2026-11-30T00:00:00Z",
-                     "results": [{"amount": "1251", "currency": "USD", "workspace_id": "wrk_1"},
-                                 {"amount": "999", "currency": "USD", "workspace_id": None}]},
-                ], "has_more": True, "next_page": "p2"})
-            return J({"data": [
-                {"starting_at": "2026-12-01T00:00:00Z", "ending_at": "2026-12-02T00:00:00Z",
-                 "results": [{"amount": "300", "currency": "USD", "workspace_id": "wrk_1"}]},
-                {"starting_at": "2026-12-09T00:00:00Z", "ending_at": "2026-12-10T00:00:00Z", "results": []},
-            ], "has_more": False, "next_page": None})
         if host == "api.scaleway.com":
             assert req.headers["x-auth-token"] == "scw-secret"
             if path.endswith("/invoices"):
@@ -94,7 +81,7 @@ class Platforms:
         raise AssertionError("unexpected request to " + str(req.url))
 
 
-ENV = {"SX_ANTHROPIC_ADMIN_KEY": "admin-key", "SX_SCW_BILLING_SECRET_KEY": "scw-secret", "SX_SCW_ORGANIZATION_ID": "org-1",
+ENV = {"SX_OPS_COSTS": "", "SX_SCW_BILLING_SECRET_KEY": "scw-secret", "SX_SCW_ORGANIZATION_ID": "org-1",
        "SX_AWS_BILLING_KEY_ID": "AKIDEXAMPLE", "SX_AWS_BILLING_SECRET": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY",
        "SX_GITHUB_BILLING_TOKEN": "gh-token"}
 CFG = {"months": 12, "order": ["claude", "aws", "scaleway", "github"], "claude_limit_usd": {"day": 25, "month": 150}, "fixed": []}
@@ -126,24 +113,10 @@ class AllConnected(unittest.TestCase):
     def setUpClass(cls):
         cls.out, cls.fake, cls.logs = run()
 
-    def test_claude_billed_in_dollars_from_cents_over_pages(self):
-        c = plat(self.out, "claude")
-        self.assertEqual((c["state"], c["basis"], c["currency"]), ("ok", "billed", "USD"))
-        self.assertEqual(c["months"]["2026-11"], 22.5)        # 1251 + 999 cents
-        self.assertEqual(c["months"]["2026-12"], 3.0)
-        self.assertEqual(c["through"], "2026-12-10T00:00:00Z")
-        q = [x[3] for x in self.fake.calls if x[1] == "api.anthropic.com"]
-        self.assertEqual(len(q), 2)
-        self.assertEqual(q[0]["starting_at"], ["2026-01-01T00:00:00Z"])
-        self.assertEqual(q[0]["ending_at"], ["2026-12-10T00:00:00Z"])
-        self.assertEqual(q[1]["page"], ["p2"])
-
-    def test_claude_one_workspace(self):
-        out, fake, _ = run(env=dict(ENV, SX_ANTHROPIC_WORKSPACE_ID="wrk_1"))
-        c = plat(out, "claude")
-        self.assertEqual(c["months"]["2026-11"], 12.51)       # the default workspace's 999 cents left out
-        self.assertTrue(c["extra"]["workspace"])
-        self.assertEqual([x[3]["group_by[]"] for x in fake.calls if x[1] == "api.anthropic.com"][0], ["workspace_id"])
+    def test_no_anthropic_admin_key_is_ever_used(self):
+        import inspect
+        self.assertNotIn("api.anthropic.com", inspect.getsource(billing))
+        self.assertFalse(any(x[1] == "api.anthropic.com" for x in self.fake.calls))
 
     def test_scaleway_invoices_and_this_month(self):
         s = plat(self.out, "scaleway")
@@ -169,15 +142,15 @@ class AllConnected(unittest.TestCase):
     def test_totals_in_euros(self):
         o = self.out
         self.assertEqual(o["fx"], {"date": "2026-12-10", "usd_per_eur": 1.08})
-        # December: Claude 3 USD + AWS 4.18 USD + GitHub 0 USD -> 7.18/1.08 = 6.648 EUR, + Scaleway 4 EUR
-        self.assertAlmostEqual(o["totals_eur"]["2026-12"], 10.65, places=2)
-        self.assertEqual((o["month"], o["day"], o["connected"]), ("2026-12", 10, 4))
+        # December: AWS 4.18 USD + GitHub 0 USD -> 4.18/1.08 = 3.87 EUR, + Scaleway 4 EUR; no Claude estimate (no runs)
+        self.assertAlmostEqual(o["totals_eur"]["2026-12"], 7.87, places=2)
+        self.assertEqual((o["month"], o["day"], o["connected"]), ("2026-12", 10, 3))
         self.assertEqual(o["claude_limit_usd"]["month"], 150)
         self.assertEqual(self.logs, [])
 
     def test_no_secret_in_the_result(self):
         text = json.dumps(self.out)
-        for v in ENV.values():
+        for v in filter(None, ENV.values()):
             self.assertNotIn(v, text)
 
 
@@ -200,6 +173,17 @@ class Partly(unittest.TestCase):
         self.assertEqual(c["months"]["2026-12"], 3.5)
         self.assertEqual(c["months"]["2026-11"], 0.0)
         self.assertEqual(c["extra"]["since"], "2026-10-02")
+
+    def test_claude_estimate_not_counted_twice_when_aws_bills_claude(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"runs": {"a": {"at": "2026-12-05T10:00:00Z", "usd": 5.0}, "b": {"at": "2026-11-05T10:00:00Z", "usd": 2.16}}}, f)
+        out, _, _ = run(env=dict(ENV, SX_OPS_COSTS=f.name))
+        c = plat(out, "claude")
+        self.assertEqual(c["months"]["2026-12"], 5.0)                 # still shown on its own line
+        self.assertEqual(c["extra"]["not_in_total"], ["2026-12"])      # AWS billed Claude in December
+        self.assertAlmostEqual(out["totals_eur"]["2026-12"], 7.87, places=2)
+        # November: AWS billed no Claude, so the estimate counts: (2.16 + 0.02 + 0.5) / 1.08 + 7.5
+        self.assertAlmostEqual(out["totals_eur"]["2026-11"], 7.5 + 2.68 / 1.08, places=2)
 
     def test_one_platform_failing_leaves_the_others(self):
         fake = Platforms()
