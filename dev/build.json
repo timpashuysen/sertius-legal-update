@@ -1,94 +1,21 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "5cb06f472f051dddc5a12d282c15c5b829e32a50",
- "short": "5cb06f4",
- "built_at": "2026-12-10T21:26:52Z",
+ "sha": "9718f0ef9d0e511520f0186d7ddc2fe8d1714b10",
+ "short": "9718f0e",
+ "built_at": "2026-12-10T21:31:08Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed",
-  "review": "passed"
+  "security": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48651129916",
- "base": "b59cf3372d5bb0653d109e3f7686e9defa2fe79a",
- "merge_base": "3a47ecf8155406ce7df473d766493d5aed7f237f",
- "commits": [
-  {
-   "sha": "5cb06f472f051dddc5a12d282c15c5b829e32a50",
-   "short": "5cb06f4",
-   "message": "Release page: show each stage's addresses (#41)",
-   "author": "timpashuysen",
-   "date": "2026-12-10T22:25:14+01:00"
-  },
-  {
-   "sha": "4e4cb24f1ae3c3c36986e66364b6bc1d0cb73876",
-   "short": "4e4cb24",
-   "message": "Footer: release and operations links on GitHub Pages for a connected browser",
-   "author": "Claude",
-   "date": "2026-12-10T21:20:41Z"
-  }
- ],
- "files": [
-  {
-   "path": "index.html",
-   "status": "M"
-  },
-  {
-   "path": "ops/RELEASE.md",
-   "status": "M"
-  },
-  {
-   "path": "release.html",
-   "status": "M"
-  },
-  {
-   "path": "release.js",
-   "status": "M"
-  },
-  {
-   "path": "site/app.js",
-   "status": "M"
-  },
-  {
-   "path": "site/test_release.py",
-   "status": "M"
-  }
- ],
- "review": {
-  "verdict": "pass",
-  "summary": "This release adds the server and public-site addresses to each stage card on the release page, in all three languages, and shows Releases and Operations links in the website footer on GitHub Pages when the browser is connected. No security hole or breaking bug was found: the footer only checks whether a token is stored, never reads it out or sends it anywhere, and the linked pages still require that token to do anything. A few small loose ends are listed below, none of them blocking.",
-  "findings": [
-   {
-    "severity": "low",
-    "file": "release.js",
-    "text": "The new ADDRESSES table puts the dev, staging and production app-server addresses on Scaleway into a public repository and onto the public release page. Sign-in still protects these servers, but dev and staging are now easy to find. Make sure those two are as locked down as production."
-   },
-   {
-    "severity": "low",
-    "file": "site/app.js",
-    "text": "The footer links on GitHub Pages are only checked for the release page. There is no test that they appear when a token is stored, stay hidden when none is, or show the right labels in the three languages. It is also not shown that ops.html is published to GitHub Pages; if it is not, the Operations link leads to a 404."
-   },
-   {
-    "severity": "low",
-    "file": "site/app.js",
-    "text": "The footer link address is built from the first part of the page path, so from the /dev/ and /staging/ previews it points to the production release.html. This is probably intended, but the stage's own copy is not reachable from its footer. The old comment above the new one ('no links are shown' on GitHub Pages) now contradicts the new behaviour. The same applies to index.html."
-   },
-   {
-    "severity": "low",
-    "file": "site/test_release.py",
-    "text": "In the new address check, the first lookup (a:nth-of-type(1)) repeats what the following lookup already collects, so it adds nothing. The check still works as intended."
-   }
-  ],
-  "parts": 1,
-  "model": "claude-opus-5-5",
-  "at": "2026-12-10T21:26:47Z"
- },
- "notes": {
-  "technical": "- Site (index.html, site/app.js): the footer 'Staff' links (Releases, Operations) now also appear on GitHub Pages, but only in a browser holding the release token (localStorage key slu-release-token). Elsewhere they stay hidden. On the app server the links still come from /api/me/links. Link drawing was split into a shared helper.\n- Release page (release.js, release.html): each stage card (dev, staging, production) now lists its app server and public site addresses. All addresses live in `ADDRESSES` at the top of release.js. Labels exist in EN, NL and FR.\n- Risk: the Scaleway function addresses are hardcoded. If a function is recreated or production gets a sertius.be name, edit `ADDRESSES` or the page will show stale links.\n- Risk: the footer check only tests that a token is present, not that it is valid. Anyone with a stored token string sees the links, but the pages themselves still need a working token.\n- Docs (ops/RELEASE.md): new section 'Addresses on the release page' explaining where to change them.\n- Tests (site/test_release.py): the release page test now checks that every stage shows an https Scaleway address and the GitHub Pages address, in all three languages. The footer behaviour on GitHub Pages has no test in this diff.",
-  "customer": null,
-  "model": "claude-sonnet-5-5"
- }
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48651996862",
+ "base": "9718f0ef9d0e511520f0186d7ddc2fe8d1714b10",
+ "merge_base": "9718f0ef9d0e511520f0186d7ddc2fe8d1714b10",
+ "commits": [],
+ "files": [],
+ "review": null,
+ "notes": null
 }
