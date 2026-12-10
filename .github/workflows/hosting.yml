@@ -208,3 +208,5 @@ jobs:
           access-key: ${{ secrets.SCW_ACCESS_KEY }}
           secret-key: ${{ secrets.SCW_SECRET_KEY }}
           project-id: ${{ secrets.SCW_PROJECT_ID }}
+          release-app-id: ${{ env.ENV_NAME == 'production' && vars.RELEASE_APP_ID || '' }}
+          release-app-key: ${{ env.ENV_NAME == 'production' && secrets.RELEASE_APP_KEY || '' }}
