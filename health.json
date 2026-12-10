@@ -1,0 +1,269 @@
+{
+ "checked_at": "2026-12-10T19:31:41Z",
+ "overall": "red",
+ "lights": [
+  {
+   "id": "site",
+   "light": "green",
+   "title": {
+    "en": "Website",
+    "nl": "Website",
+    "fr": "Site web"
+   },
+   "text": {
+    "en": "The site answers normally.",
+    "nl": "De site antwoordt normaal.",
+    "fr": "Le site répond normalement."
+   }
+  },
+  {
+   "id": "run",
+   "light": "green",
+   "title": {
+    "en": "Collection runs",
+    "nl": "Verzamelrondes",
+    "fr": "Collectes"
+   },
+   "text": {
+    "en": "Last run 10/12/26 20:19, finished without errors.",
+    "nl": "Laatste ronde 10/12/26 20:19, zonder fouten afgerond.",
+    "fr": "Dernière collecte 10/12/26 20:19, terminée sans erreur."
+   }
+  },
+  {
+   "id": "sources",
+   "light": "red",
+   "title": {
+    "en": "Sources",
+    "nl": "Bronnen",
+    "fr": "Sources"
+   },
+   "text": {
+    "en": "2 of 9 sources need attention: Belgisch Staatsblad, Council of State.",
+    "nl": "2 van 9 bronnen vragen aandacht: Belgisch Staatsblad, Raad van State.",
+    "fr": "2 sources sur 9 demandent attention : Moniteur belge, Conseil d'État."
+   },
+   "action": {
+    "en": "A source that stays silent needs a fix or a new route. The status page shows the details per source.",
+    "nl": "Een bron die stil blijft, heeft een herstelling of een nieuwe weg nodig. De statuspagina toont de details per bron.",
+    "fr": "Une source qui reste muette demande une correction ou une nouvelle voie. La page d'état donne le détail par source."
+   },
+   "link": "https://timpashuysen.github.io/sertius-legal-update/#status",
+   "details": [
+    {
+     "id": "eurlex",
+     "light": "green",
+     "name": {
+      "en": "EUR-Lex",
+      "nl": "EUR-Lex",
+      "fr": "EUR-Lex"
+     },
+     "text": {
+      "en": "EUR-Lex: up to date, newest publication 10/12/26.",
+      "nl": "EUR-Lex: bijgewerkt, recentste publicatie 10/12/26.",
+      "fr": "EUR-Lex : à jour, publication la plus récente le 10/12/26."
+     },
+     "action": null
+    },
+    {
+     "id": "staatsblad",
+     "light": "red",
+     "name": {
+      "en": "Belgisch Staatsblad",
+      "nl": "Belgisch Staatsblad",
+      "fr": "Moniteur belge"
+     },
+     "text": {
+      "en": "Belgisch Staatsblad: nothing collected since 23/11/26. The index we read (Etaamb) stopped publishing and no longer answers.",
+      "nl": "Belgisch Staatsblad: niets verzameld sinds 23/11/26. De index die we lezen (Etaamb) publiceert niet meer en antwoordt niet meer.",
+      "fr": "Moniteur belge : rien collecté depuis le 23/11/26. L'index que nous lisons (Etaamb) ne publie plus et ne répond plus."
+     },
+     "action": {
+      "en": "A new route needs your decision (open item 1 in the handover notes). Until then, federal and Brussels publications are missing.",
+      "nl": "Een nieuwe weg vraagt uw beslissing (open punt 1 in de overdrachtsnota). Tot dan ontbreken federale en Brusselse publicaties.",
+      "fr": "Une nouvelle voie attend votre décision (point ouvert 1 des notes de passation). D'ici là, les publications fédérales et bruxelloises manquent."
+     }
+    },
+    {
+     "id": "gwh",
+     "light": "green",
+     "name": {
+      "en": "Constitutional Court",
+      "nl": "Grondwettelijk Hof",
+      "fr": "Cour constitutionnelle"
+     },
+     "text": {
+      "en": "Constitutional Court: up to date, newest publication 10/12/26.",
+      "nl": "Grondwettelijk Hof: bijgewerkt, recentste publicatie 10/12/26.",
+      "fr": "Cour constitutionnelle : à jour, publication la plus récente le 10/12/26."
+     },
+     "action": null
+    },
+    {
+     "id": "rvs",
+     "light": "amber",
+     "name": {
+      "en": "Council of State",
+      "nl": "Raad van State",
+      "fr": "Conseil d'État"
+     },
+     "text": {
+      "en": "Council of State: nothing new since 24/11/26, longer than usual.",
+      "nl": "Raad van State: niets nieuws sinds 24/11/26, langer dan gewoonlijk.",
+      "fr": "Conseil d'État : rien de nouveau depuis le 24/11/26, plus longtemps que d'habitude."
+     },
+     "action": null
+    },
+    {
+     "id": "cass",
+     "light": "green",
+     "name": {
+      "en": "Court of Cassation",
+      "nl": "Hof van Cassatie",
+      "fr": "Cour de cassation"
+     },
+     "text": {
+      "en": "Court of Cassation: up to date, newest publication 2/12/26.",
+      "nl": "Hof van Cassatie: bijgewerkt, recentste publicatie 2/12/26.",
+      "fr": "Cour de cassation : à jour, publication la plus récente le 2/12/26."
+     },
+     "action": null
+    },
+    {
+     "id": "codex",
+     "light": "green",
+     "name": {
+      "en": "Vlaamse Codex",
+      "nl": "Vlaamse Codex",
+      "fr": "Vlaamse Codex"
+     },
+     "text": {
+      "en": "Vlaamse Codex: up to date, newest publication 11/12/26.",
+      "nl": "Vlaamse Codex: bijgewerkt, recentste publicatie 11/12/26.",
+      "fr": "Vlaamse Codex : à jour, publication la plus récente le 11/12/26."
+     },
+     "action": null
+    },
+    {
+     "id": "rvvb",
+     "light": "green",
+     "name": {
+      "en": "Raad voor Vergunningsbetwistingen",
+      "nl": "Raad voor Vergunningsbetwistingen",
+      "fr": "Raad voor Vergunningsbetwistingen"
+     },
+     "text": {
+      "en": "Raad voor Vergunningsbetwistingen: up to date, newest publication 5/11/26.",
+      "nl": "Raad voor Vergunningsbetwistingen: bijgewerkt, recentste publicatie 5/11/26.",
+      "fr": "Raad voor Vergunningsbetwistingen : à jour, publication la plus récente le 5/11/26."
+     },
+     "action": null
+    },
+    {
+     "id": "wallex",
+     "light": "green",
+     "name": {
+      "en": "Wallex",
+      "nl": "Wallex",
+      "fr": "Wallex"
+     },
+     "text": {
+      "en": "Wallex: up to date, newest publication 3/12/26.",
+      "nl": "Wallex: bijgewerkt, recentste publicatie 3/12/26.",
+      "fr": "Wallex : à jour, publication la plus récente le 3/12/26."
+     },
+     "action": null
+    },
+    {
+     "id": "council",
+     "light": "green",
+     "name": {
+      "en": "Council of the EU",
+      "nl": "Raad van de EU",
+      "fr": "Conseil de l'UE"
+     },
+     "text": {
+      "en": "Council of the EU: up to date, newest publication 10/12/26.",
+      "nl": "Raad van de EU: bijgewerkt, recentste publicatie 10/12/26.",
+      "fr": "Conseil de l'UE : à jour, publication la plus récente le 10/12/26."
+     },
+     "action": null
+    }
+   ]
+  },
+  {
+   "id": "costs",
+   "light": "green",
+   "title": {
+    "en": "Claude costs",
+    "nl": "Claude-kosten",
+    "fr": "Coûts Claude"
+   },
+   "text": {
+    "en": "Today 0.00 dollars, this month 0.09 dollars. Limits: 25 a day, 150 a month.",
+    "nl": "Vandaag 0.00 dollar, deze maand 0.09 dollar. Grenzen: 25 per dag, 150 per maand.",
+    "fr": "Aujourd'hui 0.00 dollars, ce mois-ci 0.09 dollars. Limites : 25 par jour, 150 par mois."
+   },
+   "facts": {
+    "today_usd": 0.0,
+    "month_usd": 0.09
+   }
+  },
+  {
+   "id": "release",
+   "light": "blue",
+   "title": {
+    "en": "Releases",
+    "nl": "Releases",
+    "fr": "Mises en production"
+   },
+   "text": {
+    "en": "3 changes ready on staging, all checks passed.",
+    "nl": "3 wijzigingen klaar op staging, alle controles geslaagd.",
+    "fr": "3 changements prêt(s) sur staging, tous les contrôles réussis."
+   },
+   "action": {
+    "en": "Look at the preview and put it live on the release page when you agree.",
+    "nl": "Bekijk de voorvertoning en zet het live op de releasepagina als u akkoord gaat.",
+    "fr": "Regardez l'aperçu et mettez en ligne depuis la page des versions si vous êtes d'accord."
+   },
+   "link": "https://timpashuysen.github.io/sertius-legal-update/release.html"
+  },
+  {
+   "id": "updates",
+   "light": "grey",
+   "title": {
+    "en": "Software updates and security",
+    "nl": "Software-updates en beveiliging",
+    "fr": "Mises à jour et sécurité"
+   },
+   "text": {
+    "en": "Not checked yet: this check is being set up.",
+    "nl": "Nog niet gecontroleerd: deze controle wordt opgezet.",
+    "fr": "Pas encore vérifié : ce contrôle est en cours de mise en place."
+   }
+  },
+  {
+   "id": "backups",
+   "light": "amber",
+   "title": {
+    "en": "Backups",
+    "nl": "Back-ups",
+    "fr": "Sauvegardes"
+   },
+   "text": {
+    "en": "The database is copied with every run and kept 90 days, but there is no daily backup with a restore test yet.",
+    "nl": "De databank wordt bij elke ronde gekopieerd en 90 dagen bewaard, maar er is nog geen dagelijkse back-up met hersteltest.",
+    "fr": "La base de données est copiée à chaque collecte et gardée 90 jours, mais il n'y a pas encore de sauvegarde quotidienne avec test de restauration."
+   },
+   "action": {
+    "en": "Nothing to do: the backup with a monthly restore test is being set up.",
+    "nl": "Niets te doen: de back-up met maandelijkse hersteltest wordt opgezet.",
+    "fr": "Rien à faire : la sauvegarde avec test de restauration mensuel est en cours de mise en place."
+   }
+  }
+ ],
+ "alerts_open": [
+  "source staatsblad"
+ ]
+}
