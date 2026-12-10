@@ -7,7 +7,7 @@ COPY server/requirements.txt server/requirements.txt
 RUN pip install --no-cache-dir -r server/requirements.txt
 COPY server/ server/
 COPY db/schema.sql db/schema.sql
-COPY index.html compliance.html release.html release.js ./
+COPY index.html compliance.html release.html release.js ops.html ops.js ./
 COPY flags/ flags/
 COPY data/ data/
 ARG SX_VERSION=

@@ -68,5 +68,28 @@ class OpsPage(Base):
         self.assertEqual(self.client.get("/staff/ops/health.json").status_code, 503)
 
 
+class Shipped(unittest.TestCase):
+    def test_image_contains_the_page_and_its_script(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        docker = open(os.path.join(root, "server", "Dockerfile")).read()
+        copied = " ".join(l for l in docker.splitlines() if l.startswith("COPY"))
+        for name in ("ops.html", "ops.js"):
+            self.assertIn(" " + name, copied)
+
+    def test_monitor_listens_to_workflows_that_exist(self):
+        import glob
+        import re
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        names = set()
+        for f in glob.glob(os.path.join(root, ".github", "workflows", "*.yml")):
+            m = re.search(r"^name:\s*(.+)$", open(f).read(), re.M)
+            if m:
+                names.add(m.group(1).strip().strip('"'))
+        mon = open(os.path.join(root, ".github", "workflows", "monitor.yml")).read()
+        listed = re.search(r"workflows:\s*\[(.*)\]", mon).group(1)
+        for w in re.findall(r'"([^"]+)"', listed):
+            self.assertIn(w, names)
+
+
 if __name__ == "__main__":
     unittest.main()

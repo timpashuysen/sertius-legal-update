@@ -7,7 +7,7 @@ on:
   schedule:
     - cron: "7,37 * * * *"
   workflow_run:
-    workflows: ["Collect official sources", "Promote staging to production", "Roll production back to an earlier release", "Staging checks and preview"]
+    workflows: ["Collect official sources", "Promote dev to staging, or staging to production", "Roll production back to an earlier release", "Dev and staging checks and preview"]
     types: [completed]
   workflow_dispatch:
   push:
