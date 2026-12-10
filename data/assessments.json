@@ -91270,35 +91270,269 @@
 "reason": "Organic farming simplification is agriculture and food rules, not an listed environmental topic.",
 "confidence": "high",
 "at": "2026-12-10"
+},
+"eu:62025CJ0657_RES": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-10"
+},
+"eu:62025CJ0773": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Judicial cooperation on jurisdiction and enforcement of civil judgments; no environmental rule.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:62025CJ0657": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Customs Code criminal sanctions and fair trial principles; not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:62025CJ0577": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Infringement on taxation of non-resident service providers; tax, not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:62025CJ0227": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Civil service damages claim over staff personal data; not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:62025CJ0036": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Electricity redispatching compensation; not among the listed environmental topics.",
+"confidence": "medium",
+"at": "2026-12-10"
+},
+"eu:62024CJ0896": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "CAP expenditure exclusion for Hungary; agricultural funding, not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:62024CJ0456": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Supplementary protection certificate for medicines; pharmaceutical IP, not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:62024CJ0237": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "CAP expenditure for the United Kingdom; agricultural funding, not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:62023CJ0497": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Competition procedure on information requests to Meta; not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:62023CJ0496": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Competition procedure on information requests to Meta; not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:52026PC1183": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Trade enforcement regulation amendment; trade policy, not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:52026PC1182": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Anti-dumping and anti-subsidy procedures; trade policy.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:52026PC1181": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Supply diversification and economic security; trade and supply, not environmental rules.",
+"confidence": "medium",
+"at": "2026-12-10"
+},
+"eu:32026D2100": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Fisheries and aquaculture market support for Middle East disruption; fisheries measure.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"wallex:143611": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Suspends local-government deadlines after Namur fire; not planning or environmental rules.",
+"confidence": "medium",
+"at": "2026-12-10"
+},
+"wallex:143610": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"environmental-law"
+],
+"reason": "Extends CoDT planning procedure deadlines affected by the Namur fire.",
+"confidence": "medium",
+"at": "2026-12-10"
+},
+"eu:32026D06518": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Appointment of alternate member to gender equality institute board; institutional.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:32026D06517": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Appointment of member to gender equality institute board; institutional.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:32026D06516": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Appointment of member to gender equality institute board; institutional.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:32026D06515": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Appointment to advisory committee on free movement of workers; institutional.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:32026R2704": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Passenger rights enforcement in air, rail, bus and sea transport; not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"eu:32026R2697": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Public interface for posting of workers declarations; labour and administrative matter.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"wallex:143641": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Support for jobseekers becoming self-employed; employment policy, not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"wallex:143637": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Assent to EU-Armenia common aviation area agreement; aviation market, not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"wallex:143636": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Decree on employment pathways; employment policy, not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8944,
-"assessed": 8944,
+"in_scope": 8970,
+"assessed": 8970,
 "waiting": 0,
-"relevant": 668,
-"not_relevant": 7285,
-"excluded_by_rule": 991,
-"this_run": 1,
+"relevant": 669,
+"not_relevant": 7309,
+"excluded_by_rule": 992,
+"this_run": 26,
 "last_run": {
 "codex": {
 "assessed": 0,
 "relevant": 0
 },
-"council": {
-"assessed": 1,
-"relevant": 0
-},
 "eurlex": {
-"assessed": 0,
+"assessed": 21,
 "relevant": 0
 },
-"cass": {
+"council": {
 "assessed": 0,
 "relevant": 0
 },
 "wallex": {
+"assessed": 5,
+"relevant": 1
+},
+"cass": {
 "assessed": 0,
 "relevant": 0
 },
@@ -91462,13 +91696,26 @@
 "relevant": 0
 }
 }
+},
+{
+"at": "2026-12-10T11:24:13+00:00",
+"by": {
+"eurlex": {
+"assessed": 21,
+"relevant": 0
+},
+"wallex": {
+"assessed": 5,
+"relevant": 1
+}
+}
 }
 ],
 "api": {
-"calls": 1,
-"input_tokens": 852,
-"output_tokens": 140,
-"usd": 0.0002
+"calls": 2,
+"input_tokens": 5222,
+"output_tokens": 2510,
+"usd": 0.0018
 },
 "key_present": true,
 "updated": "2026-12-10",
@@ -91478,7 +91725,7 @@
 "this_run": 0,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 2,
+"waiting": 3,
 "api": {
 "calls": 0,
 "input_tokens": 0,
