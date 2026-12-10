@@ -588,8 +588,9 @@ class Roles(unittest.TestCase):
         from server.roles import permissions
         expect = {
             "superuser": {"read_general", "read_all_customers", "edit_content", "manage_customers", "manage_users",
-                          "manage_admins", "deploy"},
-            "admin": {"read_general", "read_all_customers", "edit_content", "manage_customers", "manage_users"},
+                          "manage_admins", "deploy", "read_spending"},
+            "admin": {"read_general", "read_all_customers", "edit_content", "manage_customers", "manage_users",
+                      "read_spending"},
             "sertius": {"read_general", "read_all_customers", "edit_content"},
             "customer": {"read_general"},
             "site": {"read_general"},

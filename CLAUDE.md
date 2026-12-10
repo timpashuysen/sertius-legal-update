@@ -35,6 +35,7 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 | `.github/dependabot.yml`, `pr-checks.yml`, `codeql.yml` | Update proposals to dev, tests on every pull request, code scanning |
 | `infra/scaleway/`, `ops/hosting.py` | Hosting on Scaleway Paris: dev, staging, production, each with container, database, secrets. Deploys from `hosting.yml` (after the dev/staging checks and each collection run), `promote.yml`, `rollback.yml`. See `ops/HOSTING.md` |
 | `ops.html`, `ops/health.py`, `ops/monitor.json` | Operations page (traffic lights) and alerts; `.github/workflows/monitor.yml` writes to branch `ops-state`. See `ops/OPS.md` |
+| `server/spending.py`, `server/billing.py` | Spending page `/staff/spending/` (superuser and admin): cost per platform per month, billed or estimated; read-only billing keys only in production's secret store. See `ops/SPENDING.md` |
 
 Leftovers that are no longer used: `pipeline/DIGEST.md`, `pipeline/limits.json`, `pipeline/editorial_fetch.py`, `data/builtin.json`, `data/feed.json`, `data/digest-state.json`. `pipeline/NIGHT.md` is only a file to touch when a run has to be started by a push.
 

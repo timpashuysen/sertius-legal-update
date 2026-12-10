@@ -1,7 +1,8 @@
 """Roles and what each may do. The one place where rights are decided.
 
     superuser   deploys (promotes a release), manages admins; and everything an admin may do
-    admin       manages users and customers (organisations, sites, profiles); and everything below
+    admin       manages users and customers (organisations, sites, profiles), sees what the platforms cost;
+                and everything below
     sertius     Sertius employee: reads everything, edits customer content (entries, editions, profiles)
     customer    a customer's user: general read, plus the personalisation of the whole organisation
     site        a site's user: general read, plus the personalisation of that one site
@@ -23,6 +24,7 @@ PERMISSIONS = {
     "manage_users":       {"superuser", "admin"},
     "manage_admins":      {"superuser"},
     "deploy":             {"superuser"},
+    "read_spending":      {"superuser", "admin"},
 }
 
 
