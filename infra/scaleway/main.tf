@@ -286,18 +286,40 @@ resource "scaleway_container_domain" "web" {
 # ---- Tribunal job (production only) -------------------------------------------------------------------------
 # dbrc.be refuses GitHub's servers, so the Flemish permit tribunal's rulings are collected here: the web server's
 # image with its own command, every three hours, one request to dbrc.be per 10 seconds (server/rvvb_job.py). It
-# commits to main as the release app, whose key it reads from Secret Manager. No database, no network but the
-# internet.
+# commits to main as the release app. The app's id and key come from GitHub (variable RELEASE_APP_ID, secret
+# RELEASE_APP_KEY, passed by the deploy job) and are kept in Secret Manager under /sertius/production/generated,
+# from where the job reads them. No database, no network but the internet.
 
 locals {
-  rvvb_job     = var.env == "production" && var.rvvb_job
-  rvvb_secrets = local.rvvb_job ? toset(["SX_GITHUB_APP_ID", "SX_GITHUB_APP_KEY"]) : toset([])
+  rvvb_job = var.env == "production" && var.rvvb_job && var.release_app_id != "" && nonsensitive(var.release_app_key != "")
 }
 
-data "scaleway_secret" "rvvb" {
-  for_each = local.rvvb_secrets
-  name     = each.key
-  path     = "/sertius/${var.env}"
+resource "scaleway_secret" "release_app_id" {
+  count       = local.rvvb_job ? 1 : 0
+  name        = "SX_GITHUB_APP_ID"
+  path        = "/sertius/${var.env}/generated"
+  description = "Release app id, for the tribunal job. Made by OpenTofu from GitHub; do not edit."
+  tags        = local.tags
+}
+
+resource "scaleway_secret_version" "release_app_id" {
+  count     = local.rvvb_job ? 1 : 0
+  secret_id = scaleway_secret.release_app_id[0].id
+  data      = var.release_app_id
+}
+
+resource "scaleway_secret" "release_app_key" {
+  count       = local.rvvb_job ? 1 : 0
+  name        = "SX_GITHUB_APP_KEY"
+  path        = "/sertius/${var.env}/generated"
+  description = "Release app private key, for the tribunal job. Made by OpenTofu from GitHub; do not edit."
+  tags        = local.tags
+}
+
+resource "scaleway_secret_version" "release_app_key" {
+  count     = local.rvvb_job ? 1 : 0
+  secret_id = scaleway_secret.release_app_key[0].id
+  data      = var.release_app_key
 }
 
 resource "scaleway_job_definition" "rvvb" {
@@ -320,13 +342,16 @@ resource "scaleway_job_definition" "rvvb" {
     timezone = "Europe/Brussels"
   }
 
-  dynamic "secret_reference" {
-    for_each = data.scaleway_secret.rvvb
-    content {
-      secret_id      = secret_reference.value.id
-      secret_version = "latest"
-      environment    = secret_reference.key
-    }
+  secret_reference {
+    secret_id      = scaleway_secret.release_app_id[0].id
+    secret_version = scaleway_secret_version.release_app_id[0].revision
+    environment    = "SX_GITHUB_APP_ID"
+  }
+
+  secret_reference {
+    secret_id      = scaleway_secret.release_app_key[0].id
+    secret_version = scaleway_secret_version.release_app_key[0].revision
+    environment    = "SX_GITHUB_APP_KEY"
   }
 }
 

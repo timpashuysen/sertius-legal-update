@@ -311,6 +311,10 @@ def tofu_vars(env, image, label, app, extra, default_url):
     v = {"env": env, "image": image, "version_label": label, "hostname": s["hostname"], "dns_ready": s["dns_ready"],
          "db_public": s["db_public"], "db_public_cidrs": s["db_public_cidrs"], "default_url": default_url, "app_settings": s["settings"], "app_secrets": app,
          "rvvb_job": s["rvvb_job"]}
+    if env == "production":
+        # the release app, for the tribunal job; the deploy job passes them from GitHub (never on the command line)
+        v["release_app_id"] = os.environ.get("RELEASE_APP_ID", "").strip()
+        v["release_app_key"] = os.environ.get("RELEASE_APP_KEY", "")
     v.update(extra)
     # TF_VAR_* in the environment, never on the command line where a process list would show them
     return {"TF_VAR_" + k: (json.dumps(val) if not isinstance(val, str) else val) for k, val in v.items()}

@@ -2,5 +2,5 @@
   "_about": "Plain settings per environment, read by ops/hosting.py. Secrets never go here: they are in Scaleway Secret Manager under /sertius/<env>/. hostname: the address people use (a CNAME at Telenet to the dns_target that the deploy prints); set dns_ready to true only once that CNAME exists. db_public: give the database a public endpoint (off until the hosted database becomes the record); db_public_cidrs: the address ranges that may then reach it, each written down on purpose (refused while empty). settings: extra plain server settings. rvvb_job (production only): run the scheduled tribunal job (server/rvvb_job.py); switch on once, then retire the scheduled Claude task.",
   "dev": {"hostname": "", "dns_ready": false, "db_public": false, "db_public_cidrs": [], "settings": {}},
   "staging": {"hostname": "", "dns_ready": false, "db_public": false, "db_public_cidrs": [], "settings": {}},
-  "production": {"hostname": "legalupdate.sertius.be", "dns_ready": false, "db_public": false, "db_public_cidrs": [], "settings": {}, "rvvb_job": false}
+  "production": {"hostname": "legalupdate.sertius.be", "dns_ready": false, "db_public": false, "db_public_cidrs": [], "settings": {}, "rvvb_job": true}
 }
