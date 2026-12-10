@@ -1,0 +1,6 @@
+{
+  "_about": "Plain settings per environment, read by ops/hosting.py. Secrets never go here: they are in Scaleway Secret Manager under /sertius/<env>/. hostname: the address people use (a CNAME at Telenet to the dns_target that the deploy prints); set dns_ready to true only once that CNAME exists. db_public: give the database a public endpoint (for the collection on GitHub; off until the hosted database becomes the record). settings: extra plain server settings.",
+  "dev": {"hostname": "", "dns_ready": false, "db_public": false, "settings": {}},
+  "staging": {"hostname": "", "dns_ready": false, "db_public": false, "settings": {}},
+  "production": {"hostname": "", "dns_ready": false, "db_public": false, "settings": {}}
+}

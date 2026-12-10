@@ -27,7 +27,10 @@ concurrency:
 jobs:
   promote:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
+    environment: scaleway        # the Scaleway key (ops/HOSTING.md); open to main only
+    env:
+      HAS_SCW: ${{ secrets.SCW_SECRET_KEY != '' }}
     steps:
       # The release app may push workflow files and its pushes start the usual workflows; the built-in
       # token can do neither. Without the app, releases that change workflows are refused with a reason.
@@ -78,6 +81,25 @@ jobs:
         run: |
           case ",${{ steps.release.outputs.changed }}," in *,pipeline,*|*,database,*) gh workflow run collect.yml --ref main || true;; esac
           gh workflow run staging.yml --ref main || true
+      # Production on Scaleway (ops/HOSTING.md), once its key exists: the released code with the newest data.
+      - name: Released code, for Scaleway
+        id: prodsrc
+        if: inputs.from == 'staging' && steps.release.outputs.release != '' && env.HAS_SCW == 'true'
+        run: |
+          git fetch -q origin main
+          git worktree add -q /tmp/prod origin/main
+      - name: Deploy production to Scaleway
+        id: hosted
+        if: steps.prodsrc.outcome == 'success'
+        continue-on-error: true
+        uses: ./.github/actions/scaleway-deploy
+        with:
+          env: production
+          src: /tmp/prod
+          branch: main
+          access-key: ${{ secrets.SCW_ACCESS_KEY }}
+          secret-key: ${{ secrets.SCW_SECRET_KEY }}
+          project-id: ${{ secrets.SCW_PROJECT_ID }}
       # Production only: does the live site serve this release and work? If not, go back by itself.
       - name: Check the live site
         id: live
@@ -91,7 +113,48 @@ jobs:
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           git fetch -q origin main --tags
           python ops/live_check.py --sha "$(git rev-parse "$REL^{commit}")" --site "$SITE" | tee /tmp/live.txt
+      # The Scaleway server gets the same check. While GitHub Pages is the production people use, a failure
+      # there puts only Scaleway back on the previous release; the release itself stays.
+      - name: Check the Scaleway server
+        id: hostedcheck
+        if: steps.prodsrc.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          REL: ${{ steps.release.outputs.release }}
+          OUTCOME: ${{ steps.hosted.outcome }}
+          URL: ${{ steps.hosted.outputs.url }}
+        run: |
+          if [ "$OUTCOME" != "success" ]; then echo "::warning::The release could not be put on the Scaleway server."; exit 1; fi
+          [ -z "$URL" ] && { echo "the deploy stood down for a newer one"; exit 0; }
+          python -m playwright --version >/dev/null 2>&1 || { pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null; }
+          git fetch -q origin main --tags
+          python ops/live_check.py --sha "$(git rev-parse "$REL^{commit}")" --site "${URL%/}/" --wait 300
+      - name: Put the previous release back on Scaleway
+        if: steps.hostedcheck.outcome == 'failure'
+        id: prevsrc
+        shell: bash
+        env:
+          REL: ${{ steps.release.outputs.release }}
+        run: |
+          prev="$(python ops/release.py previous --release "$REL" | tail -n 1)"
+          [ -n "$prev" ] || { echo "::warning::No earlier release to put back on Scaleway."; exit 1; }
+          git fetch -q origin main --tags
+          git worktree add -q /tmp/prev "$prev"
+          rm -rf /tmp/prev/data && cp -r /tmp/prod/data /tmp/prev/data
+          echo "::warning::The Scaleway server failed its check after $REL; it goes back to $prev. GitHub Pages keeps $REL."
+      - name: Deploy the previous release to Scaleway
+        if: steps.prevsrc.outcome == 'success'
+        continue-on-error: true
+        uses: ./.github/actions/scaleway-deploy
+        with:
+          env: production
+          src: /tmp/prev
+          access-key: ${{ secrets.SCW_ACCESS_KEY }}
+          secret-key: ${{ secrets.SCW_SECRET_KEY }}
+          project-id: ${{ secrets.SCW_PROJECT_ID }}
       - name: Record the live check, roll back by itself if it failed
+        id: record
         if: inputs.from == 'staging' && steps.release.outputs.release != ''
         shell: bash
         env:
@@ -116,5 +179,22 @@ jobs:
           if [ -z "$prev" ]; then echo "::error::$detail There is no earlier release to go back to."; exit 1; fi
           flag=""; [ "$APP" = "true" ] && flag="--can-push-workflows"
           python ops/release.py rollback --release "$prev" --by "automatic check" --note "$detail" $flag
+          echo "rolledback=yes" >> "$GITHUB_OUTPUT"
           echo "::error::$detail Production was rolled back to $prev."
           exit 1
+      - name: Rolled-back code, for Scaleway
+        id: backsrc
+        if: failure() && steps.record.outputs.rolledback == 'yes' && env.HAS_SCW == 'true'
+        run: |
+          git fetch -q origin main
+          rm -rf /tmp/back && git worktree prune && git worktree add -q /tmp/back origin/main
+      - name: Put the rolled-back code on Scaleway
+        if: failure() && steps.backsrc.outcome == 'success'
+        uses: ./.github/actions/scaleway-deploy
+        with:
+          env: production
+          src: /tmp/back
+          branch: main
+          access-key: ${{ secrets.SCW_ACCESS_KEY }}
+          secret-key: ${{ secrets.SCW_SECRET_KEY }}
+          project-id: ${{ secrets.SCW_PROJECT_ID }}

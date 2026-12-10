@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Management · Sertius Legal Update</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --leaf:#2fac66; --leaf-deep:#1f7f4a; --sky:#93d4ee; --sky-50:#caeaf6; --sky-20:#e9f6fb;
+  --sand:#fdd491; --ink:#1e1e1e; --text:#333333; --muted:#6b6f6c; --line:#e3e6e4; --ground:#ffffff; --wash:#f5f5f5;
+  --font: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--leaf-deep)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+h1,h2,h3{color:var(--ink);font-weight:300;margin:0}
+[hidden]{display:none !important}
+
+header.site{background:var(--ink);color:#fff}
+.bar{max-width:1280px;margin:0 auto;padding:16px 20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px;color:#fff;text-decoration:none}
+.brand b{font-weight:600;font-size:22px;letter-spacing:.01em}
+.brand span{font-weight:300;font-size:16px;color:var(--sky)}
+nav.main{display:flex;gap:6px;flex-wrap:wrap}
+nav.main a{color:#fff;text-decoration:none;font-size:14px;padding:7px 14px;border-radius:100px}
+nav.main a:hover{background:rgba(255,255,255,.12)}
+nav.main a[aria-current="page"]{background:var(--leaf)}
+.who{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}
+.who .me{color:var(--sky);text-align:right;line-height:1.3}
+.who .me b{display:block;color:#fff;font-weight:500}
+.langs{display:inline-flex;gap:2px}
+.langs button{font:inherit;font-size:12px;background:none;border:0;color:#fff;padding:4px 9px;border-radius:100px;cursor:pointer}
+.langs button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.who form{margin:0}
+.who form button{font:inherit;font-size:13px;background:none;color:#fff;border:1px solid rgba(255,255,255,.5);padding:5px 14px;border-radius:100px;cursor:pointer}
+.who form button:hover{background:rgba(255,255,255,.12)}
+
+.hero{background:var(--sky-20);border-bottom:1px solid var(--sky-50)}
+.hero .in{max-width:1280px;margin:0 auto;padding:24px 20px 20px}
+.hero h1{font-size:30px;line-height:1.2}
+.hero p{margin:6px 0 0;font-weight:300;max-width:75ch}
+main{max-width:1280px;margin:0 auto;padding:20px 20px 60px}
+
+.msg{border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 16px;display:flex;gap:12px;align-items:flex-start}
+.msg.err{background:#fdecea;border:1px solid #f3c2bd;color:#7a1d14}
+.msg.ok{background:#e9f6ee;border:1px solid #bfe3cc;color:#1f5e37}
+.msg span{flex:1}
+.msg button{font:inherit;font-size:13px;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:0}
+
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .grow{flex:1}
+.search{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:100px;background:#fff;color:var(--ink);min-width:340px}
+.tablewrap{overflow-x:auto}
+.placement{display:contents}
+.muted{color:var(--muted);font-size:13px}
+.count{font-size:13px;color:var(--muted)}
+.btn{font:inherit;font-size:14px;border:0;background:var(--leaf);color:#fff;padding:8px 18px;border-radius:100px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--leaf-deep)}
+.btn:disabled{background:#b8c4bd;cursor:default}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink);padding:7px 17px}
+.btn.ghost:hover{background:var(--wash)}
+.btn.small{font-size:13px;padding:4px 12px}
+.btn.ghost.small{padding:3px 11px}
+.btn.warn{background:#fff;color:#9b2a1d;border:1px solid #d9a39c}
+.btn.warn:hover{background:#fdecea}
+
+table.list{width:100%;border-collapse:collapse;font-size:14px}
+table.list th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 10px 8px 0}
+table.list td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+table.list tr.off td{color:var(--muted)}
+table.list td.actions{white-space:nowrap;text-align:right;padding-right:0}
+table.list td.actions .btn+.btn{margin-left:6px}
+td .sub{display:block;font-size:12px;color:var(--muted)}
+td.name b{font-weight:500;color:var(--ink)}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:4px;background:var(--wash);color:var(--ink);white-space:nowrap}
+.tag.r-superuser{background:var(--ink);color:#fff}
+.tag.r-admin{background:#d8efe1}
+.tag.r-sertius{background:var(--sky-50)}
+.tag.r-customer{background:var(--sand)}
+.tag.r-site{background:#eef2d9}
+.tag.off{background:#fdecea;color:#7a1d14}
+.tag.yes{background:#d8efe1}
+.tag.no{background:var(--wash);color:var(--muted)}
+.empty{color:var(--muted);padding:18px 0}
+
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:#fff;margin:0 0 16px}
+.panel h2{font-size:22px;margin:0 0 4px}
+.panel h3{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.panel p.note{font-size:13px;color:var(--muted);margin:0 0 12px}
+tr.editrow td{background:var(--sky-20);padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px}
+.grid .wide{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label.f input,label.f select,label.f textarea{font:inherit;font-size:14px;color:var(--ink);padding:7px 10px;border:1px solid #cfd5d1;border-radius:8px;background:#fff;width:100%}
+label.f textarea{min-height:90px;resize:vertical;line-height:1.45}
+label.f textarea.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;min-height:150px}
+label.f input:disabled,label.f select:disabled,label.f textarea:disabled{background:var(--wash);color:var(--text)}
+label.f .hint{font-size:12px;color:var(--muted)}
+label.f.bad textarea{border-color:#c0392b}
+label.f .err{font-size:12px;color:#9b2a1d}
+label.c{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
+fieldset.levels{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+fieldset.levels legend{font-size:13px;color:var(--muted);padding:0;margin-bottom:4px}
+fieldset.levels .hint{font-size:12px;color:var(--muted)}
+.newsite{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+table.list td.when{white-space:nowrap}
+fieldset.levels .row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--text);padding:4px 12px;border-radius:100px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.chip:disabled{cursor:default}
+.formactions{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.formactions .info{font-size:13px;color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:start}
+.orglist{display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 120px);overflow:auto;position:sticky;top:12px}
+.orglist button{font:inherit;text-align:left;background:none;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--ink)}
+.orglist button:hover{background:var(--wash)}
+.orglist button[aria-current="true"]{background:var(--sky-20)}
+.orglist button .sub{display:block;font-size:12px;color:var(--muted)}
+.orghead{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}
+.orghead h2{font-size:28px}
+.orghead .tag{vertical-align:middle}
+.site{border-top:1px solid var(--line);padding:12px 0}
+.site:first-of-type{border-top:0}
+.site summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;list-style:none}
+.site summary::-webkit-details-marker{display:none}
+.site summary::before{content:"\203A";display:inline-block;width:12px;color:var(--muted);transition:transform .15s}
+.site[open] summary::before{transform:rotate(90deg)}
+.site summary b{font-weight:500;color:var(--ink)}
+.site summary span{font-size:13px;color:var(--muted)}
+.site .body{padding:14px 0 4px 22px}
+.health{background:#fff6e0;border:1px solid #efd18f;border-left:4px solid #d99a1e;border-radius:10px;padding:10px 14px;margin:0 0 16px;color:#5c4103;font-size:14px}
+.health p{margin:0}
+.health p+p{margin-top:6px}
+.health .hint{color:#6f5313}
+.health a{color:#5c4103;font-weight:500}
+.btn.danger{background:#b3261e;color:#fff}
+.btn.danger:hover{background:#8c1d17}
+.btn.danger:disabled{background:#d9a39c}
+table.list td.actions br+.btn{margin-top:6px}
+tr.eraserow td{background:#fdf3f1;padding:14px 16px}
+tr.eraserow h3{font-size:16px;font-weight:500;color:#7a1d14;margin:0 0 8px}
+tr.eraserow p{margin:0 0 8px;max-width:80ch;font-size:14px}
+tr.eraserow .grid{grid-template-columns:minmax(0,440px);margin-top:6px}
+tr.eraserow p.err{color:#9b2a1d;margin:10px 0 0}
+pre.detail{margin:0;font-size:12px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text);max-width:60ch}
+@media (max-width:860px){.search{min-width:0;width:100%}.layout{grid-template-columns:1fr}.orglist{position:static;max-height:300px}.who{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar">
+    <a class="brand" href="/"><b>Sertius</b><span>Legal Update</span></a>
+    <nav class="main" id="nav" aria-label="Views"></nav>
+    <div class="who">
+      <div class="me" id="me"></div>
+      <div class="langs" id="langs" role="group" aria-label="Language"></div>
+      <form method="post" action="/auth/logout"><button type="submit" id="signout">Sign out</button></form>
+    </div>
+  </div>
+</header>
+<div class="hero"><div class="in"><h1 id="title"></h1><p id="lead"></p></div></div>
+<main>
+  <div id="health" hidden></div>
+  <div id="msg" role="alert" aria-live="assertive"></div>
+  <div id="view"></div>
+</main>
+<script src="/staff/admin/admin.js"></script>
+</body>
+</html>

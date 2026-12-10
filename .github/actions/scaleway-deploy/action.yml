@@ -1,0 +1,56 @@
+name: Deploy to Scaleway
+description: >
+  Builds the web server image from a checkout (its code, the data in it), pushes it to the environment's
+  registry in Paris, applies infra/scaleway for that environment and waits until the new build answers.
+  See ops/HOSTING.md. Secrets come in as inputs because a composite action cannot read them itself.
+inputs:
+  env:
+    description: dev, staging or production
+    required: true
+  src:
+    description: The checkout to build from (code and data)
+    required: false
+    default: "."
+  branch:
+    description: The branch src came from; the deploy stands down if that branch's code moved on meanwhile
+    required: false
+    default: ""
+  skip-if-live:
+    description: "true: do nothing when this very commit is already live (a collection run that changed nothing)"
+    required: false
+    default: "false"
+  access-key:
+    required: true
+  secret-key:
+    required: true
+  project-id:
+    required: true
+outputs:
+  url:
+    description: Where the environment answers now (empty when the deploy stood down)
+    value: ${{ steps.deploy.outputs.url }}
+  label:
+    value: ${{ steps.deploy.outputs.label }}
+runs:
+  using: composite
+  steps:
+    - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+      with:
+        tofu_version: "1.13.11"
+        tofu_wrapper: false
+    - shell: bash
+      run: pip install -q "boto3==1.*"
+    - id: deploy
+      shell: bash
+      env:
+        SCW_ACCESS_KEY: ${{ inputs.access-key }}
+        SCW_SECRET_KEY: ${{ inputs.secret-key }}
+        SCW_DEFAULT_PROJECT_ID: ${{ inputs.project-id }}
+        DEPLOY_ENV: ${{ inputs.env }}
+        DEPLOY_SRC: ${{ inputs.src }}
+        DEPLOY_BRANCH: ${{ inputs.branch }}
+        SKIP_IF_LIVE: ${{ inputs.skip-if-live }}
+      run: |
+        # ops/hosting.py from the workflow's own checkout (main), so a stage cannot change how it is deployed
+        python "$GITHUB_WORKSPACE/ops/hosting.py" deploy --env "$DEPLOY_ENV" --src "$DEPLOY_SRC" \
+          ${DEPLOY_BRANCH:+--branch "$DEPLOY_BRANCH"} $([ "$SKIP_IF_LIVE" = "true" ] && echo --skip-if-live)

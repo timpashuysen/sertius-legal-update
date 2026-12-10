@@ -820,7 +820,7 @@ def _feed_items(raw):
                 link = (c.get("href") or c.text or "").strip() or link
             elif t in ("pubDate", "published", "updated", "date") and not date:
                 date = (c.text or "").strip()[:40]
-        if title and link:
+        if title and link.lower().startswith(("http://", "https://")):   # never javascript: or data: links
             out.append((title, link, date))
     return out
 

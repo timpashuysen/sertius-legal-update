@@ -8,7 +8,7 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 
 - Site: https://timpashuysen.github.io/sertius-legal-update/ (GitHub Pages from `main`, public, noindex)
 - Status page: `#status` on the site. Compliance log: `compliance.html`. Operations page (staff): `ops.html`.
-- Everything runs in GitHub Actions in this repository. There is no server and no hosted database yet.
+- Everything runs in GitHub Actions in this repository. Hosting on Scaleway (Paris) is chosen (10 December 2026) and defined in `infra/scaleway/`; it starts once the Scaleway key is in GitHub (`ops/HOSTING.md`). Until then there is no server and no hosted database.
 
 ## Layout
 
@@ -24,6 +24,7 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 | `pipeline/test_*.py` | Offline tests, run first in every workflow run |
 | `db/` | PostgreSQL schema, loader, export, checks. See `db/README.md` |
 | `site/` | Source of `index.html`. See below |
+| `server/` | Web server for staging and production: sign-in (Microsoft, Google, Apple), roles, user and customer management. See `server/README.md` |
 | `compliance.html` | The compliance log page. Hand-written, reads `data/compliance/*.csv` |
 | `data/` | Everything the pipeline produces. Committed by the workflow, never by hand |
 | `.github/workflows/collect.yml` | The whole pipeline in order, then commits `data/` |
@@ -32,6 +33,7 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 | `pipeline/requirements.txt` | The pipeline's exact package versions; every workflow installs from it |
 | `ops/maintenance.py`, `.github/workflows/maintenance.yml` | Twice-daily software and security check, writes `data/maintenance.json`. See `ops/MAINTENANCE.md` |
 | `.github/dependabot.yml`, `pr-checks.yml`, `codeql.yml` | Update proposals to dev, tests on every pull request, code scanning |
+| `infra/scaleway/`, `ops/hosting.py` | Hosting on Scaleway Paris: dev, staging, production, each with container, database, secrets. Deploys from `hosting.yml` (after the dev/staging checks and each collection run), `promote.yml`, `rollback.yml`. See `ops/HOSTING.md` |
 | `ops.html`, `ops/health.py`, `ops/monitor.json` | Operations page (traffic lights) and alerts; `.github/workflows/monitor.yml` writes to branch `ops-state`. See `ops/OPS.md` |
 
 Leftovers that are no longer used: `pipeline/DIGEST.md`, `pipeline/limits.json`, `pipeline/editorial_fetch.py`, `data/builtin.json`, `data/feed.json`, `data/digest-state.json`. `pipeline/NIGHT.md` is only a file to touch when a run has to be started by a push.
@@ -76,6 +78,10 @@ python -m unittest discover -s pipeline -p "test_*.py"
 - Secrets: `ANTHROPIC_API_KEY` (repository secret; it has never been in a chat and must not be), variable `ANTHROPIC_WORKSPACE_ID`, optional secret `DATABASE_URL`.
 - Claude route: repository variable `LLM_ROUTE` = `anthropic` (default, global) or `bedrock-eu` (Amazon Bedrock EU inference profiles, processing in the EU, 10% dearer; the owner chose this route on 10 December 2026). Bedrock needs secrets `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` and optionally variable `BEDROCK_REGION` (default `eu-central-1`). No automatic fallback between routes. `python pipeline/llm.py` makes one tiny call per model to prove a route. The scheduled Claude task for the tribunal is not on this route.
 
+## Sign-in and roles
+
+`server/` is the web server meant for staging and production (not yet hosted). Sertius employees sign in with Microsoft from Sertius' tenant and are added as role `sertius`; admin and superuser are given in the platform. Customers and site users sign in with Microsoft, Google or Apple, only after an admin added their address. Roles: superuser (deploys), admin (users, customers), sertius (reads all, edits customer content), customer (whole organisation), site (one site). Rights live only in `server/roles.py`. Keep two superusers; the emergency procedure is `server/EMERGENCY.md`. Personal data: export, erasure and retention in `server/privacy.py`. Tests: `python -m unittest server.test_server`, plus `server.test_admin` with `SX_TEST_DATABASE_URL`.
+
 ## Database
 
 Built inside every run from the data files, checked (`db/test_db.py`), exported to `data/compliance/*.csv`, and dumped as a run artifact kept 90 days. Nothing persists between runs yet and it holds no personal data. Since 10 December 2026 it holds everything the pipeline keeps in `data/` (bookmarks, court indexes, every collected record and text, run status history), so `db/restore.py` can rebuild `data/` from it; every run checks that without loss. Backups and monthly restore tests: `db/backup.py`, `.github/workflows/backup.yml`. One database per environment, named by `SX_ENV`. Subscribers, sites and review need a hosted database; setting the secret `DATABASE_URL` makes the workflow load one. Locally: PostgreSQL 16, `pip install "psycopg[binary]"`, then `db/load.py` and `db/test_db.py`.
@@ -119,7 +125,7 @@ The schema already has customer > site > activity with descriptions, a per-site 
 ## Open items
 
 1. **Staatsblad route.** Options: ask Etaamb's maintainers; ask the Staatsblad service of FPS Justice for a sanctioned feed (best coming from Sertius); test from a production server once there is one. Whatever interim route is used is to be replaced by the production server.
-2. **Hosting decision**, then accounts in Sertius' name. Candidates and reasoning are in the Claude project document "Sertius legal update - production proposal". DNS for sertius.be is at Telenet; mail is Microsoft 365.
+2. **Hosting**: Scaleway Paris chosen by the owner on 10 December 2026; defined as code (`ops/HOSTING.md`). Waiting for the Scaleway account in Sertius' name, its API key in GitHub, and addresses under sertius.be (DNS at Telenet; mail is Microsoft 365).
 3. **Per-site assessment step**: assess each relevant entry against the customer, site and activity descriptions and fill `site_applicability`. A hand-made example of the intended result exists as a private mock-up (customer profile for a real chemicals company); it is deliberately not in this public repository.
 4. **Review screen** for the legal department: approve, edit or reject entries; editions with handpicked items and an editorial piece.
 5. **Sign-up, confirmation, unsubscribe and sending.** Each mail is composed per person; the outside service only delivers.

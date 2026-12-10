@@ -77,7 +77,7 @@ create table if not exists person (
   email         citext not null unique,
   first_name    text not null default '',
   last_name     text not null default '',
-  role          text not null default 'external' check (role in ('external','internal','legal')),
+  role          text not null default 'customer' check (role in ('superuser','admin','sertius','customer','site')),  -- see server/roles.py
   organisation_id bigint,
   created_at    timestamptz not null default now()
 );
@@ -434,6 +434,125 @@ language sql stable as $$
   order by coalesce(ee.position, 1000), e.entry_date desc, e.id
 $$;
 
+-- ---------------------------------------------------------------- roles (server/roles.py)
+-- superuser: deploys, manages admins. admin: users and customers. sertius: reads everything, edits
+-- customer content. customer: the whole organisation. site: one site of it. The three Sertius roles
+-- only count when signed in from Sertius' own Microsoft tenant.
+alter table person add column if not exists legal_reviewer boolean not null default false;  -- may approve entries and editions
+do $$ begin
+  -- earlier databases had role external / internal / legal
+  if exists (select 1 from pg_constraint where conrelid = 'person'::regclass and conname = 'person_role_check'
+             and pg_get_constraintdef(oid) like '%external%') then
+    alter table person drop constraint person_role_check;
+    update person set legal_reviewer = true where role = 'legal';
+    update person set role = case when role in ('internal','legal') then 'sertius'
+                                  when site_id is not null then 'site' else 'customer' end;
+    alter table person alter column role set default 'customer';
+    alter table person add constraint person_role_check check (role in ('superuser','admin','sertius','customer','site'));
+  end if;
+end $$;
+do $$ begin
+  alter table person add constraint person_site_role check (role <> 'site' or site_id is not null);
+exception when duplicate_object then null; end $$;
+
+-- a site user belongs to the site's organisation, always
+create or replace function person_site_organisation() returns trigger language plpgsql as $f$
+begin
+  if new.site_id is not null then
+    new.organisation_id := (select organisation_id from site where id = new.site_id);
+  end if;
+  return new;
+end $f$;
+drop trigger if exists person_site_organisation on person;
+create trigger person_site_organisation before insert or update of site_id, organisation_id on person
+  for each row execute function person_site_organisation();
+update person p set organisation_id = s.organisation_id from site s
+  where s.id = p.site_id and p.organisation_id is distinct from s.organisation_id;
+
+-- profiles: what the customer and each site are, for personalisation. Some customers only read the
+-- general edition: personalised = false.
+alter table organisation add column if not exists personalised boolean not null default true;
+alter table organisation add column if not exists profile jsonb not null default '{}';
+alter table site add column if not exists profile jsonb not null default '{}';
+
+-- ---------------------------------------------------------------- sign-in (server/)
+-- A person is recognised by the provider's own id (Microsoft: tenant id + object id), not by e-mail.
+-- Withdrawing access: set person.sign_in_revoked_at; every open session stops at the next request.
+alter table person add column if not exists sign_in_revoked_at timestamptz;
+
+create table if not exists person_identity (
+  provider      text not null check (provider in ('microsoft','google','apple')),
+  subject       text not null,                    -- the provider's stable id; Microsoft: '<tid>:<oid>'
+  person_id     bigint not null references person(id) on delete cascade,
+  email_at_link citext,                           -- the verified address that linked it, for the record
+  tenant_id     text,                             -- Microsoft only
+  linked_at     timestamptz not null default now(),
+  last_used_at  timestamptz,
+  primary key (provider, subject)
+);
+create index if not exists person_identity_person_idx on person_identity (person_id);
+
+create table if not exists auth_session (
+  token_hash    bytea primary key,                -- sha-256 of the cookie; the token itself is never stored
+  person_id     bigint not null references person(id) on delete cascade,
+  provider      text not null,
+  staff         boolean not null default false,   -- signed in from Sertius' own Microsoft tenant
+  created_at    timestamptz not null default now(),
+  expires_at    timestamptz not null,
+  last_seen_at  timestamptz,
+  ended_at      timestamptz,
+  user_agent    text
+);
+create index if not exists auth_session_person_idx on auth_session (person_id) where ended_at is null;
+
+-- every sign-in attempt, successful or not. Holds e-mail and IP addresses: keep a year, then delete.
+create table if not exists login_event (
+  id         bigint generated always as identity primary key,
+  at         timestamptz not null default now(),
+  provider   text not null,
+  outcome    text not null,                       -- ok, not_invited, unverified, revoked, cancelled, expired, failed
+  person_id  bigint references person(id) on delete set null,
+  email      citext,
+  detail     text,
+  ip         inet
+);
+create index if not exists login_event_at_idx on login_event (at desc);
+
+-- who changed which access, customer or site, and how (server/admin.py)
+create table if not exists admin_event (
+  id         bigint generated always as identity primary key,
+  at         timestamptz not null default now(),
+  person_id  bigint references person(id) on delete set null,
+  action     text not null,                       -- person.create, person.update, organisation.update, ...
+  target     text not null,                       -- 'person:12', 'site:3'
+  detail     jsonb not null default '{}'
+);
+create index if not exists admin_event_at_idx on admin_event (at desc);
+
+-- one-time emergency sign-in links, made on the host with `python -m server.emergency` (server/EMERGENCY.md)
+create table if not exists emergency_link (
+  token_hash  bytea primary key,
+  person_id   bigint not null references person(id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  expires_at  timestamptz not null,
+  used_at     timestamptz,
+  reason      text not null
+);
+
+-- Retention (server/privacy.py runs this daily): sign-in records a year, ended sessions and emergency
+-- links 90 days. admin_event is kept: it is the record of who was given which access.
+create or replace function privacy_cleanup() returns jsonb language plpgsql as $f$
+declare a int; b int; c int;
+begin
+  delete from login_event where at < now() - interval '12 months';
+  get diagnostics a = row_count;
+  delete from auth_session where coalesce(ended_at, expires_at) < now() - interval '90 days';
+  get diagnostics b = row_count;
+  delete from emergency_link where expires_at < now() - interval '90 days';
+  get diagnostics c = row_count;
+  return jsonb_build_object('login_event', a, 'auth_session', b, 'emergency_link', c, 'at', now());
+end $f$;
+
 -- ================================================================ access
 -- Nothing in this database is public. On a hosted service that puts an API in front of the database
 -- (Supabase does), row level security without any policy closes every table to the public keys; the
@@ -444,7 +563,8 @@ begin
   for t in select tablename from pg_tables where schemaname = 'public' and tablename in
     ('topic','source','publication','assessment','person','entry','entry_text','entry_link','review_event','ruling_group',
      'ruling_group_member','editorial_source','editorial_article','organisation','subscription','edition','edition_entry',
-     'delivery','pipeline_run','site','activity','site_applicability','edition_text')
+     'delivery','pipeline_run','site','activity','site_applicability','edition_text',
+     'person_identity','auth_session','login_event','admin_event','emergency_link')
   loop
     execute format('alter table %I enable row level security', t);
   end loop;
