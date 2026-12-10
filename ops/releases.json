@@ -30,7 +30,13 @@
     "customer": null,
     "model": "claude-sonnet-5-5"
    },
-   "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48652913219"
+   "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48652913219",
+   "live_check": {
+    "status": "passed",
+    "at": "2026-12-10T21:35:51Z",
+    "detail": "The live site serves this release and works.",
+    "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48652913219"
+   }
   },
   {
    "id": "release-3",
