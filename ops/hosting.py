@@ -32,7 +32,7 @@ KEEP_IMAGES = 15
 RESERVED = {"SX_ENV", "SX_PUBLIC_URL", "SX_SECRET", "SX_VERSION", "SX_DEV_LOGIN", "SX_SITE_PUBLIC", "DATABASE_URL",
             "SX_SCHEMA_DATABASE_URL", "SX_DB_APP_USER", "SX_INIT_SCHEMA"}
 # Files the server serves (server/app.py), and what of data/ it never serves.
-SITE_FILES = ("index.html", "compliance.html")
+SITE_FILES = ("index.html", "compliance.html")    # at least these; the Dockerfile's "COPY ... ./" line adds the rest
 SITE_DIRS = ("flags", "data")
 DATA_SKIP = ("text",)            # full texts of publications: read by the pipeline, never by the site
 
@@ -182,6 +182,24 @@ def version_label(sha, ctx):
     return "%s-%s" % ((sha or "0" * 10)[:10], content_hash(ctx)[:12])
 
 
+def site_files(src):
+    """The single files at the top of the repository that the image takes: what src's own Dockerfile copies to
+    ./ (so a page added there comes along without a change here), and SITE_FILES."""
+    names = list(SITE_FILES)
+    dockerfile = pathlib.Path(src) / "server" / "Dockerfile"
+    for line in (dockerfile.read_text("utf-8").splitlines() if dockerfile.exists() else ()):
+        parts = line.split()
+        if len(parts) >= 3 and parts[0] == "COPY" and parts[-1] == "./":
+            names += [n for n in parts[1:-1] if not n.startswith("-")]
+    out = []
+    for n in names:
+        if n not in out:
+            if "/" in n or n.startswith(".") or not re.fullmatch(r"[A-Za-z0-9._-]+", n):
+                raise Stop("server/Dockerfile copies %r to ./; only plain top-level files are taken." % n)
+            out.append(n)
+    return out
+
+
 def build_context(src, env, out):
     """The files the image needs: server code, the site pages (with the stage banner) and the served data."""
     src, out = pathlib.Path(src), pathlib.Path(out)
@@ -200,7 +218,10 @@ def build_context(src, env, out):
         else:
             (out / d).mkdir()
     sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=src, capture_output=True, text=True).stdout.strip()
-    for name in SITE_FILES:
+    for name in site_files(src):
+        if not name.endswith(".html"):
+            shutil.copy2(src / name, out / name)
+            continue
         h = (src / name).read_text("utf-8")
         if env in BANNER:
             colour, label = BANNER[env]
@@ -336,7 +357,7 @@ def bootstrap():
     log("state bucket %s ready (private, versioned)" % bucket)
 
 
-CODE = ("server", "index.html", "compliance.html", "flags")
+CODE = ("server", "index.html", "compliance.html", "release.html", "release.js", "ops.html", "ops.js", "flags")
 
 
 def superseded(repo, sha, branch):
