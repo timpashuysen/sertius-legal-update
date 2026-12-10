@@ -283,6 +283,53 @@ resource "scaleway_container_domain" "web" {
   hostname     = var.hostname
 }
 
+# ---- Tribunal job (production only) -------------------------------------------------------------------------
+# dbrc.be refuses GitHub's servers, so the Flemish permit tribunal's rulings are collected here: the web server's
+# image with its own command, every three hours, one request to dbrc.be per 10 seconds (server/rvvb_job.py). It
+# commits to main as the release app, whose key it reads from Secret Manager. No database, no network but the
+# internet.
+
+locals {
+  rvvb_job     = var.env == "production" && var.rvvb_job
+  rvvb_secrets = local.rvvb_job ? toset(["SX_GITHUB_APP_ID", "SX_GITHUB_APP_KEY"]) : toset([])
+}
+
+data "scaleway_secret" "rvvb" {
+  for_each = local.rvvb_secrets
+  name     = each.key
+  path     = "/sertius/${var.env}"
+}
+
+resource "scaleway_job_definition" "rvvb" {
+  count                  = local.rvvb_job ? 1 : 0
+  name                   = "${local.name}-rvvb"
+  description            = "Rulings of the Raad voor Vergunningsbetwistingen (dbrc.be), committed to main"
+  image_uri              = var.image
+  startup_command        = ["python", "-m", "server.rvvb_job"]
+  cpu_limit              = 280
+  memory_limit           = 512
+  local_storage_capacity = 1024
+  timeout                = "60m"
+
+  env = {
+    RVVB_MINUTES = "50"
+  }
+
+  cron {
+    schedule = "20 */3 * * *"
+    timezone = "Europe/Brussels"
+  }
+
+  dynamic "secret_reference" {
+    for_each = data.scaleway_secret.rvvb
+    content {
+      secret_id      = secret_reference.value.id
+      secret_version = "latest"
+      environment    = secret_reference.key
+    }
+  }
+}
+
 # ---- Scaleway's own alerts (one alert manager per project: the production stack owns it) ---------------------
 
 data "scaleway_cockpit_preconfigured_alert" "all" {
