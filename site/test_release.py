@@ -14,6 +14,7 @@ live-check badges, missing files. Then the flows: promote from dev and from stag
 right request bodies and follow the run to the end, a failed promotion that rolled back by itself, a
 refused token, and the server mode (behind /auth/me, under a report-only Content-Security-Policy).
 """
+import urllib.parse
 import functools, glob, http.server, json, os, pathlib, shutil, socketserver, sys, threading
 from datetime import datetime, timedelta, timezone
 
@@ -299,6 +300,12 @@ def per_language(b, base, lang):
     check(fmt_aff(t, ["site", "server"]) in txt(page, "#dev"), lang + " main: plain Affects line")
     check(t["waitH"] in txt(page, "#stg") and page.locator("#stg > ul.list li").count() == 2, lang + " main: changes waiting on staging")
     check(page.get_attribute("#dev .links a", "href") == "dev/" and page.get_attribute("#stg .links a", "href") == "staging/", lang + " main: preview links")
+    for sel, st in (("#dev", "sertiusdev"), ("#stg", "sertiusstaging"), ("#prod", "sertiusproduction")):
+        hrefs = [page.get_attribute(sel + " .addr a:nth-of-type(1)", "href")] + page.eval_on_selector_all(sel + " .addr a", "as => as.map(a => a.href)")
+        hosts = [urllib.parse.urlparse(h or "") for h in hrefs]
+        check(any(u.scheme == "https" and (u.hostname or "").startswith(st) and (u.hostname or "").endswith(".scw.cloud") for u in hosts)
+              and any((u.hostname or "") == "timpashuysen.github.io" for u in hosts)
+              and t["addr"]["app"] in txt(page, sel + " .addr"), lang + " main: %s shows its app server and public site address" % sel)
     # production
     check("5" in txt(page, "#prod .big") and txt(page, "#prod [data-lc]") == t["lc"]["passed"], lang + " main: production release with live check passed")
     # release log
