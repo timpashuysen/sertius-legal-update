@@ -1,21 +1,61 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "b16c9eaea8f89b00a9d5ccbd7d8d8f66d63a8be4",
- "short": "b16c9ea",
- "built_at": "2026-12-10T21:36:24Z",
+ "sha": "d0bef4051044ce584ee1b74586b15e6c4daa3f24",
+ "short": "d0bef40",
+ "built_at": "2026-12-10T21:53:33Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed"
+  "security": "passed",
+  "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48653002904",
- "base": "b16c9eaea8f89b00a9d5ccbd7d8d8f66d63a8be4",
- "merge_base": "b16c9eaea8f89b00a9d5ccbd7d8d8f66d63a8be4",
- "commits": [],
- "files": [],
- "review": null,
- "notes": null
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48656158815",
+ "base": "137f160cb2aa2fdb15d01e55e8de74d58e7cb221",
+ "merge_base": "2250908faaea191e7dcf5c2ab22b0f1c0df556d4",
+ "commits": [
+  {
+   "sha": "d0bef4051044ce584ee1b74586b15e6c4daa3f24",
+   "short": "d0bef40",
+   "message": "Hosting: production name legalupdate.sertius.be (waits for the CNAME); neutral test banner (#42)",
+   "author": "timpashuysen",
+   "date": "2026-12-10T22:52:09+01:00"
+  }
+ ],
+ "files": [
+  {
+   "path": "infra/scaleway/environments.json",
+   "status": "M"
+  },
+  {
+   "path": "server/texts.py",
+   "status": "M"
+  }
+ ],
+ "review": {
+  "verdict": "pass",
+  "summary": "This release sets the future public address for production (legalupdate.sertius.be) but leaves it switched off until the DNS record exists, and it rewords the English test-environment banner. Nothing here touches secrets, the database, the Claude API or sign-in rules, so it is safe to promote.",
+  "findings": [
+   {
+    "severity": "low",
+    "file": "server/texts.py",
+    "text": "Only the English banner text changed (\"Staging\" to \"Test\"). If the Dutch and French versions still use the word for staging, the three languages now say slightly different things. This is worth a quick check but does not break anything."
+   },
+   {
+    "severity": "low",
+    "file": "infra/scaleway/environments.json",
+    "text": "The production hostname is now filled in while dns_ready stays false, which matches the documented procedure. Remember to switch dns_ready to true only after the CNAME at Telenet points to the dns_target the deploy prints."
+   }
+  ],
+  "parts": 1,
+  "model": "claude-opus-5-5",
+  "at": "2026-12-10T21:53:30Z"
+ },
+ "notes": {
+  "technical": "- Infra (infra/scaleway/environments.json): production hostname set to legalupdate.sertius.be. dns_ready stays false, so the name is not served until the CNAME exists. Follow-up: create the CNAME, then set dns_ready to true and redeploy.\n- Site (server/texts.py): the English banner text for the non-production environment changed from \"Staging environment\" to \"Test environment\". Only the English string changed; check that the nl/fr banners are consistent if they exist.\n- No database, pipeline or workflow changes. Low risk.",
+  "customer": null,
+  "model": "claude-sonnet-5-5"
+ }
 }
