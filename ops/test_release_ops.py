@@ -1,0 +1,180 @@
+"""Offline tests of ops/release.py on throwaway git repositories (a bare origin and two clones).
+
+    python -m unittest discover -s ops -p "test_*.py"
+"""
+import json, os, pathlib, subprocess, sys, tempfile, unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import release as R  # noqa: E402
+
+
+def sh(cwd, *args):
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    if r.returncode:
+        raise AssertionError("git %s: %s" % (" ".join(args), r.stderr))
+    return r.stdout.strip()
+
+
+def write(root, path, text):
+    p = pathlib.Path(root) / path
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+
+
+def commit(root, msg, **files):
+    for path, text in files.items():
+        write(root, path.replace("__", "/"), text)
+    sh(root, "add", "-A")
+    sh(root, "commit", "-q", "-m", msg)
+
+
+class ReleaseOps(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = pathlib.Path(self.tmp.name)
+        self.origin, self.prod, self.dev = t / "origin.git", t / "prod", t / "dev"
+        os.environ.update(GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@x", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@x")
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.origin)], check=True)
+        subprocess.run(["git", "clone", "-q", str(self.origin), str(self.prod)], check=True, capture_output=True)
+        sh(self.prod, "checkout", "-q", "-b", "main")
+        commit(self.prod, "start", **{"pipeline__test_ok.py": "import unittest\nclass T(unittest.TestCase):\n def test(self): pass\n",
+                                      "pipeline__assess.py": "V=1\n", "data__a.json": "1\n", "index.html": "<html>v1</html>\n"})
+        sh(self.prod, "push", "-q", "origin", "main", "main:staging")
+        subprocess.run(["git", "clone", "-q", "-b", "staging", str(self.origin), str(self.dev)], check=True, capture_output=True)
+        R.ROOT = self.prod
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    # helpers ------------------------------------------------------
+    def dev_change(self, msg, **files):
+        sh(self.dev, "pull", "-q", "--ff-only", "origin", "staging")
+        commit(self.dev, msg, **files)
+        sh(self.dev, "push", "-q", "origin", "staging")
+        return sh(self.dev, "rev-parse", "HEAD")
+
+    def staging_checked(self, result="passed"):
+        """What staging.yml does: report on staging and commit build.json to main."""
+        sh(self.prod, "fetch", "-q", "origin")
+        sh(self.prod, "checkout", "-q", "-B", "main", "origin/main")
+        R.report("pipeline=%s,site=passed,database=passed" % result, "https://run/1")
+        sh(self.prod, "add", "staging")
+        sh(self.prod, "commit", "-q", "-m", "staging build")
+        sh(self.prod, "push", "-q", "origin", "main")
+
+    def pipeline_data(self, text):
+        commit(self.prod, "data", **{"data__a.json": text})
+        sh(self.prod, "push", "-q", "origin", "HEAD:main")
+
+    def origin_file(self, path, ref="main"):
+        return subprocess.run(["git", "show", "%s:%s" % (ref, path)], cwd=self.origin, capture_output=True, text=True).stdout
+
+    def releases(self):
+        return json.loads(self.origin_file("ops/releases.json"))["releases"]
+
+    # tests --------------------------------------------------------
+    def test_report_lists_only_code_changes(self):
+        self.pipeline_data("2\n")
+        self.dev_change("change assess", **{"pipeline__assess.py": "V=2\n"})
+        self.staging_checked()
+        b = json.loads((self.prod / "staging/build.json").read_text())
+        self.assertTrue(b["passed"])
+        self.assertEqual([c["message"] for c in b["commits"]], ["change assess"])
+        self.assertEqual(b["files"], [{"path": "pipeline/assess.py", "status": "M"}])
+
+    def test_promote_then_rollback(self):
+        sha = self.dev_change("v2", **{"pipeline__assess.py": "V=2\n", "index.html": "<html>v2</html>\n"})
+        self.staging_checked()
+        self.pipeline_data("2\n")
+        tag, changed = R.promote(sha, "Tim", "first", "u", False)
+        self.assertEqual(tag, "release-1")
+        self.assertEqual(self.origin_file("pipeline/assess.py"), "V=2\n")
+        self.assertEqual(self.origin_file("data/a.json"), "2\n")  # data from the pipeline kept
+        self.assertEqual(self.releases()[0]["staging_sha"], sha)
+        self.assertEqual(sh(self.origin, "rev-parse", "staging"), sh(self.origin, "rev-parse", "main"))  # staging followed
+        self.assertEqual(R.areas(changed), ["pipeline", "site"])
+
+        sha3 = self.dev_change("v3", **{"pipeline__assess.py": "V=3\n"})
+        self.staging_checked()
+        self.assertEqual(R.promote(sha3, "Tim", "", "u", False)[0], "release-2")
+        self.pipeline_data("3\n")
+
+        tag, _ = R.rollback("release-1", "Tim", "v3 was wrong", "u", False)
+        self.assertEqual(tag, "release-3")
+        self.assertEqual(self.origin_file("pipeline/assess.py"), "V=2\n")
+        self.assertEqual(self.origin_file("data/a.json"), "3\n")  # data is never rolled back
+        self.assertTrue(self.origin_file("staging/build.json"))     # nor the staging record
+        r = self.releases()
+        self.assertEqual([x["id"] for x in r], ["release-3", "release-2", "release-1"])
+        self.assertEqual(r[0]["restores"], "release-1")
+        self.assertEqual(sh(self.origin, "rev-parse", "staging"), sh(self.origin, "rev-parse", "main"))
+
+    def test_refusals(self):
+        sha = self.dev_change("v2", **{"pipeline__assess.py": "V=2\n"})
+        self.staging_checked("failed")
+        with self.assertRaisesRegex(R.Stop, "not passed"):
+            R.promote(sha, "Tim", "", "u", False)
+        self.staging_checked()
+        with self.assertRaisesRegex(R.Stop, "Staging is now at"):
+            R.promote("0" * 40, "Tim", "", "u", False)
+        sha2 = self.dev_change("touch data", **{"data__a.json": "x\n"})
+        self.staging_checked()
+        with self.assertRaisesRegex(R.Stop, "data/"):
+            R.promote(sha2, "Tim", "", "u", False)
+
+    def test_workflow_changes_need_the_app(self):
+        sha = self.dev_change("wf", **{".github__workflows__x.yml": "on: push\n"})
+        self.staging_checked()
+        with self.assertRaisesRegex(R.Stop, "workflow files"):
+            R.promote(sha, "Tim", "", "u", False)
+        self.assertEqual(R.promote(sha, "Tim", "", "u", True)[0], "release-1")
+
+    def test_rollback_refusals(self):
+        sha = self.dev_change("v2", **{"pipeline__assess.py": "V=2\n"})
+        self.staging_checked()
+        R.promote(sha, "Tim", "", "u", False)
+        with self.assertRaisesRegex(R.Stop, "already the release"):
+            R.rollback("release-1", "Tim", "", "u", False)
+        with self.assertRaisesRegex(R.Stop, "not in the release history"):
+            R.rollback("release-9", "Tim", "", "u", False)
+
+    def test_retries_when_the_pipeline_pushes_in_between(self):
+        sha = self.dev_change("v2", **{"pipeline__assess.py": "V=2\n"})
+        self.staging_checked()
+        other = pathlib.Path(self.tmp.name) / "other"
+        subprocess.run(["git", "clone", "-q", str(self.origin), str(other)], check=True, capture_output=True)
+        real, calls = R.push_main, []
+
+        def racing_push(tag):
+            if not calls:
+                commit(other, "data", **{"data__a.json": "race\n"})
+                sh(other, "push", "-q", "origin", "main")
+            calls.append(tag)
+            return real(tag)
+
+        R.push_main = racing_push
+        try:
+            R.promote(sha, "Tim", "", "u", False)
+        finally:
+            R.push_main = real
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(self.origin_file("data/a.json"), "race\n")
+        self.assertEqual(self.origin_file("pipeline/assess.py"), "V=2\n")
+        self.assertEqual(len(self.releases()), 1)
+
+    def test_preview_rewrites_paths(self):
+        src = pathlib.Path(self.tmp.name) / "src"
+        src.mkdir()
+        subprocess.run(["git", "init", "-q", str(src)], check=True)
+        write(src, "index.html", '<html><head></head><body class="x"><script>fetch("data/a.json");img("flags/"+f)</script></body></html>')
+        commit(src, "s")
+        R.preview(src, "staging")
+        h = (self.prod / "staging/index.html").read_text()
+        self.assertIn('fetch("../data/a.json")', h)
+        self.assertIn('img("../flags/"', h)
+        self.assertIn("noindex", h)
+        self.assertIn("STAGING", h)
+
+
+if __name__ == "__main__":
+    unittest.main()

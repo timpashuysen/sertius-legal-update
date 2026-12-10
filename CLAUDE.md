@@ -32,6 +32,13 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 
 Leftovers that are no longer used: `pipeline/DIGEST.md`, `pipeline/limits.json`, `pipeline/editorial_fetch.py`, `data/builtin.json`, `data/feed.json`, `data/digest-state.json`. `pipeline/NIGHT.md` is only a file to touch when a run has to be started by a push.
 
+## Staging and releases
+
+Code goes to the branch `staging` first, never straight to `main`. Every push to staging is checked
+against production data and previewed at `/staging/`; it reaches production only through the release page
+(`release.html`, later `/staff/release/` on the app server), which starts `promote.yml` or `rollback.yml`.
+Details: `ops/RELEASE.md`. `staging/` and `ops/releases.json` on main are written by those workflows only.
+
 ## Working on the site
 
 `index.html` is built. Edit the parts in `site/`, then:
