@@ -78,9 +78,22 @@ variable "alert_email" {
 variable "rvvb_job" {
   description = <<-EOT
     Run the scheduled tribunal job (server/rvvb_job.py: rulings from dbrc.be, committed to main as the release
-    app). Production only; off until switched on in infra/scaleway/environments.json. Needs SX_GITHUB_APP_ID and
-    SX_GITHUB_APP_KEY in Secret Manager under /sertius/production.
+    app). Production only; off until switched on in infra/scaleway/environments.json, and only made when the release app's id and key
+    are passed (release_app_id, release_app_key).
   EOT
   type        = bool
   default     = false
+}
+
+variable "release_app_id" {
+  description = "The release app's id (GitHub variable RELEASE_APP_ID), for the tribunal job. Production only."
+  type        = string
+  default     = ""
+}
+
+variable "release_app_key" {
+  description = "The release app's private key (GitHub secret RELEASE_APP_KEY), for the tribunal job. Production only."
+  type        = string
+  default     = ""
+  sensitive   = true
 }

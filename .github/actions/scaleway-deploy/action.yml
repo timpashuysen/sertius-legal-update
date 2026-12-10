@@ -25,6 +25,14 @@ inputs:
     required: true
   project-id:
     required: true
+  release-app-id:
+    description: Production only. The release app's id, for the tribunal job (ops/HOSTING.md)
+    required: false
+    default: ""
+  release-app-key:
+    description: Production only. The release app's private key, for the tribunal job
+    required: false
+    default: ""
 outputs:
   url:
     description: Where the environment answers now (empty when the deploy stood down)
@@ -50,6 +58,8 @@ runs:
         DEPLOY_IMAGE: ${{ inputs.image }}
         DEPLOY_BRANCH: ${{ inputs.branch }}
         SKIP_IF_LIVE: ${{ inputs.skip-if-live }}
+        RELEASE_APP_ID: ${{ inputs.release-app-id }}
+        RELEASE_APP_KEY: ${{ inputs.release-app-key }}
       run: |
         # ops/hosting.py from the workflow's own checkout (main), so a stage cannot change how it is deployed
         python "$GITHUB_WORKSPACE/ops/hosting.py" deploy --env "$DEPLOY_ENV" --image "$DEPLOY_IMAGE" \

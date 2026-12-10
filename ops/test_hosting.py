@@ -155,6 +155,15 @@ class BuildContextTest(unittest.TestCase):
         self.assertIn('var.env == "production" && var.rvvb_job', main_tf)
         self.assertFalse(hosting.env_settings("dev")["rvvb_job"])
         self.assertEqual(json.loads(hosting.tofu_vars("dev", "i", "l", {}, {}, "")["TF_VAR_rvvb_job"]), False)
+        self.assertIn("nonsensitive(var.release_app_key", main_tf)       # no job without the app's key
+
+    def test_the_release_app_reaches_production_only(self):
+        with mock.patch.dict(os.environ, {"RELEASE_APP_ID": "6155180", "RELEASE_APP_KEY": "pem"}):
+            self.assertEqual(hosting.tofu_vars("production", "i", "l", {}, {}, "")["TF_VAR_release_app_key"], "pem")
+            for env in ("dev", "staging"):
+                self.assertNotIn("TF_VAR_release_app_key", hosting.tofu_vars(env, "i", "l", {}, {}, ""))
+        wf = (hosting.ROOT / ".github" / "workflows" / "hosting.yml").read_text()
+        self.assertIn("env.ENV_NAME == 'production' && secrets.RELEASE_APP_KEY || ''", wf)
 
     def test_the_schema_goes_in_for_the_start_up(self):
         self.assertTrue((self.build("dev") / "db" / "schema.sql").exists())
