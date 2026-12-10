@@ -1,9 +1,9 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "3178edcb236fcd49656f060f48e8f02506b539ae",
- "short": "3178edc",
- "built_at": "2026-12-10T22:25:13Z",
+ "sha": "d6e2679d1ee49ff1a7fa83f8adda5cac6951a5b0",
+ "short": "d6e2679",
+ "built_at": "2026-12-10T22:31:40Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
@@ -12,10 +12,17 @@
   "security": "passed",
   "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48661931466",
- "base": "6c3027415de8c71771d2e6c980c46896831b988a",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48662953171",
+ "base": "26abfa4f6534bc25de719102e9164fb6aac6f9c8",
  "merge_base": "367d21ffedc1087ac313cffa25149c92d5562800",
  "commits": [
+  {
+   "sha": "544076f91138dfbebdbf12684cd7fe208bbec21e",
+   "short": "544076f",
+   "message": "Hosting: state bucket private with old versions expiring after 30 days; loud error when the tribunal job lacks the release app",
+   "author": "Claude",
+   "date": "2026-12-10T22:25:43Z"
+  },
   {
    "sha": "eb6e475d7fe1dc0d5824102207d3504a9fdfed67",
    "short": "eb6e475",
@@ -64,45 +71,45 @@
  ],
  "review": {
   "verdict": "concerns",
-  "summary": "This change switches on the scheduled tribunal collection job in production and passes the release app's id and private key from GitHub into Scaleway instead of relying on manually stored secrets. It looks correct and keeps the key out of dev and staging, but the private key, which can commit to the main branch, will now also be kept in the infrastructure state files. The job can also quietly fail to appear if the key is not passed. Fine to promote once someone confirms the state bucket is locked down and checks after the deploy that the job actually exists.",
+  "summary": "This release switches on the new scheduled tribunal job in production and hands it the release app's id and key from GitHub. It also tightens the storage that holds the hosting state (private, with old copies deleted after 30 days). Nothing here is a security hole or likely to break production, but someone should confirm that the old scheduled Claude task is retired so the two collectors do not both commit the same rulings, and that the job actually gets created on the first deploy.",
   "findings": [
    {
     "severity": "medium",
-    "file": "infra/scaleway/main.tf",
-    "text": "The private key is now written through `scaleway_secret_version.data`, so OpenTofu stores the PEM in plain text in its state file. That file lives in the versioned `sertius-state-…` bucket, and every old version keeps a copy, even after the key is rotated. Before, only the secret's ID was in state. Confirm that the state bucket is strictly private and encrypted, and that only the deploy credentials can read it. Otherwise, keep the earlier data-source approach."
+    "file": "infra/scaleway/environments.json",
+    "text": "rvvb_job is turned on, but nothing in this release retires the scheduled Claude task that runs pipeline/rvvb_fetch.py. The settings note itself says to switch the job on and then retire the task. Until that is done, both may collect the same dbrc.be rulings and push to main, which can cause duplicate entries or push conflicts. Retire the task right after the first successful job run."
    },
    {
     "severity": "medium",
-    "file": "infra/scaleway/main.tf",
-    "text": "`local.rvvb_job` is silently false whenever `release_app_id` or `release_app_key` is empty. Causes include `env.ENV_NAME` not being set in that job, the variable or secret missing, or a manual run outside the expected path. In those cases a production deploy does not create the job, and destroys it if it already exists, without any error. Because `rvvb_job` is true in environments.json, this should fail loudly (for example a precondition, or a check in ops/hosting.py) rather than stand down quietly. Otherwise the scheduled Claude task may be retired while nothing collects tribunal rulings."
-   },
-   {
-    "severity": "low",
     "file": ".github/workflows/hosting.yml",
-    "text": "The production gate relies on `env.ENV_NAME` being defined at workflow or job level before this step. The diff does not show where it is set. The test only checks that the expression text is present, not that it works. Verify this on the first production deploy."
+    "text": "The app id and key are only passed when `env.ENV_NAME == 'production'`. If ENV_NAME is set in a step (e.g. via GITHUB_ENV) or not at all, rather than in the job or workflow `env:` block, the expression is empty. The job would then silently not be created; only an ::error annotation would show, and the deploy would stay green. Check that ENV_NAME is in the env context when the `with:` inputs are evaluated, and check the first production deploy for the annotation."
+   },
+   {
+    "severity": "low",
+    "file": "ops/hosting.py",
+    "text": "By design, a production deploy that lacks RELEASE_APP_ID or RELEASE_APP_KEY destroys the job and its generated secrets instead of failing. This includes a manual rollback, or a run where the variable is missing. That is safe but easy to miss: the tribunal collection would quietly stop until the next correct deploy. Consider an alert, or a check after the deploy, that the job exists."
    },
    {
     "severity": "low",
     "file": "infra/scaleway/main.tf",
-    "text": "Any SX_GITHUB_APP_ID / SX_GITHUB_APP_KEY created by hand under `/sertius/production` (the old location) are no longer used but still hold a copy of the private key. Delete them after the new job is confirmed working."
+    "text": "The release app's private key, which can push to main, is now written into the OpenTofu state. The bucket is private and versioned, and old versions expire after 30 days, which is reasonable. Note that anyone with read access to the state bucket, i.e. the SCW_* credentials, now also effectively holds push rights to main."
    },
    {
     "severity": "low",
-    "file": "infra/scaleway/environments.json",
-    "text": "Switching the job on while the scheduled Claude task still runs means two collectors commit tribunal rulings to main. This may cause duplicate commits or push conflicts, and extra Claude usage. Retire the Claude task promptly, as the note in this file says."
+    "file": "infra/scaleway/main.tf",
+    "text": "The secrets that operators created by hand earlier (SX_GITHUB_APP_ID and SX_GITHUB_APP_KEY under /sertius/production) are no longer used, since the job now reads the copies under /generated. Delete the old ones so a stale copy of the key does not linger in Secret Manager."
    },
    {
     "severity": "low",
-    "file": "CLAUDE.md",
-    "text": "The documented switch-on date '10 December 2026' should be checked against the actual rollout date."
+    "file": "ops/hosting.py",
+    "text": "In bootstrap, put_bucket_acl is not wrapped in try/except the way the lifecycle rule is. If Scaleway ever refuses it, bootstrap fails and stops the deploy. This is probably fine on Scaleway today, but it is inconsistent with the 'never block a deploy' intent."
    }
   ],
   "parts": 1,
   "model": "claude-opus-5-5",
-  "at": "2026-12-10T22:23:41Z"
+  "at": "2026-12-10T22:31:33Z"
  },
  "notes": {
-  "technical": "- Production: the tribunal job (`sertius-production-rvvb`, every 3 hours, collects Flemish permit tribunal rulings from dbrc.be and commits them to main as the release app) is switched on via `rvvb_job: true` in `infra/scaleway/environments.json`.\n- Secrets: the release app id and key now come from GitHub (variable `RELEASE_APP_ID`, secret `RELEASE_APP_KEY`). The deploy action and `hosting.yml` pass them to `ops/hosting.py` for production only. Dev and staging never receive them.\n- OpenTofu (`infra/scaleway/main.tf`, `variables.tf`) now creates `SX_GITHUB_APP_ID` and `SX_GITHUB_APP_KEY` in Secret Manager under `/sertius/production/generated`, replacing the lookup of hand-made secrets in `/sertius/production`. The job references the new secret versions.\n- The job is only created if `rvvb_job` is true and both the id and key are non-empty. If either GitHub value is missing, the deploy succeeds but the job is silently not created. Follow-up: confirm `RELEASE_APP_ID` and `RELEASE_APP_KEY` are set in GitHub, then check after the first production deploy that the job and its schedule exist.\n- Risk: the old hand-made secrets in `/sertius/production` are no longer used and can be removed once the job is confirmed running. The private key is also stored in the OpenTofu state, so the state backend must stay access-restricted.\n- Tests added in `ops/test_hosting.py` check that the variables reach production only and that the workflow gates the key on production. Docs updated in `CLAUDE.md` and `ops/HOSTING.md`.\n- Follow-up: the scheduled Claude task that previously collected these rulings can be retired once the job has committed rulings successfully.",
+  "technical": "- Tribunal job (infra/scaleway/environments.json): `rvvb_job` is now true for production, so the Scaleway job `sertius-production-rvvb` (rulings from dbrc.be, every 3 hours, commits to main as the release app) gets created on the next production deploy.\n- Release app credentials (deploy action, hosting.yml, ops/hosting.py): GitHub variable `RELEASE_APP_ID` and secret `RELEASE_APP_KEY` are passed to the deploy job for production only, then to OpenTofu as TF_VAR_* (not on the command line).\n- Secrets (infra/scaleway/main.tf): OpenTofu now creates `SX_GITHUB_APP_ID` and `SX_GITHUB_APP_KEY` in Secret Manager under `/sertius/production/generated`. The job reads them from there. Before, they were expected by hand under `/sertius/production`. Any hand-made copies there are no longer used.\n- Job guard: the job is only made when production, `rvvb_job` and both credentials are present. If `rvvb_job` is on but the id or key is missing, the deploy prints a GitHub `::error` and does not fail, so rollbacks are never blocked. The job is then not made, or is removed. Watch for that error line.\n- State bucket (ops/hosting.py bootstrap): bucket ACL is set to private, and old object versions expire after 30 days. The state now holds the release app's key and database passwords. If the storage provider refuses the lifecycle rule, a log line says so and the deploy continues, so old versions would be kept. Check the log after the first run.\n- Risk: the private key is stored in the OpenTofu state. The private bucket and the 30-day expiry limit exposure. Older state versions from before the change still hold no key, but versions written in the next 30 days will until they expire.\n- Follow-up: confirm `RELEASE_APP_ID` and `RELEASE_APP_KEY` are set in GitHub, then check after the first production deploy that the job exists and its first run commits to main.\n- Tests (ops/test_hosting.py) cover production-only credentials, the workflow expression, and the non-fatal error. Docs (HOSTING.md, CLAUDE.md) updated.",
   "customer": null,
   "model": "claude-sonnet-5-5"
  }
