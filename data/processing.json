@@ -48,10 +48,6 @@
   },
   "recent": [
    {
-    "at": "2026-12-09T01:01:13+00:00",
-    "by": {}
-   },
-   {
     "at": "2026-12-09T01:15:29+00:00",
     "by": {}
    },
@@ -193,6 +189,10 @@
    {
     "at": "2026-12-10T00:48:03+00:00",
     "by": {}
+   },
+   {
+    "at": "2026-12-10T01:06:54+00:00",
+    "by": {}
    }
   ],
   "api": {
@@ -206,15 +206,15 @@
   "rulings_to_rescreen": 0
  },
  "writer": {
-  "this_run": 2,
+  "this_run": 0,
   "found_not_relevant_on_reading": 0,
   "failed": 0,
   "waiting": 2,
   "api": {
-   "calls": 2,
-   "input_tokens": 6618,
-   "output_tokens": 5427,
-   "usd": 0.0675
+   "calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usd": 0.0
   },
   "updated": "2026-12-10"
  },
