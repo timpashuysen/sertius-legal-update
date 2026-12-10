@@ -1,21 +1,28 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "ad595f3979d01d5abaf3f6323998a911486b8a05",
- "short": "ad595f3",
- "built_at": "2026-12-10T18:54:25Z",
- "passed": false,
+ "sha": "cb12e6f57a6f144794d3c56f3d1484b38a58ce3c",
+ "short": "cb12e6f",
+ "built_at": "2026-12-10T19:13:12Z",
+ "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
   "security": "passed",
-  "review": "failed"
+  "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48621102597",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48624777222",
  "base": "4a9e1c53675bb9563b8645e43a72e539e1f59b92",
  "merge_base": "4a9e1c53675bb9563b8645e43a72e539e1f59b92",
  "commits": [
+  {
+   "sha": "f43079204acdb845d286f0477cdfead59f139638",
+   "short": "f430792",
+   "message": "Spending page for staff: cost per platform per month and this month so far",
+   "author": "Claude",
+   "date": "2026-12-10T18:40:56Z"
+  },
   {
    "sha": "3297b49a80b3729681b07a59af1e114e08adfff6",
    "short": "3297b49",
@@ -221,6 +228,10 @@
    "status": "M"
   },
   {
+   "path": "ops/SPENDING.md",
+   "status": "A"
+  },
+  {
    "path": "ops/health.py",
    "status": "M"
   },
@@ -301,6 +312,14 @@
    "status": "A"
   },
   {
+   "path": "server/billing.json",
+   "status": "A"
+  },
+  {
+   "path": "server/billing.py",
+   "status": "A"
+  },
+  {
    "path": "server/config.py",
    "status": "A"
   },
@@ -329,11 +348,23 @@
    "status": "A"
   },
   {
+   "path": "server/spending.py",
+   "status": "A"
+  },
+  {
    "path": "server/static/admin.html",
    "status": "A"
   },
   {
    "path": "server/static/admin.js",
+   "status": "A"
+  },
+  {
+   "path": "server/static/spending.html",
+   "status": "A"
+  },
+  {
+   "path": "server/static/spending.js",
    "status": "A"
   },
   {
@@ -353,6 +384,10 @@
    "status": "A"
   },
   {
+   "path": "server/test_spending.py",
+   "status": "A"
+  },
+  {
    "path": "server/texts.py",
    "status": "A"
   },
@@ -363,21 +398,66 @@
   {
    "path": "site/test_site.py",
    "status": "M"
+  },
+  {
+   "path": "site/test_spending.py",
+   "status": "A"
   }
  ],
  "review": {
-  "verdict": "not_run",
-  "summary": "The automatic review could not run: no JSON in reply",
-  "findings": [],
+  "verdict": "concerns",
+  "summary": "This change adds sign-in, user management, a spending page, automatic software updates and hosting on Scaleway. Nothing visible in the diff would break the current site or pipeline, or lose data. A few security trade-offs need a deliberate decision before the hosting key and the billing keys are put in place. Large parts of the server code (sign-in, admin, privacy) were cut from the diff, so I could not review them.",
+  "findings": [
+   {
+    "severity": "medium",
+    "file": ".github/workflows/hosting.yml",
+    "text": "The comments say dev/staging code never runs on a machine holding the Scaleway key. In fact, ops/hosting.py runs `docker build` with the stage's own Dockerfile and then starts that image for a smoke test, on the same runner and job that holds SCW_SECRET_KEY. Minor dependency updates are auto-merged into dev, so third-party code reaches that runner without human review. Docker isolation limits the damage, but the guarantee is overstated. Building and smoke-testing in a separate job without the `scaleway` environment, then pushing the image, would make the claim true."
+   },
+   {
+    "severity": "medium",
+    "file": "infra/scaleway/main.tf",
+    "text": "The single app account `sx_app` is a database instance admin, used by both the web server and the collection. `db_public_cidrs` defaults to 0.0.0.0/0. Today `db_public` is off for all environments. Once it is switched on, admin credentials are reachable from the whole internet, protected only by the password. Consider a non-admin role for the running server and narrowing the CIDRs before enabling the public endpoint."
+   },
+   {
+    "severity": "medium",
+    "file": "ops/SPENDING.md",
+    "text": "The spending page needs an Anthropic Admin key (which can manage the whole organisation) as an environment variable of the public-facing production web server. Any server compromise, or any bug that leaks environment variables, would expose organisation-wide admin rights and the ability to create API keys. Weigh whether the estimate from costs.json is enough, or read billing from a separate job instead."
+   },
+   {
+    "severity": "low",
+    "file": ".github/workflows/maintenance.yml",
+    "text": "Trivy runs from the mutable tag `aquasec/trivy:0.77.0` with the Docker socket mounted. It runs in a job whose token has contents, pull-requests and actions write. Pin the image by digest, as was done for setup-opentofu."
+   },
+   {
+    "severity": "low",
+    "file": "ops/health.py",
+    "text": "key_lines uses `k[\"renew\"]` directly. A single entry in ops/keys.json without `renew` that comes within its warning window would raise a KeyError and stop the whole operations check. In k_many, `names` is passed as a per-language dict; check that tr() substitutes per language rather than printing the dict."
+   },
+   {
+    "severity": "low",
+    "file": ".github/workflows/hosting.yml",
+    "text": "Every collection run commits data, so the commit changes almost every time. skip-if-live therefore rarely skips, and production is rebuilt, pushed and re-applied every few hours. This costs no Claude money, but it means frequent production applies and long Actions runs. Check that this frequency is intended."
+   },
+   {
+    "severity": "low",
+    "file": ".github/workflows/promote.yml",
+    "text": "The promote and rollback jobs now run entirely inside the `scaleway` environment, so every step (release review, Claude calls, Playwright) has the Scaleway key available in the job. Only the deploy steps need it; a separate deploy job would narrow the exposure."
+   },
+   {
+    "severity": "low",
+    "file": "server/",
+    "text": "auth.py, admin.py, roles.py, privacy.py, emergency.py and the admin/spending JavaScript were cut from the diff and were not reviewed. Before promotion, have them reviewed for authorization gaps and HTML escaping. Note that the emergency procedure assumes shell access on the host, which a Scaleway serverless container does not normally give."
+   }
+  ],
   "model": "claude-opus-5-5",
-  "at": "2026-12-10T18:54:08Z"
+  "at": "2026-12-10T19:13:00Z"
  },
  "notes": {
-  "technical": "- **Hosting (infra/scaleway, ops/hosting.py, hosting.yml, scaleway-deploy action):** dev, staging and production on Scaleway Paris are defined as OpenTofu code, each with its own container, private database and secrets. Deploys run after the dev/staging checks, after each collection run, and from promote.yml and rollback.yml. A failed Scaleway check rolls back Scaleway only. Nothing happens until the Scaleway key is in the GitHub environment `scaleway` (main only); every step says so and does nothing. It has not run against a real account, so expect first-apply surprises. The setup-opentofu action is pinned to a commit.\n- **Web server (server/):** sign-in with Microsoft, Google and Apple, five roles (superuser, admin, sertius, customer, site), user and customer admin page, emergency sign-in links, and personal data export, erasure and retention. It is not hosted yet. python-multipart is raised to 0.0.34 to clear three high CVEs. Follow-up: keep two superusers and read server/EMERGENCY.md.\n- **Database (db/schema.sql):** `person.role` changes from external/internal/legal to the five new roles. The migration drops the old constraint and rewrites existing roles: legal becomes sertius with `legal_reviewer=true`, and external becomes customer or site depending on whether a site is set. Adds `person_identity`, `auth_session`, `login_event`, `admin_event` and `emergency_link` (all with row-level security), a daily `privacy_cleanup()`, and `profile` and `personalised` columns. Check the migration on a copy of production data first.\n- **Claude route (pipeline/llm.py, workflows):** `LLM_ROUTE` selects `anthropic` (default) or `bedrock-eu` (EU processing, about 10% dearer). The owner chose bedrock-eu, but nothing changes until the variable is set. Bedrock also needs the AWS access key and secret and optionally `BEDROCK_REGION`. There is no automatic fallback between routes. `python pipeline/llm.py` proves a route.\n- **Software maintenance (ops/maintenance.py, maintenance.yml, dependabot.yml, codeql.yml, pr-checks.yml):** a twice-daily vulnerability, version, end-of-support and image check writes `data/maintenance.json`. Dependabot proposals go to dev, and minor and patch updates whose checks pass are merged there automatically. Major updates and base-image changes wait for a person. PR checks run tests and a vulnerability gate, and CodeQL scans on push and weekly. The maintenance workflow pushes straight to main, and merging workflow-file updates needs the release app. Package versions now live only in `pipeline/requirements.txt`.\n- **Operations (ops/keys.json, health.py, ops.html, monitor.yml):** the operations page now tracks keys and passwords with expiry dates, and an update signal feeds it. monitor.yml also runs when keys.json changes.\n- **Site (index.html, site/app.js):** only http(s) links are rendered as links, and apostrophes are escaped in output. The status page now loads the maintenance data. This is hardening with no change to the layout.\n- **Housekeeping:** `.gitignore` now excludes `.env` and `*.p8`, and has a duplicated `__pycache__/` line that does no harm. A test stub in test_release no longer leaks into the other server tests.",
+  "technical": "- Hosting: new `infra/scaleway/` (OpenTofu) and `ops/hosting.py` define dev, staging and production on Scaleway Paris, each with its own container, private database and secrets. `hosting.yml` deploys after the dev/staging checks and after each collection run; `promote.yml` and `rollback.yml` also deploy production. Nothing deploys until the Scaleway key is in the GitHub environment `scaleway` (main only). Without it every step just says so. Follow-up: account in Sertius' name, key, DNS under sertius.be. The setup-opentofu action is pinned to a commit.\n- Server: new `server/` web app with sign-in (Microsoft, Google, Apple), five roles (rights only in `roles.py`), user and customer management at `/admin`, emergency sign-in links, and personal data export, erasure and retention. `python-multipart` is pinned at 0.0.34 because 0.0.20 had three high CVEs. Not hosted yet. Keep two superusers (`server/EMERGENCY.md`).\n- Database: `db/schema.sql` changes person roles from external/internal/legal to superuser/admin/sertius/customer/site and adds `legal_reviewer`, profiles, `personalised`, and the tables person_identity, auth_session, login_event, admin_event and emergency_link. The migration converts old rows. Risk: run it on staging first and check existing person rows. Daily cleanup keeps sign-in records for 12 months and ended sessions for 90 days.\n- Pipeline: `pipeline/llm.py` can reach Claude through Amazon Bedrock EU profiles, selected by variable `LLM_ROUTE` (`anthropic` is the default, `bedrock-eu` is the owner's choice). Needs the AWS secrets and optional `BEDROCK_REGION`. There is no automatic fallback between routes. Package versions now live in `pipeline/requirements.txt`, which every workflow installs from.\n- Spending page: `/staff/spending/` (superuser and admin) shows cost per platform per month and the month so far, billed or estimated (`server/spending.py`, `billing.py`). Read-only billing keys belong only in production's secret store.\n- Operations page: `ops/keys.json` lists keys and passwords with expiry dates, and `health.py` reports on them; `monitor.yml` now also runs when that file changes.\n- Software maintenance: `maintenance.yml` runs twice a day (vulnerabilities, versions, end of support, server image scan) and writes `data/maintenance.json` for the status page. Dependabot proposals go to dev, and minor/patch updates are merged automatically when checks pass. Majors and base images wait for a person. Also new: `pr-checks.yml` (tests required on pull requests, Node 24), `codeql.yml` code scanning, and a vulnerability gate (`ops/maintenance.py --gate`).\n- Site: `index.html` now escapes single quotes and shows only http(s) links, otherwise `#`. `site/app.js` and the new `site/test_spending.py` cover the spending view. A test auth stub no longer leaks into the other server tests.",
   "customer": {
-   "en": "- The status page now also shows the state of the software behind the site: security checks and updates.\n- Links to sources that are not proper web addresses are no longer clickable, which makes browsing the site safer.\n- Sertius staff: the operations page now lists keys and passwords with their expiry dates.",
-   "nl": "- De statuspagina toont nu ook de toestand van de software achter de site: beveiligingscontroles en updates.\n- Links naar bronnen die geen geldig webadres zijn, zijn niet meer klikbaar, zodat de site veiliger te gebruiken is.\n- Sertius-medewerkers: de operatiepagina toont nu sleutels en wachtwoorden met hun vervaldatum.",
-   "fr": "- La page d'état affiche désormais aussi l'état du logiciel qui fait tourner le site : contrôles de sécurité et mises à jour.\n- Les liens vers des sources qui ne sont pas de véritables adresses web ne sont plus cliquables, ce qui rend la navigation plus sûre.\n- Collaborateurs de Sertius : la page des opérations présente désormais les clés et mots de passe avec leur date d'expiration."
+   "en": "- The status page now also shows a software and security check: known vulnerabilities and outdated components, updated twice a day.\n- Links to official texts and rulings are now safer. Only normal web addresses are opened.\n- For Sertius staff: a spending page with cost per platform per month, and the operations page now shows keys and passwords with their expiry dates.\n- Coming soon: sign-in with Microsoft, Google or Apple, with different access for Sertius staff, customers and individual sites. It is not live yet.",
+   "nl": "- De statuspagina toont nu ook een controle van software en beveiliging: bekende kwetsbaarheden en verouderde onderdelen, twee keer per dag bijgewerkt.\n- Links naar officiële teksten en uitspraken zijn veiliger. Alleen gewone webadressen worden geopend.\n- Voor Sertius-medewerkers: een uitgavenpagina met de kosten per platform per maand, en de operationele pagina toont nu sleutels en wachtwoorden met hun vervaldatum.\n- Binnenkort: aanmelden met Microsoft, Google of Apple, met verschillende toegang voor Sertius-medewerkers, klanten en afzonderlijke sites. Nog niet actief.",
+   "fr": "- La page d'état affiche désormais aussi un contrôle des logiciels et de la sécurité : vulnérabilités connues et composants obsolètes, mis à jour deux fois par jour.\n- Les liens vers les textes officiels et les décisions sont plus sûrs. Seules les adresses web normales sont ouvertes.\n- Pour le personnel de Sertius : une page des dépenses avec le coût par plateforme et par mois, et la page des opérations affiche maintenant les clés et mots de passe avec leur date d'expiration.\n- Bientôt : connexion avec Microsoft, Google ou Apple, avec des accès différents pour le personnel de Sertius, les clients et chaque site. Pas encore actif."
   },
   "model": "claude-sonnet-5-5"
  }
