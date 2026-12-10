@@ -1,21 +1,553 @@
 {
  "stage": "staging",
  "next": "production",
- "sha": "b9bcd67daea272b0f88dd5f6b0306cac2b191a33",
- "short": "b9bcd67",
- "built_at": "2026-12-10T19:50:38Z",
+ "sha": "2502477f58b761c434d81cbb82c8b410b32c2b1b",
+ "short": "2502477",
+ "built_at": "2026-12-10T19:57:23Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed"
+  "security": "passed",
+  "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48632044639",
- "base": "b9bcd67daea272b0f88dd5f6b0306cac2b191a33",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48633411736",
+ "base": "9dc0fa8d118f19d612099ece098ac7f3288b46eb",
  "merge_base": "b9bcd67daea272b0f88dd5f6b0306cac2b191a33",
- "commits": [],
- "files": [],
- "review": null,
- "notes": null
+ "commits": [
+  {
+   "sha": "963707e910aeb775befcd68d2fdb84ebcaebf908",
+   "short": "963707e",
+   "message": "Backups: one snapshot for counts and dump, no password on the command line (#25)",
+   "author": "timpashuysen",
+   "date": "2026-12-10T20:46:06+01:00"
+  },
+  {
+   "sha": "41f1a0f3dd8ce1b0b156e33eae023008f814e423",
+   "short": "41f1a0f",
+   "message": "Ops page: ship ops.html/ops.js in the server image, one footer loader, current workflow names",
+   "author": "Claude",
+   "date": "2026-12-10T19:40:50Z"
+  },
+  {
+   "sha": "500574567243764ff32e6fd36582435186f35e13",
+   "short": "5005745",
+   "message": "Spending page: staff footer with the pages this person may open (#22)",
+   "author": "timpashuysen",
+   "date": "2026-12-10T20:32:20+01:00"
+  },
+  {
+   "sha": "572a6b99bc1c27196c64135b554ced0e1602ae7d",
+   "short": "572a6b9",
+   "message": "Operations page on the app server: /staff/ops/ops.js and health.json",
+   "author": "Claude",
+   "date": "2026-12-10T19:27:39Z"
+  },
+  {
+   "sha": "849170d825dd604fd68c6510308bfe5323dfb8bf",
+   "short": "849170d",
+   "message": "Footer links to staff pages, shown only to those who may open them",
+   "author": "Claude",
+   "date": "2026-12-10T19:25:37Z"
+  },
+  {
+   "sha": "1c1ba5b5cb612292cd45b120b67105e88a3fb3cb",
+   "short": "1c1ba5b",
+   "message": "Hosting docs: two-job deploy, database accounts, closed public endpoint",
+   "author": "Claude",
+   "date": "2026-12-10T19:23:54Z"
+  },
+  {
+   "sha": "0134950eae2aadb51016b998748544d8f1e95f3e",
+   "short": "0134950",
+   "message": "Hosting: build without the key, least-privilege database accounts, closed DB endpoint by default",
+   "author": "t",
+   "date": "2026-12-10T19:21:56Z"
+  },
+  {
+   "sha": "f3f481cd8c57e281e2862308e8aecf8a61ceb2e1",
+   "short": "f3f481c",
+   "message": "Server image: include the release page and its script (served at /staff/release/)",
+   "author": "Claude",
+   "date": "2026-12-10T19:17:52Z"
+  },
+  {
+   "sha": "5469886b7b0e9cf4ad32559d481244235928fd3a",
+   "short": "5469886",
+   "message": "Sertius' nine-dot symbol as page icon on every page",
+   "author": "Claude",
+   "date": "2026-12-10T19:17:23Z"
+  },
+  {
+   "sha": "12aac9e7a0d1cafe4064e869258d5ca90370f380",
+   "short": "12aac9e",
+   "message": "Spending page: no Anthropic Admin key on the web server",
+   "author": "Claude",
+   "date": "2026-12-10T19:17:06Z"
+  },
+  {
+   "sha": "83f47b97307446024efbb0f6b3943a63ed462e63",
+   "short": "83f47b9",
+   "message": "Keys light: no crash on a key without renewal steps or name",
+   "author": "Claude",
+   "date": "2026-12-10T19:16:05Z"
+  },
+  {
+   "sha": "f43079204acdb845d286f0477cdfead59f139638",
+   "short": "f430792",
+   "message": "Spending page for staff: cost per platform per month and this month so far",
+   "author": "Claude",
+   "date": "2026-12-10T18:40:56Z"
+  },
+  {
+   "sha": "3297b49a80b3729681b07a59af1e114e08adfff6",
+   "short": "3297b49",
+   "message": "Operations page: keys and passwords with expiry dates",
+   "author": "Claude",
+   "date": "2026-12-10T18:39:36Z"
+  },
+  {
+   "sha": "68180897744ebab6c79c9a23e892a84c2c587af2",
+   "short": "6818089",
+   "message": "Server: python-multipart 0.0.34 (security gate: three high CVEs in 0.0.20)",
+   "author": "Claude",
+   "date": "2026-12-10T18:16:33Z"
+  },
+  {
+   "sha": "35b782e787adb01ee2bc28b135e7320a54e0c426",
+   "short": "35b782e",
+   "message": "Hosting: pin setup-opentofu to a commit, log only counts of secrets (code scanning)",
+   "author": "Claude",
+   "date": "2026-12-10T18:15:57Z"
+  },
+  {
+   "sha": "6f5359b70555afe442af981c80faac586ca83b6a",
+   "short": "6f5359b",
+   "message": "Hosting: match the released Scaleway provider (2.94.1): public database endpoint is a load_balancer block",
+   "author": "Claude",
+   "date": "2026-12-10T18:15:30Z"
+  },
+  {
+   "sha": "160ebdce81b9ddf9b4ade6248859c1a3e2cb287f",
+   "short": "160ebdc",
+   "message": "Merge dev; keep test_release's auth stub from leaking into the other server tests",
+   "author": "Claude",
+   "date": "2026-12-10T18:14:16Z"
+  },
+  {
+   "sha": "03f0e5f588bc414897a4f9c1efc396f020bb3d82",
+   "short": "03f0e5f",
+   "message": "Hosting: keep the Scaleway key away from dev and staging code, Scaleway-only rollback, private database",
+   "author": "Claude",
+   "date": "2026-12-10T18:11:01Z"
+  },
+  {
+   "sha": "c8a37d97c852dfd24b79eb57e3e35037837a305d",
+   "short": "c8a37d9",
+   "message": "Hosting on Scaleway Paris: dev, staging and production as code, deploys wired into the release flow",
+   "author": "Claude",
+   "date": "2026-12-10T18:03:47Z"
+  },
+  {
+   "sha": "7062256eb7c4d1c9df98451cd1067a51ff0d1951",
+   "short": "7062256",
+   "message": "Claude through Amazon Bedrock EU profiles, switchable by LLM_ROUTE",
+   "author": "Claude",
+   "date": "2026-12-10T17:52:35Z"
+  },
+  {
+   "sha": "be5ec27a9e0a4e495df472b8c41efb685469e410",
+   "short": "be5ec27",
+   "message": "Leave staging.yml to the staging work (it carries the same edits)",
+   "author": "Claude",
+   "date": "2026-12-10T17:16:02Z"
+  },
+  {
+   "sha": "fc930dbb083b71986b8b9c315295eb8d1ef75b20",
+   "short": "fc930db",
+   "message": "Review fixes: require the tests before merging, stage installs its own versions, Node 24, ops signal",
+   "author": "Claude",
+   "date": "2026-12-10T17:10:30Z"
+  },
+  {
+   "sha": "a632b81e357477d874720f3deebbad93b25649b4",
+   "short": "a632b81",
+   "message": "Add software update and security checks",
+   "author": "Claude",
+   "date": "2026-12-10T17:07:20Z"
+  }
+ ],
+ "files": [
+  {
+   "path": ".github/actions/scaleway-deploy/action.yml",
+   "status": "A"
+  },
+  {
+   "path": ".github/dependabot.yml",
+   "status": "A"
+  },
+  {
+   "path": ".github/workflows/codeql.yml",
+   "status": "A"
+  },
+  {
+   "path": ".github/workflows/collect.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/hosting.yml",
+   "status": "A"
+  },
+  {
+   "path": ".github/workflows/maintenance.yml",
+   "status": "A"
+  },
+  {
+   "path": ".github/workflows/monitor.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/pr-checks.yml",
+   "status": "A"
+  },
+  {
+   "path": ".github/workflows/promote.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/rollback.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/staging.yml",
+   "status": "M"
+  },
+  {
+   "path": "CLAUDE.md",
+   "status": "M"
+  },
+  {
+   "path": "compliance.html",
+   "status": "M"
+  },
+  {
+   "path": "db/backup.py",
+   "status": "M"
+  },
+  {
+   "path": "db/test_db.py",
+   "status": "M"
+  },
+  {
+   "path": "index.html",
+   "status": "M"
+  },
+  {
+   "path": "infra/scaleway/environments.json",
+   "status": "A"
+  },
+  {
+   "path": "infra/scaleway/main.tf",
+   "status": "A"
+  },
+  {
+   "path": "infra/scaleway/outputs.tf",
+   "status": "A"
+  },
+  {
+   "path": "infra/scaleway/variables.tf",
+   "status": "A"
+  },
+  {
+   "path": "infra/scaleway/versions.tf",
+   "status": "A"
+  },
+  {
+   "path": "ops.html",
+   "status": "M"
+  },
+  {
+   "path": "ops.js",
+   "status": "A"
+  },
+  {
+   "path": "ops/HOSTING.md",
+   "status": "A"
+  },
+  {
+   "path": "ops/MAINTENANCE.md",
+   "status": "A"
+  },
+  {
+   "path": "ops/OPS.md",
+   "status": "M"
+  },
+  {
+   "path": "ops/RELEASE.md",
+   "status": "M"
+  },
+  {
+   "path": "ops/SPENDING.md",
+   "status": "A"
+  },
+  {
+   "path": "ops/health.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/hosting.py",
+   "status": "A"
+  },
+  {
+   "path": "ops/keys.json",
+   "status": "A"
+  },
+  {
+   "path": "ops/maintenance.py",
+   "status": "A"
+  },
+  {
+   "path": "ops/release.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/test_health.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/test_hosting.py",
+   "status": "A"
+  },
+  {
+   "path": "ops/test_maintenance.py",
+   "status": "A"
+  },
+  {
+   "path": "ops/test_release_ops.py",
+   "status": "M"
+  },
+  {
+   "path": "pipeline/assess.py",
+   "status": "M"
+  },
+  {
+   "path": "pipeline/llm.py",
+   "status": "M"
+  },
+  {
+   "path": "pipeline/requirements.txt",
+   "status": "A"
+  },
+  {
+   "path": "pipeline/test_llm.py",
+   "status": "A"
+  },
+  {
+   "path": "release.html",
+   "status": "M"
+  },
+  {
+   "path": "server/.env.example",
+   "status": "M"
+  },
+  {
+   "path": "server/Dockerfile",
+   "status": "M"
+  },
+  {
+   "path": "server/README.md",
+   "status": "M"
+  },
+  {
+   "path": "server/app.py",
+   "status": "M"
+  },
+  {
+   "path": "server/auth.py",
+   "status": "M"
+  },
+  {
+   "path": "server/billing.json",
+   "status": "A"
+  },
+  {
+   "path": "server/billing.py",
+   "status": "A"
+  },
+  {
+   "path": "server/init_db.py",
+   "status": "A"
+  },
+  {
+   "path": "server/ops.py",
+   "status": "A"
+  },
+  {
+   "path": "server/release.py",
+   "status": "M"
+  },
+  {
+   "path": "server/requirements.txt",
+   "status": "M"
+  },
+  {
+   "path": "server/roles.py",
+   "status": "M"
+  },
+  {
+   "path": "server/spending.py",
+   "status": "A"
+  },
+  {
+   "path": "server/static/admin.html",
+   "status": "M"
+  },
+  {
+   "path": "server/static/admin.js",
+   "status": "M"
+  },
+  {
+   "path": "server/static/icon.html",
+   "status": "A"
+  },
+  {
+   "path": "server/static/spending.html",
+   "status": "A"
+  },
+  {
+   "path": "server/static/spending.js",
+   "status": "A"
+  },
+  {
+   "path": "server/static/stafflinks.js",
+   "status": "A"
+  },
+  {
+   "path": "server/test_admin.py",
+   "status": "M"
+  },
+  {
+   "path": "server/test_ops.py",
+   "status": "A"
+  },
+  {
+   "path": "server/test_release.py",
+   "status": "M"
+  },
+  {
+   "path": "server/test_server.py",
+   "status": "M"
+  },
+  {
+   "path": "server/test_spending.py",
+   "status": "A"
+  },
+  {
+   "path": "server/texts.py",
+   "status": "M"
+  },
+  {
+   "path": "site/app.js",
+   "status": "M"
+  },
+  {
+   "path": "site/build.py",
+   "status": "M"
+  },
+  {
+   "path": "site/head.html",
+   "status": "M"
+  },
+  {
+   "path": "site/icon.py",
+   "status": "A"
+  },
+  {
+   "path": "site/icons/sertius-16.png",
+   "status": "A"
+  },
+  {
+   "path": "site/icons/sertius-180.png",
+   "status": "A"
+  },
+  {
+   "path": "site/icons/sertius-32.png",
+   "status": "A"
+  },
+  {
+   "path": "site/test_icon.py",
+   "status": "A"
+  },
+  {
+   "path": "site/test_ops.py",
+   "status": "M"
+  },
+  {
+   "path": "site/test_site.py",
+   "status": "M"
+  },
+  {
+   "path": "site/test_spending.py",
+   "status": "A"
+  }
+ ],
+ "review": {
+  "verdict": "concerns",
+  "summary": "Reviewed in 2 parts. Part 1: This release adds Scaleway hosting, the EU route for Claude, automatic software checks, an operations page and a spending page on the app server, and a site icon. I found no security hole or data-loss risk in this part. However, the hosting build will fail every time because the image is built from a trimmed copy that leaves out four files the Dockerfile needs, so the new hosting runs and the Scaleway step of every promotion or rollback will show as failed until this is fixed. Part 2: This part adds staff footer links, the spending and operations page tests, the Sertius page icon and a 'software and security' line on the public status page. Access is still enforced by the server and the new links are built safely, and all new texts exist in English, Dutch and French. Only minor points were found, none of which should stop promotion.",
+  "findings": [
+   {
+    "severity": "high",
+    "file": "ops/hosting.py",
+    "text": "build_context() copies only index.html and compliance.html (SITE_FILES), plus server/, flags/, data/ and db/schema.sql. server/Dockerfile now also does `COPY ... release.html release.js ops.html ops.js ./`, so `docker build` in the trimmed context fails. The build job runs whether or not the Scaleway key exists (after every collection run, after the stage checks, and from the scaleway job in promote.yml and rollback.yml), so all of these runs will fail. Promotions and rollbacks will then look failed even when the release itself succeeded. Add these files to SITE_FILES, and add a test that the context contains every COPY source in the Dockerfile."
+   },
+   {
+    "severity": "medium",
+    "file": "pipeline/requirements.txt",
+    "text": "Every pipeline workflow (collect, promote, rollback) now installs pypdf 7.3.1 instead of 5.1.0, a two-major-version jump, and psycopg 3.3 instead of 3.2. PDF text extraction can change between majors, which can shift what the assessment and writing steps see. VERSION is unchanged, so old and new extraction will be mixed silently. Check extraction on a sample of Staatsblad and ruling PDFs before promoting."
+   },
+   {
+    "severity": "low",
+    "file": "ops/maintenance.py",
+    "text": "Minor and patch updates of GitHub Actions are merged into dev automatically using the release app token, which can change workflow files. Actions are referenced by tag, not commit SHA, so a compromised upstream tag would be merged and then run by the dev-branch workflows (for example codeql.yml on push) without a person looking. Consider keeping github_actions updates for human approval, or pinning actions to SHAs."
+   },
+   {
+    "severity": "low",
+    "file": "infra/scaleway/main.tf",
+    "text": "The table-owner credentials (SX_SCHEMA_DATABASE_URL) are given to every container. They are only removed by the Dockerfile's CMD (`env -u`). Dev and staging images are built from those branches' own Dockerfile, so a change there could keep owner rights in the running web server. The damage is limited to that environment's own database, but the separation is a convention, not something the infrastructure enforces."
+   },
+   {
+    "severity": "low",
+    "file": ".github/workflows/hosting.yml",
+    "text": "data/status.json and similar files change on every collection run, so the content fingerprint almost always differs and skip-if-live rarely skips. Once the key exists, production will be rebuilt, pushed and re-applied after nearly every collection run, every couple of hours. This costs Actions minutes, causes registry churn and adds OpenTofu applies. That is acceptable, but it is not the 'only when changed' behaviour the docs suggest."
+   },
+   {
+    "severity": "low",
+    "file": "site/app.js",
+    "text": "softwareLine() puts the maintenance summary text (from data/maintenance.json, built from vulnerability-scanner output) into the page HTML via prow(). If prow() does not escape it, a package or advisory name with HTML characters would be inserted as markup on the public status page. Worth confirming that maintenance.py or prow() escapes this text."
+   },
+   {
+    "severity": "low",
+    "file": "server/test_spending.py",
+    "text": "Routes.setUpClass reloads server.spending against a stub server.auth. tearDownClass restores server.auth but leaves server.spending bound to the stub. Any test module that runs later in the same process and builds the app would see fake permissions. This is the same leak that was just fixed in test_release.py, and today it is only harmless because this file runs last alphabetically."
+   },
+   {
+    "severity": "low",
+    "file": "site/app.js",
+    "text": "The main site has its own copy of the staff-links loader instead of using server/static/stafflinks.js, despite the 'one footer loader' commit. The two copies can drift apart; for example, the app.js copy does not mark the current page. This is not a security issue, because the server still refuses pages to people without the right."
+   }
+  ],
+  "parts": 2,
+  "model": "claude-opus-5-5",
+  "at": "2026-12-10T19:57:13Z"
+ },
+ "notes": {
+  "technical": "- Hosting: new Scaleway Paris setup as code (infra/scaleway, ops/hosting.py, hosting.yml, scaleway-deploy action) for dev, staging, production. Build job has no secrets; deploy job (environment `scaleway`, main only) pushes image, applies, health-checks and rolls back. Does nothing until SCW_ACCESS_KEY, SCW_SECRET_KEY and SCW_PROJECT_ID are set. Database private by default, least-privilege DB accounts. Follow-up: Scaleway account, key and DNS under sertius.be.\n- Pipeline: pipeline/llm.py can call Claude via Amazon Bedrock EU profiles, switched by LLM_ROUTE (default anthropic). Needs AWS keys and optional BEDROCK_REGION; no automatic fallback. Workflows pass the new variables. Pipeline installs now come from pipeline/requirements.txt.\n- Maintenance: new twice-daily check (ops/maintenance.py, maintenance.yml) for vulnerabilities, outdated packages, image OS packages and CodeQL findings; writes data/maintenance.json. Dependabot targets dev; minor/patch updates auto-merge into dev when checks pass. New pr-checks.yml runs tests plus a vulnerability gate on every PR. Risk: auto-merge into dev, so watch for noisy merges.\n- Server: python-multipart bumped to 0.0.34 (three high CVEs in 0.0.20). Image now includes ops, release and spending pages. Auth and roles changed for staff footer links.\n- Spending page /staff/spending/ (superuser, admin): cost per platform per month and month to date (server/billing.py, spending.py). Uses read-only billing keys held only in production's secret store; Anthropic Admin key no longer on the web server.\n- Operations page: now served from the app server (/staff/ops/ops.js, health.json); ops/keys.json lists keys and passwords with expiry dates, and the key check no longer crashes on a key with no renewal steps or name. Monitor workflow names updated.\n- Backups: db/backup.py now takes counts and dump in one snapshot and passes the password via PGPASSWORD, not the command line. test_db skips the migration test when the role cannot create databases.\n- Site: Sertius nine-dot icon on every page (site/icon.py, embedded PNGs); footer staff links shown only to people allowed to open them.",
+  "customer": {
+   "en": "- New Sertius icon on the browser tab of every page.\n- Staff now see links to the staff pages they are allowed to open in the footer.\n- New spending page for staff, showing cost per platform per month and the current month so far.\n- The operations page now shows keys and passwords with their expiry dates.\n- The status page can now show software update and security checks.",
+   "nl": "- Nieuw Sertius-pictogram op het browsertabblad van elke pagina.\n- Medewerkers zien in de voettekst links naar de personeelspagina's die ze mogen openen.\n- Nieuwe uitgavenpagina voor medewerkers, met de kosten per platform per maand en de lopende maand tot nu toe.\n- De operationele pagina toont nu sleutels en wachtwoorden met hun vervaldatum.\n- De statuspagina kan nu controles op software-updates en beveiliging tonen.",
+   "fr": "- Nouvelle icône Sertius sur l'onglet du navigateur de chaque page.\n- Les collaborateurs voient dans le pied de page les liens vers les pages du personnel qu'ils peuvent ouvrir.\n- Nouvelle page des dépenses pour le personnel, avec le coût par plateforme et par mois, ainsi que le mois en cours à ce jour.\n- La page des opérations affiche désormais les clés et mots de passe avec leur date d'expiration.\n- La page de statut peut désormais afficher les contrôles des mises à jour logicielles et de la sécurité."
+  },
+  "model": "claude-sonnet-5-5"
+ }
 }
