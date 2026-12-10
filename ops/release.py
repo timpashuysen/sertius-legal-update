@@ -21,6 +21,29 @@ BELOW = {"main": ["staging", "dev"], "staging": ["dev"]}
 NOT_CODE = ("data", "dev", "staging", RELEASES)
 PATHSPEC = ["--", "."] + [":(exclude)%s" % p for p in NOT_CODE]
 NOTES_MODEL = "claude-sonnet-5-5"
+# Opus 5.5 and Sonnet 5.5 always think, and thinking counts against max_tokens: a small max_tokens left
+# the first real reviews with an empty or cut-off reply. Structured outputs make the reply one valid object.
+NOTES_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["technical", "customer_visible", "customer"],
+                "properties": {"technical": {"type": "string"}, "customer_visible": {"type": "boolean"},
+                               "customer": {"type": "object", "additionalProperties": False, "required": ["en", "nl", "fr"],
+                                            "properties": {"en": {"type": "string"}, "nl": {"type": "string"}, "fr": {"type": "string"}}}}}
+REVIEW_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["verdict", "summary", "findings"],
+                 "properties": {"verdict": {"type": "string", "enum": ["pass", "concerns", "block"]},
+                                "summary": {"type": "string"},
+                                "findings": {"type": "array", "items": {
+                                    "type": "object", "additionalProperties": False, "required": ["severity", "file", "text"],
+                                    "properties": {"severity": {"type": "string", "enum": ["high", "medium", "low"]},
+                                                   "file": {"type": "string"}, "text": {"type": "string"}}}}}}
+
+
+def ask_json(llm, cap, model, system, user, schema, effort):
+    c = llm.Client(cap_usd=cap)
+    c.timeout = 600
+    text = c.ask(model, system, user, max_tokens=16000,
+                 output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema}})
+    if getattr(c, "last_stop", None) not in (None, "end_turn"):
+        raise RuntimeError("the reply stopped early (%s)" % c.last_stop)
+    return json.loads(text)
 
 
 class Stop(Exception):
@@ -94,14 +117,13 @@ def areas(paths):
 
 NOTES_SYSTEM = """You write release notes for the Sertius Legal Update, a digest of Belgian and EU environmental \
 legal changes for an environmental consultancy and its customers. You get the commits and the code diff of one \
-release. Answer with one JSON object and nothing else:
-{"technical": "...", "customer": {"en": "...", "nl": "...", "fr": "..."}}
+release. Fill in the JSON object you are asked for.
 technical: for the people who run the system. Markdown bullets, at most 8, each naming what changed and where \
 (pipeline, site, database, workflows, server), and any risk or follow-up. Plain English, no marketing.
 customer: for customers and Sertius staff who read the site. Only what they can see or notice: new pages, \
 changed views, new sources, better coverage, fixes they would have hit. Short bullets in English, Dutch and \
-French with the same content. Never mention AI, models, prompts, code, branches or workflows. If nothing \
-changes for them, use null instead of the object."""
+French with the same content. Never mention AI, models, prompts, code, branches or workflows.
+customer_visible: false if nothing changes for them; then the customer texts may be empty."""
 
 
 def release_notes(rng, listed, kind="promote", restores=None):
@@ -115,7 +137,9 @@ def release_notes(rng, listed, kind="promote", restores=None):
         head = ("This release rolls production back to %s; the diff shows what is undone.\n\n" % restores) if kind == "rollback" else ""
         user = head + "Commits:\n" + "\n".join("- %s (%s)" % (c["message"], c["author"]) for c in listed) + \
             "\n\nDiff (may be cut):\n" + diff[:60000]
-        out = llm.json_block(llm.Client(cap_usd=1.0).ask(NOTES_MODEL, NOTES_SYSTEM, user, max_tokens=3000))
+        out = ask_json(llm, 1.0, NOTES_MODEL, NOTES_SYSTEM, user, NOTES_SCHEMA, "medium")
+        if not out.get("customer_visible"):
+            out["customer"] = None
         return clean_notes(out)
     except Exception as e:  # noqa: BLE001
         print("release notes not written: %s" % e, file=sys.stderr)
@@ -167,9 +191,8 @@ one-file site in three languages; PostgreSQL schema and loaders; a small Starlet
 The repository is public. Look for: security problems (secrets in code or logs, injection, unsafe HTML, \
 authorization gaps, unsafe workflow triggers or permissions, untrusted input reaching shell or SQL), bugs that \
 would break the pipeline or the site, data loss, cost blow-ups on the Claude API, and missing translations. \
-Ignore style. Answer with one JSON object and nothing else:
-{"verdict": "pass" | "concerns" | "block", "summary": "...", "findings": [{"severity": "high|medium|low", "file": "...", "text": "..."}]}
-block: only for a real security hole, likely data loss or a change that would break production.
+Ignore style. Fill in the JSON object you are asked for.
+verdict block: only for a real security hole, likely data loss or a change that would break production.
 concerns: worth a look but not blocking. pass: nothing of note.
 summary: two or three plain sentences for a non-programmer who decides whether to promote. findings: at most 8."""
 
@@ -184,7 +207,7 @@ def review(rng, listed):
         diff = git("diff", "--stat", rng, *PATHSPEC) + "\n\n" + git("diff", "-U4", rng, *PATHSPEC)
         user = "Commits:\n" + "\n".join("- %s (%s)" % (c["message"], c["author"]) for c in listed) + \
             "\n\nDiff (may be cut):\n" + diff[:150000]
-        out = llm.json_block(llm.Client(cap_usd=3.0).ask(REVIEW_MODEL, REVIEW_SYSTEM, user, max_tokens=4000))
+        out = ask_json(llm, 3.0, REVIEW_MODEL, REVIEW_SYSTEM, user, REVIEW_SCHEMA, "high")
         verdict = out.get("verdict") if out.get("verdict") in ("pass", "concerns", "block") else "concerns"
         findings = [{"severity": str(f.get("severity", "")), "file": str(f.get("file", "")), "text": str(f.get("text", ""))}
                     for f in (out.get("findings") or [])[:8] if isinstance(f, dict)]

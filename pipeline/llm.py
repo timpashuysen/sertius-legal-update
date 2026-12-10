@@ -20,6 +20,7 @@ class Client:
         self.key = key or os.environ.get("ANTHROPIC_API_KEY", "")
         self.cap, self.spent, self.calls, self.tokens = cap_usd, 0.0, 0, [0, 0]
         self.transport = transport or self._post
+        self.timeout = 180
 
     def available(self):
         return bool(self.key) or self.transport != self._post
@@ -30,7 +31,7 @@ class Client:
             **({"anthropic-workspace-id": os.environ["ANTHROPIC_WORKSPACE_ID"]} if os.environ.get("ANTHROPIC_WORKSPACE_ID") else {})})
         for attempt in range(4):
             try:
-                with urllib.request.urlopen(req, timeout=180) as r:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
                     return json.loads(r.read())
             except urllib.error.HTTPError as e:
                 if e.code in (429, 500, 502, 503, 529) and attempt < 3:
@@ -38,11 +39,17 @@ class Client:
                     continue
                 raise RuntimeError("API error %d: %s" % (e.code, e.read()[:900].decode("utf-8", "replace")))
 
-    def ask(self, model, system, user, max_tokens=2000):
+    def ask(self, model, system, user, max_tokens=2000, output_config=None):
+        """output_config: optional, e.g. {"effort": "high", "format": {"type": "json_schema", "schema": {...}}}
+        for a reply that is guaranteed to be one JSON object of that shape."""
         if self.spent >= self.cap:
             raise CapReached("spending cap of $%.2f reached" % self.cap)
-        out = self.transport({"model": model, "max_tokens": max_tokens, "system": system,
-                              "messages": [{"role": "user", "content": user}]})
+        payload = {"model": model, "max_tokens": max_tokens, "system": system,
+                   "messages": [{"role": "user", "content": user}]}
+        if output_config:
+            payload["output_config"] = output_config
+        out = self.transport(payload)
+        self.last_stop = out.get("stop_reason")
         u = out.get("usage", {})
         i, o = u.get("input_tokens", 0), u.get("output_tokens", 0)
         pi, po = PRICE.get(model, (2.0, 10.0))
