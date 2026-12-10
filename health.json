@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-10T20:45:23Z",
+ "checked_at": "2026-12-10T20:48:02Z",
  "overall": "red",
  "lights": [
   {
@@ -211,50 +211,42 @@
   },
   {
    "id": "release",
-   "light": "blue",
+   "light": "green",
    "title": {
     "en": "Releases",
     "nl": "Releases",
     "fr": "Mises en production"
    },
    "text": {
-    "en": "6 changes ready on staging, all checks passed.",
-    "nl": "6 wijzigingen klaar op staging, alle controles geslaagd.",
-    "fr": "6 changements prêt(s) sur staging, tous les contrôles réussis."
-   },
-   "action": {
-    "en": "Look at the preview and put it live on the release page when you agree.",
-    "nl": "Bekijk de voorvertoning en zet het live op de releasepagina als u akkoord gaat.",
-    "fr": "Regardez l'aperçu et mettez en ligne depuis la page des versions si vous êtes d'accord."
+    "en": "Production runs release 3, put live 10/12/26 21:45. Nothing is waiting.",
+    "nl": "Productie draait versie 3, live gezet 10/12/26 21:45. Er wacht niets.",
+    "fr": "La production tourne sur la version 3, mise en ligne 10/12/26 21:45. Rien n'attend."
    },
    "link": "https://timpashuysen.github.io/sertius-legal-update/release.html"
   },
   {
    "id": "updates",
-   "light": "red",
+   "light": "amber",
    "title": {
     "en": "Software updates and security",
     "nl": "Software-updates en beveiliging",
     "fr": "Mises à jour et sécurité"
    },
    "text": {
-    "en": "The server image has serious vulnerabilities with a fix available.",
-    "nl": "Het serverimage heeft ernstige kwetsbaarheden waarvoor een oplossing bestaat.",
-    "fr": "L'image du serveur présente des vulnérabilités graves pour lesquelles un correctif existe."
+    "en": "Routine maintenance is in progress.",
+    "nl": "Gewoon onderhoud is bezig.",
+    "fr": "Une maintenance de routine est en cours."
    },
    "action": {
-    "en": "Ask the developer to apply the update, then promote it on the release page.",
-    "nl": "Vraag de ontwikkelaar de update toe te passen en zet ze daarna door op de releasepagina.",
-    "fr": "Demandez au développeur d'appliquer la mise à jour, puis publiez-la sur la page des versions."
+    "en": "Nothing urgent: the developer takes it up in the normal course of work.",
+    "nl": "Niets dringends: de ontwikkelaar neemt het op in het gewone werk.",
+    "fr": "Rien d'urgent : le développeur s'en charge dans le cours normal du travail."
    },
    "facts": {
-    "vulnerable": 0,
-    "serious": 0,
-    "waiting": 1,
-    "merged": 0,
-    "runtimes_ending": 0
+    "waiting": 6,
+    "merged": 0
    },
-   "checked_at": "2026-12-10T20:14:12+00:00"
+   "checked_at": "2026-12-10T20:46:13+00:00"
   },
   {
    "id": "backups",
@@ -445,7 +437,6 @@
   }
  ],
  "alerts_open": [
-  "source staatsblad",
-  "updates"
+  "source staatsblad"
  ]
 }
