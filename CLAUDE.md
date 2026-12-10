@@ -34,10 +34,13 @@ Leftovers that are no longer used: `pipeline/DIGEST.md`, `pipeline/limits.json`,
 
 ## Staging and releases
 
-Code goes to the branch `staging` first, never straight to `main`. Every push to staging is checked
-against production data and previewed at `/staging/`; it reaches production only through the release page
-(`release.html`, later `/staff/release/` on the app server), which starts `promote.yml` or `rollback.yml`.
-Details: `ops/RELEASE.md`. `staging/` and `ops/releases.json` on main are written by those workflows only.
+Three stages: work branch → `dev` → `staging` → `main` (production). Code goes to `dev` first, never
+straight to `staging` or `main`. Every push to dev or staging is checked against production data, reviewed by
+Claude for security and correctness, and previewed at `/dev/` and `/staging/` (with a coloured banner). Code
+moves up only through the release page (`release.html`, later `/staff/release/` on the app server), which
+starts `promote.yml` or `rollback.yml`; after a production release a live check rolls back by itself if the
+site breaks. Details: `ops/RELEASE.md`. `dev/`, `staging/` and `ops/releases.json` on main are written by
+those workflows only. Changes to `.github/workflows/` can only be promoted once the release app is set up.
 
 ## Working on the site
 

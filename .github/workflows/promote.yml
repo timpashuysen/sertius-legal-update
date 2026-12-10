@@ -1,11 +1,15 @@
-name: Promote staging to production
-run-name: Promote ${{ inputs.sha }} (${{ inputs.by }})
+name: Promote dev to staging, or staging to production
+run-name: Promote ${{ inputs.from }} ${{ inputs.sha }} (${{ inputs.by }})
 # Started from the release page (release.html, or /staff/release/ on the app server). See ops/RELEASE.md.
 on:
   workflow_dispatch:
     inputs:
+      from:
+        description: "dev (to staging) or staging (to production)"
+        required: false
+        default: "staging"
       sha:
-        description: "The staging commit that was reviewed (full id)"
+        description: "The commit of that stage that was reviewed (full id)"
         required: true
       by:
         description: "Who asked for it"
@@ -48,6 +52,9 @@ jobs:
         shell: bash
         env:
           SHA: ${{ inputs.sha }}
+          FROM: ${{ inputs.from }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           BY: ${{ inputs.by }}
           NOTE: ${{ inputs.note }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -56,8 +63,9 @@ jobs:
           git config user.name "sertius-release"
           git config user.email "actions@users.noreply.github.com"
           flag=""; [ "$APP" = "true" ] && flag="--can-push-workflows"
-          python ops/release.py promote --sha "$SHA" --by "$BY" --note "$NOTE" $flag | tee /tmp/out.txt
+          python ops/release.py promote --from "$FROM" --sha "$SHA" --by "$BY" --note "$NOTE" $flag | tee /tmp/out.txt
           echo "$(tail -n 1 /tmp/out.txt)" >> "$GITHUB_OUTPUT"
+          echo "release=$(grep -oE '^release-[0-9]+' /tmp/out.txt | tail -n 1)" >> "$GITHUB_OUTPUT"
       # pushes with the built-in token start nothing, so start what a push would have started
       - name: Start the collection and the staging preview
         if: steps.app.outputs.token == ''
@@ -66,3 +74,39 @@ jobs:
         run: |
           case ",${{ steps.release.outputs.changed }}," in *,pipeline,*|*,database,*) gh workflow run collect.yml --ref main || true;; esac
           gh workflow run staging.yml --ref main || true
+      # Production only: does the live site serve this release and work? If not, go back by itself.
+      - name: Check the live site
+        id: live
+        if: inputs.from == 'staging' && steps.release.outputs.release != ''
+        continue-on-error: true
+        shell: bash
+        env:
+          REL: ${{ steps.release.outputs.release }}
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          git fetch -q origin main --tags
+          python ops/live_check.py --sha "$(git rev-parse "$REL^{commit}")" --site "$SITE" | tee /tmp/live.txt
+      - name: Record the live check, roll back by itself if it failed
+        if: inputs.from == 'staging' && steps.release.outputs.release != ''
+        shell: bash
+        env:
+          REL: ${{ steps.release.outputs.release }}
+          OUTCOME: ${{ steps.live.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          APP: ${{ steps.app.outputs.token != '' }}
+        run: |
+          detail="$(tail -n 1 /tmp/live.txt 2>/dev/null || echo 'The check did not run.')"
+          if [ "$OUTCOME" = "success" ]; then
+            python ops/release.py record-check --release "$REL" --status passed --detail "$detail"
+            exit 0
+          fi
+          python ops/release.py record-check --release "$REL" --status failed --detail "$detail"
+          prev="$(python ops/release.py previous --release "$REL" | tail -n 1)"
+          if [ -z "$prev" ]; then echo "::error::$detail There is no earlier release to go back to."; exit 1; fi
+          flag=""; [ "$APP" = "true" ] && flag="--can-push-workflows"
+          python ops/release.py rollback --release "$prev" --by "automatic check" --note "$detail" $flag
+          echo "::error::$detail Production was rolled back to $prev."
+          exit 1
