@@ -1,9 +1,9 @@
 {
  "stage": "staging",
  "next": "production",
- "sha": "2502477f58b761c434d81cbb82c8b410b32c2b1b",
- "short": "2502477",
- "built_at": "2026-12-10T20:00:12Z",
+ "sha": "f2187d19c0acdd1d2c710cb1f045f765df2e0eb7",
+ "short": "f2187d1",
+ "built_at": "2026-12-10T20:06:54Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
@@ -12,10 +12,17 @@
   "security": "passed",
   "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48634265408",
- "base": "36f1189d26ee7c8a30b9fd02ab1b95bd128d8b62",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48635252998",
+ "base": "d07ca3561e05b6bfd5f47665f527eb4e2931302d",
  "merge_base": "b9bcd67daea272b0f88dd5f6b0306cac2b191a33",
  "commits": [
+  {
+   "sha": "669f9c2dd88a6753b55309d6eb330a7f02425912",
+   "short": "669f9c2",
+   "message": "Hosting: the Scaleway image takes every top-level file the Dockerfile copies",
+   "author": "Claude",
+   "date": "2026-12-10T19:53:05Z"
+  },
   {
    "sha": "963707e910aeb775befcd68d2fdb84ebcaebf908",
    "short": "963707e",
@@ -494,59 +501,79 @@
  ],
  "review": {
   "verdict": "concerns",
-  "summary": "Reviewed in 2 parts. Part 1: This release adds Scaleway hosting, the EU route for Claude, automatic software checks, an operations page and a spending page on the app server, and a site icon. I found no security hole or data-loss risk in this part. However, the hosting build will fail every time because the image is built from a trimmed copy that leaves out four files the Dockerfile needs, so the new hosting runs and the Scaleway step of every promotion or rollback will show as failed until this is fixed. Part 2: This part adds staff footer links, the spending and operations page tests, the Sertius page icon and a 'software and security' line on the public status page. Access is still enforced by the server and the new links are built safely, and all new texts exist in English, Dutch and French. Only minor points were found, none of which should stop promotion.",
+  "summary": "Reviewed in 2 parts. Part 1: Part 1 adds Scaleway hosting, an EU route for Claude through Amazon Bedrock, automatic software and security checks, and staff-only operations and spending pages. The security design holds up: the deploy key stays in a separate main-only job, passwords are kept off command lines, and the staff pages check permissions on the server. Nothing here blocks promotion, but one large library upgrade should be confirmed against real collection runs first. Part 2: This part adds the staff spending page, staff-only footer links, the Sertius page icon and a software-and-security line on the public status page. Translations are complete in all three languages, and the new pages insert text safely. The one point to decide on is that the public status page now names unpatched vulnerable packages; the other notes are small and none blocks promotion.",
   "findings": [
-   {
-    "severity": "high",
-    "file": "ops/hosting.py",
-    "text": "build_context() copies only index.html and compliance.html (SITE_FILES), plus server/, flags/, data/ and db/schema.sql. server/Dockerfile now also does `COPY ... release.html release.js ops.html ops.js ./`, so `docker build` in the trimmed context fails. The build job runs whether or not the Scaleway key exists (after every collection run, after the stage checks, and from the scaleway job in promote.yml and rollback.yml), so all of these runs will fail. Promotions and rollbacks will then look failed even when the release itself succeeded. Add these files to SITE_FILES, and add a test that the context contains every COPY source in the Dockerfile."
-   },
    {
     "severity": "medium",
     "file": "pipeline/requirements.txt",
-    "text": "Every pipeline workflow (collect, promote, rollback) now installs pypdf 7.3.1 instead of 5.1.0, a two-major-version jump, and psycopg 3.3 instead of 3.2. PDF text extraction can change between majors, which can shift what the assessment and writing steps see. VERSION is unchanged, so old and new extraction will be mixed silently. Check extraction on a sample of Staatsblad and ruling PDFs before promoting."
+    "text": "pypdf jumps two major versions, from 5.1.0 to 7.3.1. collect.yml, promote.yml and rollback.yml now all install from this file. Major pypdf releases remove deprecated APIs, and the offline tests may not exercise real PDFs, so text extraction for rulings could break or change silently. Confirm a full collection run on staging before production."
+   },
+   {
+    "severity": "medium",
+    "file": "site/app.js",
+    "text": "The public status page now reads data/maintenance.json and shows its summary, for example \"1 serious known vulnerability (pypdf)\". That tells anyone which known, still-unpatched vulnerability the system has while it is open. GitHub keeps such alerts private even for public repositories. Consider showing only the light and a count on the public site, and keeping package names for the staff ops page."
    },
    {
     "severity": "low",
-    "file": "ops/maintenance.py",
-    "text": "Minor and patch updates of GitHub Actions are merged into dev automatically using the release app token, which can change workflow files. Actions are referenced by tag, not commit SHA, so a compromised upstream tag would be merged and then run by the dev-branch workflows (for example codeql.yml on push) without a person looking. Consider keeping github_actions updates for human approval, or pinning actions to SHAs."
+    "file": "pipeline/llm.py",
+    "text": "On the bedrock-eu route, _bedrock forwards the whole payload, including output_config (json_schema / effort), to Bedrock InvokeModel. If Bedrock does not accept these fields, the release review and notes will fail once LLM_ROUTE is switched. There is no fallback by design. Test with `python pipeline/llm.py` plus one structured call before switching."
    },
    {
     "severity": "low",
-    "file": "infra/scaleway/main.tf",
-    "text": "The table-owner credentials (SX_SCHEMA_DATABASE_URL) are given to every container. They are only removed by the Dockerfile's CMD (`env -u`). Dev and staging images are built from those branches' own Dockerfile, so a change there could keep owner rights in the running web server. The damage is limited to that environment's own database, but the separation is a convention, not something the infrastructure enforces."
+    "file": ".github/workflows/maintenance.yml",
+    "text": "The job checks out main with the default persisted contents:write token, can also use the release app token, then pip-installs every requirements file and runs docker build. Install-time code from a PyPI package could use that token. The versions are pinned, but consider persist-credentials: false and re-authenticating only in the publish step. The job also auto-merges Dependabot updates, including Actions updates via the release app, into dev."
    },
    {
     "severity": "low",
-    "file": ".github/workflows/hosting.yml",
-    "text": "data/status.json and similar files change on every collection run, so the content fingerprint almost always differs and skip-if-live rarely skips. Once the key exists, production will be rebuilt, pushed and re-applied after nearly every collection run, every couple of hours. This costs Actions minutes, causes registry churn and adds OpenTofu applies. That is acceptable, but it is not the 'only when changed' behaviour the docs suggest."
+    "file": ".github/workflows/codeql.yml",
+    "text": "paths-ignore excludes index.html, which holds the public site's main inline JavaScript (rendering of fetched data). That code is therefore never scanned."
+   },
+   {
+    "severity": "low",
+    "file": "ops/hosting.py",
+    "text": "build_context refuses symlinks under server/, flags/ and data/, but not for the top-level site files or db/schema.sql. shutil.copy2 follows links, so a symlink on dev or staging could pull runner files into the image. The build job holds no secrets, so the impact is small."
+   },
+   {
+    "severity": "low",
+    "file": "server/Dockerfile",
+    "text": "server.init_db runs the full schema plus grants and 'create policy' on every container start. Production can scale to 5 instances, and concurrent starts may race on DDL or policy creation, failing a start and triggering the automatic go-back."
+   },
+   {
+    "severity": "low",
+    "file": "ops/keys.json",
+    "text": "The Scaleway deploy key is listed as in use, with expiry 2027-12-10, although HOSTING.md and CLAUDE.md say the key does not exist yet. The keys light will show green for a key that is not there; mark it status: planned until it is created."
    },
    {
     "severity": "low",
     "file": "site/app.js",
-    "text": "softwareLine() puts the maintenance summary text (from data/maintenance.json, built from vulnerability-scanner output) into the page HTML via prow(). If prow() does not escape it, a package or advisory name with HTML characters would be inserted as markup on the public status page. Worth confirming that maintenance.py or prow() escapes this text."
+    "text": "softwareLine passes the summary text from maintenance.json into prow(), which builds HTML by string concatenation. If prow does not escape, any markup that reaches that summary (for example from an advisory title) would be rendered on the public page. The text is produced by our own script, so the risk is small, but escaping it would be safer."
+   },
+   {
+    "severity": "low",
+    "file": "site/app.js",
+    "text": "staffLinks() runs from chrome(), which runs on every render. The app server therefore gets a new /api/me/links request on every route or language change. This is harmless but wasteful; fetching once and keeping the result would do."
    },
    {
     "severity": "low",
     "file": "server/test_spending.py",
-    "text": "Routes.setUpClass reloads server.spending against a stub server.auth. tearDownClass restores server.auth but leaves server.spending bound to the stub. Any test module that runs later in the same process and builds the app would see fake permissions. This is the same leak that was just fixed in test_release.py, and today it is only harmless because this file runs last alphabetically."
+    "text": "Routes.setUpClass reloads server.spending in place with a stub server.auth. tearDownClass puts server.auth back but leaves server.spending bound to the stub. This is the same kind of leak this release fixes in test_release.py. It is harmless now only because test_spending runs last in alphabetical order; a test module added later in the same run would see fake auth on the spending routes."
    },
    {
     "severity": "low",
-    "file": "site/app.js",
-    "text": "The main site has its own copy of the staff-links loader instead of using server/static/stafflinks.js, despite the 'one footer loader' commit. The two copies can drift apart; for example, the app.js copy does not mark the current page. This is not a security issue, because the server still refuses pages to people without the right."
+    "file": "server/static/spending.js",
+    "text": "draw() reads p.months[cur] for every platform, including ones that are not connected or failed. It also calls monthName(months[0]), which breaks if months is empty. If billing.py ever sends a platform without a months object, or an empty months list, the whole page fails to render instead of showing a dash."
    }
   ],
   "parts": 2,
   "model": "claude-opus-5-5",
-  "at": "2026-12-10T19:57:13Z"
+  "at": "2026-12-10T20:06:41Z"
  },
  "notes": {
-  "technical": "- Hosting: new Scaleway Paris setup as code (infra/scaleway, ops/hosting.py, hosting.yml, scaleway-deploy action) for dev, staging, production. Build job has no secrets; deploy job (environment `scaleway`, main only) pushes image, applies, health-checks and rolls back. Does nothing until SCW_ACCESS_KEY, SCW_SECRET_KEY and SCW_PROJECT_ID are set. Database private by default, least-privilege DB accounts. Follow-up: Scaleway account, key and DNS under sertius.be.\n- Pipeline: pipeline/llm.py can call Claude via Amazon Bedrock EU profiles, switched by LLM_ROUTE (default anthropic). Needs AWS keys and optional BEDROCK_REGION; no automatic fallback. Workflows pass the new variables. Pipeline installs now come from pipeline/requirements.txt.\n- Maintenance: new twice-daily check (ops/maintenance.py, maintenance.yml) for vulnerabilities, outdated packages, image OS packages and CodeQL findings; writes data/maintenance.json. Dependabot targets dev; minor/patch updates auto-merge into dev when checks pass. New pr-checks.yml runs tests plus a vulnerability gate on every PR. Risk: auto-merge into dev, so watch for noisy merges.\n- Server: python-multipart bumped to 0.0.34 (three high CVEs in 0.0.20). Image now includes ops, release and spending pages. Auth and roles changed for staff footer links.\n- Spending page /staff/spending/ (superuser, admin): cost per platform per month and month to date (server/billing.py, spending.py). Uses read-only billing keys held only in production's secret store; Anthropic Admin key no longer on the web server.\n- Operations page: now served from the app server (/staff/ops/ops.js, health.json); ops/keys.json lists keys and passwords with expiry dates, and the key check no longer crashes on a key with no renewal steps or name. Monitor workflow names updated.\n- Backups: db/backup.py now takes counts and dump in one snapshot and passes the password via PGPASSWORD, not the command line. test_db skips the migration test when the role cannot create databases.\n- Site: Sertius nine-dot icon on every page (site/icon.py, embedded PNGs); footer staff links shown only to people allowed to open them.",
+  "technical": "- Hosting: new `infra/scaleway/` (OpenTofu), `ops/hosting.py`, `hosting.yml` and the `scaleway-deploy` action put dev, staging and production on Scaleway Paris. Two jobs per environment: build has no secrets, deploy (environment `scaleway`, main only) pushes the image, applies, health-checks and rolls back on failure. Deploys do nothing until the Scaleway key is in GitHub. Follow-up: add the account, key and DNS; the first real apply is untested; the DB endpoint is closed by default.\n- Pipeline: Claude calls can go through Amazon Bedrock EU via `LLM_ROUTE` (`anthropic` stays the default). Needs `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and optionally `BEDROCK_REGION`. No automatic fallback between routes. Passed to collect, promote, rollback and staging. Follow-up: set the secrets, then run `python pipeline/llm.py` to prove the route.\n- Maintenance: new `maintenance.yml` (twice daily) plus `ops/maintenance.py`, Dependabot to dev, CodeQL, and `pr-checks.yml` (tests and a vulnerability gate on every PR). Minor and patch updates that pass their checks are merged into dev automatically. Writes `data/maintenance.json` to main. Risk: auto-merge into dev; major updates and base images wait for a person.\n- Dependencies: `pipeline/requirements.txt` is now the single version list for all workflows. `python-multipart` goes to 0.0.34 on the server (three high CVEs in 0.0.20).\n- Server: new staff pages `/staff/spending/` (`server/spending.py`, `billing.py`, billing.json), `/staff/ops/` (ops.js, health.json) and the release page `/staff/release/`, all included in the server image. Spending uses read-only billing keys held only in production's secret store; the Anthropic Admin key is not on the web server. `init_db.py` added for least-privilege database accounts. Follow-up: provide the billing keys.\n- Backups: `db/backup.py` takes one snapshot for counts and dump and passes the password via PGPASSWORD instead of the command line. `db/test_db.py` skips the migration test when the role cannot create databases.\n- Operations: `ops/health.py` and the new `ops/keys.json` show keys and passwords with expiry dates; a key with no renewal steps or name no longer crashes it. Monitor workflow names updated to the new workflow names.\n- Site: Sertius nine-dot icon embedded in every page head via `site/icon.py`; staff footer links via `stafflinks.js`. Docs added: HOSTING.md, MAINTENANCE.md, SPENDING.md; CLAUDE.md and OPS.md updated.",
   "customer": {
-   "en": "- New Sertius icon on the browser tab of every page.\n- Staff now see links to the staff pages they are allowed to open in the footer.\n- New spending page for staff, showing cost per platform per month and the current month so far.\n- The operations page now shows keys and passwords with their expiry dates.\n- The status page can now show software update and security checks.",
-   "nl": "- Nieuw Sertius-pictogram op het browsertabblad van elke pagina.\n- Medewerkers zien in de voettekst links naar de personeelspagina's die ze mogen openen.\n- Nieuwe uitgavenpagina voor medewerkers, met de kosten per platform per maand en de lopende maand tot nu toe.\n- De operationele pagina toont nu sleutels en wachtwoorden met hun vervaldatum.\n- De statuspagina kan nu controles op software-updates en beveiliging tonen.",
-   "fr": "- Nouvelle icône Sertius sur l'onglet du navigateur de chaque page.\n- Les collaborateurs voient dans le pied de page les liens vers les pages du personnel qu'ils peuvent ouvrir.\n- Nouvelle page des dépenses pour le personnel, avec le coût par plateforme et par mois, ainsi que le mois en cours à ce jour.\n- La page des opérations affiche désormais les clés et mots de passe avec leur date d'expiration.\n- La page de statut peut désormais afficher les contrôles des mises à jour logicielles et de la sécurité."
+   "en": "- The Sertius nine-dot symbol now appears as the page icon in your browser tab on every page.\n- Staff see a new footer with links to the staff pages they are allowed to open; other users see nothing new.\n- New staff page showing the cost per platform per month and the month so far (administrators only).\n- The operations page for staff now also shows keys and passwords with their expiry dates.\n- The status page now also shows the results of the regular software and security checks.",
+   "nl": "- Het negenpuntensymbool van Sertius verschijnt nu als pagina-icoon in het browsertabblad op elke pagina.\n- Medewerkers zien een nieuwe voettekst met links naar de medewerkerspagina's die ze mogen openen; andere gebruikers zien niets nieuws.\n- Nieuwe pagina voor medewerkers met de kosten per platform per maand en de lopende maand (enkel voor beheerders).\n- De operatiepagina voor medewerkers toont nu ook sleutels en wachtwoorden met hun vervaldatum.\n- De statuspagina toont nu ook de resultaten van de regelmatige software- en beveiligingscontroles.",
+   "fr": "- Le symbole à neuf points de Sertius apparaît désormais comme icône de page dans l'onglet du navigateur, sur chaque page.\n- Le personnel voit un nouveau pied de page avec des liens vers les pages internes auxquelles il a accès; les autres utilisateurs ne voient rien de nouveau.\n- Nouvelle page pour le personnel avec le coût par plateforme et par mois, ainsi que le mois en cours (réservée aux administrateurs).\n- La page d'exploitation du personnel affiche aussi les clés et mots de passe avec leur date d'expiration.\n- La page de statut montre désormais aussi les résultats des contrôles réguliers des logiciels et de la sécurité."
   },
   "model": "claude-sonnet-5-5"
  }
