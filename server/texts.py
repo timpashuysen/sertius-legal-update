@@ -12,7 +12,7 @@ T = {
         "apple": "With Apple, choose “Share My Email”, otherwise we cannot recognise you.",
         "privacy": "We receive your name and e-mail address from the provider you choose, nothing else.",
         "none": "Sign-in is not available yet.",
-        "staging": "Staging environment: for testing, not the published version.",
+        "staging": "Test environment: for testing, not the published version.",
         "signout": "Sign out",
         "errors": {
             "not_invited": "This account has no access yet. Ask your contact at Sertius to add {email}.",
