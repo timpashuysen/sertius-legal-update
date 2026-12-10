@@ -24,6 +24,7 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 | `pipeline/test_*.py` | Offline tests, run first in every workflow run |
 | `db/` | PostgreSQL schema, loader, export, checks. See `db/README.md` |
 | `site/` | Source of `index.html`. See below |
+| `server/` | Web server for staging and production: sign-in (Microsoft, Google, Apple), roles, user and customer management. See `server/README.md` |
 | `compliance.html` | The compliance log page. Hand-written, reads `data/compliance/*.csv` |
 | `data/` | Everything the pipeline produces. Committed by the workflow, never by hand |
 | `.github/workflows/collect.yml` | The whole pipeline in order, then commits `data/` |
@@ -59,6 +60,10 @@ python -m unittest discover -s pipeline -p "test_*.py"
 - Changing `VERSION` in `assess.py` re-assesses all ~9,000 publications. Changing `RULING_VERSION` re-reads every ruling that passed (about 20 dollars last time). Rulings stay off the site until re-read, so the site never mixes two ways of selecting.
 - Spending caps per run: assessment 6 dollars, writing 6, grouping 1. Models: `claude-haiku-5-5` for titles and the first reading of rulings, `claude-sonnet-5-5` for the second reading, writing and grouping.
 - Secrets: `ANTHROPIC_API_KEY` (repository secret; it has never been in a chat and must not be), variable `ANTHROPIC_WORKSPACE_ID`, optional secret `DATABASE_URL`.
+
+## Sign-in and roles
+
+`server/` is the web server meant for staging and production (not yet hosted). Sertius employees sign in with Microsoft from Sertius' tenant and are added as role `sertius`; admin and superuser are given in the platform. Customers and site users sign in with Microsoft, Google or Apple, only after an admin added their address. Roles: superuser (deploys), admin (users, customers), sertius (reads all, edits customer content), customer (whole organisation), site (one site). Rights live only in `server/roles.py`. Tests: `python -m unittest server.test_server`, plus `server.test_admin` with `SX_TEST_DATABASE_URL`.
 
 ## Database
 
