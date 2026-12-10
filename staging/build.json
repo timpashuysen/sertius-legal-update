@@ -1,21 +1,179 @@
 {
  "stage": "staging",
  "next": "production",
- "sha": "5ead603b888adc964be3f5f67971013ffbe72ec8",
- "short": "5ead603",
- "built_at": "2026-12-10T22:12:44Z",
+ "sha": "367d21ffedc1087ac313cffa25149c92d5562800",
+ "short": "367d21f",
+ "built_at": "2026-12-10T22:21:40Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed"
+  "security": "passed",
+  "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48659349468",
- "base": "5ead603b888adc964be3f5f67971013ffbe72ec8",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48660848129",
+ "base": "9625f9e3dd53836d91bce49c323930b1983b8bef",
  "merge_base": "5ead603b888adc964be3f5f67971013ffbe72ec8",
- "commits": [],
- "files": [],
- "review": null,
- "notes": null
+ "commits": [
+  {
+   "sha": "d57229cce918fc77917dca69e014eede8985c458",
+   "short": "d57229c",
+   "message": "Update actions/setup-python from 5 to 7 (replaces Dependabot PR 29, which conflicted)",
+   "author": "Claude",
+   "date": "2026-12-10T22:05:50Z"
+  },
+  {
+   "sha": "642ab7cfbda7e483a43959b7300d66350a1d647c",
+   "short": "642ab7c",
+   "message": "Merge major updates of GitHub's own actions into dev once tests pass (Tim, 10 Dec)",
+   "author": "Claude",
+   "date": "2026-12-10T21:59:45Z"
+  },
+  {
+   "sha": "2d65498900db1fdf64e3e5a382e84c2c9b272682",
+   "short": "2d65498",
+   "message": "Update: Bump actions/create-github-app-token from 1 to 3 (#33)",
+   "author": "dependabot[bot]",
+   "date": "2026-12-10T21:59:04Z"
+  },
+  {
+   "sha": "3d27b5f50776bdb53d4f949fb85829198f5b2bc6",
+   "short": "3d27b5f",
+   "message": "Update: Bump actions/download-artifact from 4 to 8 (#31)",
+   "author": "dependabot[bot]",
+   "date": "2026-12-10T21:58:58Z"
+  },
+  {
+   "sha": "0cefcce044d05b53e78121e6457879d903fddde0",
+   "short": "0cefcce",
+   "message": "Update: Bump actions/setup-node from 4 to 7 (#34)",
+   "author": "dependabot[bot]",
+   "date": "2026-12-10T21:58:50Z"
+  },
+  {
+   "sha": "cfda5de9987aa732d26a419e07b351fd71a2bfcd",
+   "short": "cfda5de",
+   "message": "Update: Bump actions/checkout from 4 to 7 (#32)",
+   "author": "dependabot[bot]",
+   "date": "2026-12-10T21:58:39Z"
+  },
+  {
+   "sha": "d0bef4051044ce584ee1b74586b15e6c4daa3f24",
+   "short": "d0bef40",
+   "message": "Hosting: production name legalupdate.sertius.be (waits for the CNAME); neutral test banner (#42)",
+   "author": "timpashuysen",
+   "date": "2026-12-10T22:52:09+01:00"
+  }
+ ],
+ "files": [
+  {
+   "path": ".github/workflows/add-source.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/backup.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/codeql.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/collect.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/hosting.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/maintenance.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/monitor.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/pr-checks.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/promote.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/rollback.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/staging.yml",
+   "status": "M"
+  },
+  {
+   "path": "infra/scaleway/environments.json",
+   "status": "M"
+  },
+  {
+   "path": "ops/MAINTENANCE.md",
+   "status": "M"
+  },
+  {
+   "path": "ops/maintenance.py",
+   "status": "M"
+  },
+  {
+   "path": "ops/test_maintenance.py",
+   "status": "M"
+  },
+  {
+   "path": "server/texts.py",
+   "status": "M"
+  }
+ ],
+ "review": {
+  "verdict": "concerns",
+  "summary": "This release mostly updates GitHub's own building blocks used by the automated jobs, sets the future production web address, and changes a test banner. It also changes the rules so that future major updates of GitHub's own building blocks are merged into dev without a person. Nothing here is a security hole, but the deploy step could fail silently after the artifact-download update, so check that one deployment really happens on dev or staging before promoting.",
+  "findings": [
+   {
+    "severity": "medium",
+    "file": ".github/workflows/hosting.yml",
+    "text": "actions/download-artifact jumps four major versions (v4 to v8). Later majors changed how downloads by ID and their paths behave. The image download has continue-on-error: true and a missing image is treated as 'the build stood down'. If the new version handles the cross-run download or its path differently, deploys would quietly stop without any red run. Confirm one real deploy to dev or staging loads and pushes the image before promoting."
+   },
+   {
+    "severity": "medium",
+    "file": "ops/maintenance.py",
+    "text": "Policy change: major updates of actions/* and github/* are now merged into dev with no person involved. The documented reason ('their breaking changes concern self-hosted runners and proxies') is not always true. Recent majors of checkout (credential storage) and download-artifact (output paths) changed behaviour on hosted runners. Combined with silent-failure steps such as the artifact download above, a breaking change could reach staging unnoticed. Promotion to production still needs a person, which limits the risk."
+   },
+   {
+    "severity": "low",
+    "file": ".github/workflows/promote.yml",
+    "text": "actions/create-github-app-token goes from v1 to v3 but still uses the app-id / private-key inputs. Check these input names are still accepted in v3. If the token step fails, promote, rollback and maintenance fail. If an empty token is passed, they fall back to github.token and releases that change workflows are refused."
+   },
+   {
+    "severity": "low",
+    "file": "ops/maintenance.py",
+    "text": "own_action() trusts the pull request title. Its regex handles the mixed-owner case correctly: in 'actions/x and evil/y from', only evil/y is captured and the result is False. Make sure handle_updates only considers pull requests authored by dependabot[bot], so an edited or hand-made title cannot get a non-GitHub action auto-merged."
+   },
+   {
+    "severity": "low",
+    "file": "server/texts.py",
+    "text": "Only the English banner text was made neutral ('Test environment'). The commit describes a neutral test banner, so check that the Dutch and French versions of the 'staging' text were changed to match. Otherwise the three languages disagree."
+   },
+   {
+    "severity": "low",
+    "file": "infra/scaleway/environments.json",
+    "text": "Production hostname set to legalupdate.sertius.be with dns_ready false. This is harmless as long as ops/hosting.py does not try to attach the custom domain before the CNAME exists. Remember to flip dns_ready once Telenet has the CNAME."
+   }
+  ],
+  "parts": 1,
+  "model": "claude-opus-5-5",
+  "at": "2026-12-10T22:21:36Z"
+ },
+ "notes": {
+  "technical": "- Workflows: all GitHub Actions bumped to new majors across every workflow file (checkout 4→7, setup-python 5→7, setup-node 4→7, download-artifact 4→8, create-github-app-token 1→3). Risk: untested on real runs beyond PR checks; watch the first collect, backup, staging and promote runs after merge.\n- ops/maintenance.py: new own_action() check. Major updates of GitHub's own actions (actions/..., github/...) are now auto-merged into dev once checks pass, same as minor updates (Tim's decision, 10 Dec). Other majors still wait for a person. Tests added in ops/test_maintenance.py; ops/MAINTENANCE.md updated.\n- Follow-up: merging workflow-file updates still needs the release app (RELEASE_APP_ID / RELEASE_APP_KEY); without it they wait.\n- Hosting: infra/scaleway/environments.json sets the production hostname to legalupdate.sertius.be. dns_ready stays false, so nothing is switched on until the CNAME exists. Follow-up: create the CNAME, then set dns_ready to true.\n- Site: the staging banner text in server/texts.py now says \"Test environment\" instead of \"Staging environment\" (English only in this diff; check that nl/fr banners are consistent).",
+  "customer": null,
+  "model": "claude-sonnet-5-5"
+ }
 }
