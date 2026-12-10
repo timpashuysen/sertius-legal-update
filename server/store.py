@@ -4,6 +4,7 @@ PgStore is the real one (tables in db/schema.sql). MemoryStore has the same beha
 for local work without a database.
 """
 import itertools
+import json
 import threading
 from datetime import datetime, timezone
 
@@ -98,6 +99,16 @@ class PgStore:
     def end_session(self, token_hash):
         self._run("update auth_session set ended_at = now() where token_hash = %s and ended_at is null", (token_hash,))
 
+    def use_emergency_link(self, token_hash):
+        """Spend a one-time emergency link. Returns the person id, or None."""
+        row = self._one("update emergency_link set used_at = now() where token_hash = %s and used_at is null "
+                        "and expires_at > now() returning person_id, reason", (token_hash,))
+        return row
+
+    def emergency_event(self, person_id, reason):
+        self._run("insert into admin_event (person_id, action, target, detail) values (%s, 'emergency.sign_in', %s, %s)",
+                  (person_id, f"person:{person_id}", json.dumps({"reason": reason})))
+
     def log(self, provider, outcome, person_id=None, email=None, detail="", ip=None):
         self._run(
             "insert into login_event (provider, outcome, person_id, email, detail, ip) values (%s, %s, %s, %s, %s, %s)",
@@ -170,6 +181,12 @@ class MemoryStore:
     def end_session(self, token_hash):
         if token_hash in self.sessions:
             self.sessions[token_hash]["ended_at"] = now()
+
+    def use_emergency_link(self, token_hash):
+        return None
+
+    def emergency_event(self, person_id, reason):
+        pass
 
     def log(self, provider, outcome, person_id=None, email=None, detail="", ip=None):
         self.events.append({"provider": provider, "outcome": outcome, "person_id": person_id,

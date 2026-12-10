@@ -301,9 +301,13 @@ class Auth:
             return HTMLResponse(html, headers={"Cache-Control": "no-store"})
         if not self.same_origin(request):
             raise HTTPException(403, "cross-site request refused")
+        person = await self.current(request)
         token = request.cookies.get(self.session_cookie)
         if token and 20 <= len(token) <= 100:
             await run_in_threadpool(self.store.end_session, self._hash(token))
+        if person:
+            await run_in_threadpool(self.store.log, person["provider"], "signed_out", person["id"], person["email"],
+                                    "", self._ip(request))
         resp = RedirectResponse("/auth/login?signed_out=1", status_code=303)
         self._clear_cookie(resp, self.session_cookie)
         return resp
@@ -330,8 +334,38 @@ class Auth:
         await run_in_threadpool(self.store.log, "dev", "ok", person["id"], email, "development sign-in", self._ip(request))
         return await self.start_session(request, person, "dev", staff, str(form.get("next", "/")))
 
+    async def emergency(self, request):
+        """A one-time link made on the host (server/EMERGENCY.md) for a superuser when normal sign-in is out.
+        GET only shows a button, so a mail scanner that opens the link does not spend it."""
+        token = request.path_params["token"]
+        if not (20 <= len(token) <= 100):
+            raise HTTPException(404)
+        if request.method == "GET":
+            return HTMLResponse(PAGE_EMERGENCY, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+        if not self.same_origin(request):
+            raise HTTPException(403, "cross-site request refused")
+        row = await run_in_threadpool(self.store.use_emergency_link, self._hash(token))
+        ip = self._ip(request)
+        if not row:
+            await run_in_threadpool(self.store.log, "emergency", "failed", None, None, "unknown, used or expired link", ip)
+            raise HTTPException(404, "this link is unknown, used or expired")
+        person_id, reason = row
+        person = await run_in_threadpool(self.store.person_by_id, person_id)
+        if not person or person["role"] != "superuser" or person.get("sign_in_revoked_at"):
+            await run_in_threadpool(self.store.log, "emergency", "revoked", person_id, None, "not an active superuser", ip)
+            raise HTTPException(403, "only an active superuser can use an emergency link")
+        await run_in_threadpool(self.store.log, "emergency", "ok", person_id, person["email"], reason, ip)
+        await run_in_threadpool(self.store.emergency_event, person_id, reason)
+        token_new = secrets.token_urlsafe(32)
+        await run_in_threadpool(self.store.create_session, self._hash(token_new), person_id, "emergency", True,
+                                now() + timedelta(hours=1), request.headers.get("user-agent"))
+        resp = RedirectResponse("/staff/", status_code=303)
+        self._set_cookie(resp, self.session_cookie, token_new, 3600)
+        return resp
+
     def routes(self):
         return [
+            Route("/auth/emergency/{token}", self.emergency, methods=["GET", "POST"]),
             Route("/auth/login", self.login),
             Route("/auth/start/{provider}", self.start),
             Route("/auth/callback/{provider}", self.callback, methods=["GET", "POST"]),
@@ -408,6 +442,12 @@ PAGE_LOGOUT = """<!DOCTYPE html>
 <meta name="robots" content="noindex, nofollow"><title>{title}</title><style>""" + STYLE.replace("{", "{{").replace("}", "}}") + """</style></head>
 <body><header><div class="in"><b>Sertius</b><span>Legal Update</span></div></header>
 <main><div class="card"><h1>{title}</h1><form method="post" action="/auth/logout"><button type="submit">{button}</button></form></div></main></body></html>"""
+
+PAGE_EMERGENCY = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Emergency sign-in</title><style>""" + STYLE + """</style></head>
+<body><header><div class="in"><b>Sertius</b><span>Legal Update</span></div></header><main><div class="card">
+<h1>Emergency sign-in</h1><p>This link works once and gives one hour of superuser access. It is recorded.</p>
+<form method="post"><button type="submit">Sign in</button></form></div></main></body></html>"""
 
 PAGE_DEV = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Development sign-in</title></head>
 <body style="font-family:sans-serif;max-width:420px;margin:60px auto"><h1>Development sign-in</h1>

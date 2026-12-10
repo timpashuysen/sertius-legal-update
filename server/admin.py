@@ -17,7 +17,7 @@ from starlette.exceptions import HTTPException
 from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Route
 
-from . import roles
+from . import privacy, roles
 from .auth import require_permission, require_person
 
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -383,6 +383,66 @@ class Admin:
             left join person p on p.id = e.person_id order by e.at desc limit 200""")
         return JSONResponse(_jsonable(rows))
 
+    # ------------------------------------------------------------------ personal data
+    def _target_for(self, actor, pid):
+        target = self.q("select id, role, email::text as email from person where id = %s", (pid,), one=True)
+        if not target:
+            raise HTTPException(404, "no such person")
+        if not roles.can_manage_person(actor, target):
+            raise HTTPException(403, "you may not handle this person's data")
+        return target
+
+    async def export_person(self, request):
+        actor = await require_permission(request, "manage_users")
+        pid = int(request.path_params["id"])
+
+        def run():
+            self._target_for(actor, pid)
+            data = privacy.export_person(self.store.pool, pid)
+            with self.store.pool.connection() as con:
+                self.log(con, actor, "person.export", f"person:{pid}", {})
+            return data
+        data = await run_in_threadpool(run)
+        return JSONResponse(data, headers={"Cache-Control": "no-store",
+                                           "Content-Disposition": f'attachment; filename="person-{pid}.json"'})
+
+    async def erase_person(self, request):
+        actor = await require_permission(request, "manage_users")
+        pid = int(request.path_params["id"])
+        d = await _body(request)
+
+        def run():
+            target = self._target_for(actor, pid)
+            if str(d.get("confirm_email", "")).strip().lower() != target["email"].lower():
+                _bad("confirm_email must repeat the person's e-mail address")
+            with self.store.pool.connection() as con, con.transaction():
+                if target["role"] == "superuser":
+                    con.execute("select id from person where role = 'superuser' for update")
+                    n = con.execute("select count(*) from person where role = 'superuser' and sign_in_revoked_at is null "
+                                    "and id <> %s", (pid,)).fetchone()[0]
+                    if n == 0:
+                        raise HTTPException(409, "this is the last superuser")
+                privacy.erase_person(con, pid)
+                self.log(con, actor, "person.erase", f"person:{pid}", {})
+            return {"erased": pid}
+        return JSONResponse(await run_in_threadpool(run))
+
+    async def access_health(self, request):
+        await require_permission(request, "read_all_customers")
+        return JSONResponse(await run_in_threadpool(privacy.access_health, self.store.pool),
+                            headers={"Cache-Control": "no-store"})
+
+    async def my_export(self, request):
+        person = await require_person(request)
+
+        def run():
+            data = privacy.export_person(self.store.pool, person["id"])
+            with self.store.pool.connection() as con:
+                self.log(con, person, "person.export", f"person:{person['id']}", {"by": "self"})
+            return data
+        return JSONResponse(await run_in_threadpool(run), headers={
+            "Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="my-data.json"'})
+
     # ------------------------------------------------------------------ a person's own profile
     async def my_profile(self, request):
         person = await require_person(request)
@@ -433,6 +493,10 @@ class Admin:
             Route("/staff/api/organisations/{id:int}/sites", self.create_site, methods=["POST"]),
             Route("/staff/api/sites/{id:int}", self.update_site, methods=["PATCH"]),
             Route("/staff/api/events", self.events, methods=["GET"]),
+            Route("/staff/api/people/{id:int}/export", self.export_person, methods=["GET"]),
+            Route("/staff/api/people/{id:int}/erase", self.erase_person, methods=["POST"]),
+            Route("/staff/api/access-health", self.access_health, methods=["GET"]),
+            Route("/api/me/export", self.my_export, methods=["GET"]),
             Route("/api/me/profile", self.my_profile, methods=["GET"]),
         ]
 

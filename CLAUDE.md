@@ -63,7 +63,7 @@ python -m unittest discover -s pipeline -p "test_*.py"
 
 ## Sign-in and roles
 
-`server/` is the web server meant for staging and production (not yet hosted). Sertius employees sign in with Microsoft from Sertius' tenant and are added as role `sertius`; admin and superuser are given in the platform. Customers and site users sign in with Microsoft, Google or Apple, only after an admin added their address. Roles: superuser (deploys), admin (users, customers), sertius (reads all, edits customer content), customer (whole organisation), site (one site). Rights live only in `server/roles.py`. Tests: `python -m unittest server.test_server`, plus `server.test_admin` with `SX_TEST_DATABASE_URL`.
+`server/` is the web server meant for staging and production (not yet hosted). Sertius employees sign in with Microsoft from Sertius' tenant and are added as role `sertius`; admin and superuser are given in the platform. Customers and site users sign in with Microsoft, Google or Apple, only after an admin added their address. Roles: superuser (deploys), admin (users, customers), sertius (reads all, edits customer content), customer (whole organisation), site (one site). Rights live only in `server/roles.py`. Keep two superusers; the emergency procedure is `server/EMERGENCY.md`. Personal data: export, erasure and retention in `server/privacy.py`. Tests: `python -m unittest server.test_server`, plus `server.test_admin` with `SX_TEST_DATABASE_URL`.
 
 ## Database
 

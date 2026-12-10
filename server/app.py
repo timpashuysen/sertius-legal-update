@@ -5,6 +5,9 @@
 Settings come from the environment (server/README.md). The site files are served from a fixed list
 (index.html, compliance.html, data/, flags/); nothing else in the repository is reachable.
 """
+import asyncio
+import contextlib
+import logging
 import mimetypes
 import os
 
@@ -141,7 +144,26 @@ def create_app(settings=None, store=None, http=None):
         pass
     routes += [Route("/", site), Route("/{path:path}", site)]
 
-    app = Starlette(routes=routes, middleware=[Middleware(SecurityHeaders, settings=s), Middleware(BodyLimit)],
+    @contextlib.asynccontextmanager
+    async def lifespan(app):
+        task = None
+        if isinstance(store, PgStore):
+            from . import privacy
+
+            async def daily():
+                while True:
+                    try:
+                        result = await asyncio.to_thread(privacy.cleanup, store.pool)
+                        logging.getLogger("sertius").info("privacy cleanup %s", result)
+                    except Exception:   # a failed cleanup must not stop the server; the next day retries
+                        logging.getLogger("sertius").exception("privacy cleanup failed")
+                    await asyncio.sleep(86400)
+            task = asyncio.create_task(daily())
+        yield
+        if task:
+            task.cancel()
+
+    app = Starlette(routes=routes, lifespan=lifespan, middleware=[Middleware(SecurityHeaders, settings=s), Middleware(BodyLimit)],
                     exception_handlers={HTTPException: not_signed_in})
     app.state.settings, app.state.auth, app.state.store = s, auth, store
     return app

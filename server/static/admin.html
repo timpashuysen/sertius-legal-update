@@ -136,6 +136,20 @@ fieldset.levels .row{display:flex;gap:6px;flex-wrap:wrap}
 .site summary b{font-weight:500;color:var(--ink)}
 .site summary span{font-size:13px;color:var(--muted)}
 .site .body{padding:14px 0 4px 22px}
+.health{background:#fff6e0;border:1px solid #efd18f;border-left:4px solid #d99a1e;border-radius:10px;padding:10px 14px;margin:0 0 16px;color:#5c4103;font-size:14px}
+.health p{margin:0}
+.health p+p{margin-top:6px}
+.health .hint{color:#6f5313}
+.health a{color:#5c4103;font-weight:500}
+.btn.danger{background:#b3261e;color:#fff}
+.btn.danger:hover{background:#8c1d17}
+.btn.danger:disabled{background:#d9a39c}
+table.list td.actions br+.btn{margin-top:6px}
+tr.eraserow td{background:#fdf3f1;padding:14px 16px}
+tr.eraserow h3{font-size:16px;font-weight:500;color:#7a1d14;margin:0 0 8px}
+tr.eraserow p{margin:0 0 8px;max-width:80ch;font-size:14px}
+tr.eraserow .grid{grid-template-columns:minmax(0,440px);margin-top:6px}
+tr.eraserow p.err{color:#9b2a1d;margin:10px 0 0}
 pre.detail{margin:0;font-size:12px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text);max-width:60ch}
 @media (max-width:860px){.search{min-width:0;width:100%}.layout{grid-template-columns:1fr}.orglist{position:static;max-height:300px}.who{margin-left:0}}
 </style>
@@ -154,6 +168,7 @@ pre.detail{margin:0;font-size:12px;white-space:pre-wrap;word-break:break-word;fo
 </header>
 <div class="hero"><div class="in"><h1 id="title"></h1><p id="lead"></p></div></div>
 <main>
+  <div id="health" hidden></div>
   <div id="msg" role="alert" aria-live="assertive"></div>
   <div id="view"></div>
 </main>

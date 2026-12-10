@@ -529,6 +529,30 @@ create table if not exists admin_event (
 );
 create index if not exists admin_event_at_idx on admin_event (at desc);
 
+-- one-time emergency sign-in links, made on the host with `python -m server.emergency` (server/EMERGENCY.md)
+create table if not exists emergency_link (
+  token_hash  bytea primary key,
+  person_id   bigint not null references person(id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  expires_at  timestamptz not null,
+  used_at     timestamptz,
+  reason      text not null
+);
+
+-- Retention (server/privacy.py runs this daily): sign-in records a year, ended sessions and emergency
+-- links 90 days. admin_event is kept: it is the record of who was given which access.
+create or replace function privacy_cleanup() returns jsonb language plpgsql as $f$
+declare a int; b int; c int;
+begin
+  delete from login_event where at < now() - interval '12 months';
+  get diagnostics a = row_count;
+  delete from auth_session where coalesce(ended_at, expires_at) < now() - interval '90 days';
+  get diagnostics b = row_count;
+  delete from emergency_link where expires_at < now() - interval '90 days';
+  get diagnostics c = row_count;
+  return jsonb_build_object('login_event', a, 'auth_session', b, 'emergency_link', c, 'at', now());
+end $f$;
+
 -- ================================================================ access
 -- Nothing in this database is public. On a hosted service that puts an API in front of the database
 -- (Supabase does), row level security without any policy closes every table to the public keys; the
@@ -540,7 +564,7 @@ begin
     ('topic','source','publication','assessment','person','entry','entry_text','entry_link','review_event','ruling_group',
      'ruling_group_member','editorial_source','editorial_article','organisation','subscription','edition','edition_entry',
      'delivery','pipeline_run','site','activity','site_applicability','edition_text',
-     'person_identity','auth_session','login_event','admin_event')
+     'person_identity','auth_session','login_event','admin_event','emergency_link')
   loop
     execute format('alter table %I enable row level security', t);
   end loop;

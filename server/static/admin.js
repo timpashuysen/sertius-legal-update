@@ -59,6 +59,24 @@
       a_person_create: "Person added", a_person_update: "Person changed",
       a_organisation_create: "Customer added", a_organisation_update: "Customer changed",
       a_site_create: "Site added", a_site_update: "Site changed",
+      a_person_export: "Personal data downloaded", a_person_erase: "Personal data erased",
+      a_emergency_grant_superuser: "Superuser appointed (emergency procedure)",
+      a_emergency_link: "One-time sign-in link made (emergency procedure)",
+      a_emergency_sign_in: "Signed in with a one-time link (emergency procedure)",
+      a_emergency_end_sessions: "Sessions ended (emergency procedure)",
+      by_host: "Emergency procedure, on the server", target_all: "Everyone",
+      h_no_superuser: "No superuser can sign in. Nobody can appoint administrators or release a new version until one is appointed through the emergency procedure (EMERGENCY.md on the server).",
+      h_one_superuser: "Only one superuser can sign in. Add a second, so production never depends on one person.",
+      h_superusers_never_signed_in: "None of the superusers has signed in yet. Make sure at least one of them actually can.",
+      h_hint_a: "You can do this under ", h_hint_b: ": invite someone with the role Superuser, or change the role of someone already listed.",
+      download: "Download data", erase: "Erase", erased_person: "Erased person", erased_tag: "Erased",
+      downloaded: function (f) { return "The data has been downloaded as " + f + "."; },
+      erase_title: function (e) { return "Erase the personal data of " + e; },
+      erase_what: "This removes the person's name and e-mail address, their sign-in accounts, open sessions and subscription, and their e-mail and IP addresses in the sign-in log and the change log.",
+      erase_keep: "What remains is an anonymous record that this person existed and what they approved, so that past reviews stay traceable.",
+      erase_final: "This cannot be undone. Download the data first if the person asked for a copy.",
+      erase_type: "Type the person's e-mail address to confirm",
+      erase_go: "Erase for good", erased_done: "The personal data has been erased.",
       refused: "Not done. The server answered: ", failed: "Not done: the server could not be reached.",
       today: "today", yesterday: "1 day ago", days_ago: function (n) { return n + " days ago"; },
       loading: "Loading…", nothing_allowed: "Your role gives no access to these pages."
@@ -110,6 +128,24 @@
       a_person_create: "Persoon toegevoegd", a_person_update: "Persoon gewijzigd",
       a_organisation_create: "Klant toegevoegd", a_organisation_update: "Klant gewijzigd",
       a_site_create: "Vestiging toegevoegd", a_site_update: "Vestiging gewijzigd",
+      a_person_export: "Persoonsgegevens gedownload", a_person_erase: "Persoonsgegevens gewist",
+      a_emergency_grant_superuser: "Superuser aangesteld (noodprocedure)",
+      a_emergency_link: "Eenmalige aanmeldlink gemaakt (noodprocedure)",
+      a_emergency_sign_in: "Aangemeld met een eenmalige link (noodprocedure)",
+      a_emergency_end_sessions: "Sessies beëindigd (noodprocedure)",
+      by_host: "Noodprocedure, op de server", target_all: "Iedereen",
+      h_no_superuser: "Geen enkele superuser kan aanmelden. Niemand kan beheerders aanstellen of een nieuwe versie vrijgeven tot er een is aangesteld via de noodprocedure (EMERGENCY.md op de server).",
+      h_one_superuser: "Slechts één superuser kan aanmelden. Voeg een tweede toe, zodat de productie nooit van één persoon afhangt.",
+      h_superusers_never_signed_in: "Geen van de superusers heeft al aangemeld. Ga na of minstens één van hen dat ook echt kan.",
+      h_hint_a: "Dat kan onder ", h_hint_b: ": nodig iemand uit met de rol Superuser, of wijzig de rol van iemand die al in de lijst staat.",
+      download: "Gegevens downloaden", erase: "Wissen", erased_person: "Gewiste persoon", erased_tag: "Gewist",
+      downloaded: function (f) { return "De gegevens zijn gedownload als " + f + "."; },
+      erase_title: function (e) { return "De persoonsgegevens van " + e + " wissen"; },
+      erase_what: "Dit verwijdert de naam en het e-mailadres van de persoon, de aanmeldaccounts, open sessies en het abonnement, en de e-mail- en IP-adressen in het aanmeldlogboek en het wijzigingslogboek.",
+      erase_keep: "Wat overblijft is een anoniem gegeven dat deze persoon bestond en wat hij of zij heeft goedgekeurd, zodat eerdere nalezingen te volgen blijven.",
+      erase_final: "Dit kan niet ongedaan worden gemaakt. Download eerst de gegevens als de persoon om een kopie heeft gevraagd.",
+      erase_type: "Typ het e-mailadres van de persoon ter bevestiging",
+      erase_go: "Definitief wissen", erased_done: "De persoonsgegevens zijn gewist.",
       refused: "Niet uitgevoerd. De server antwoordde: ", failed: "Niet uitgevoerd: de server was niet bereikbaar.",
       today: "vandaag", yesterday: "1 dag geleden", days_ago: function (n) { return n + " dagen geleden"; },
       loading: "Laden…", nothing_allowed: "Uw rol geeft geen toegang tot deze pagina's."
@@ -161,6 +197,24 @@
       a_person_create: "Personne ajoutée", a_person_update: "Personne modifiée",
       a_organisation_create: "Client ajouté", a_organisation_update: "Client modifié",
       a_site_create: "Site ajouté", a_site_update: "Site modifié",
+      a_person_export: "Données personnelles téléchargées", a_person_erase: "Données personnelles effacées",
+      a_emergency_grant_superuser: "Superutilisateur désigné (procédure d'urgence)",
+      a_emergency_link: "Lien de connexion unique créé (procédure d'urgence)",
+      a_emergency_sign_in: "Connexion avec un lien unique (procédure d'urgence)",
+      a_emergency_end_sessions: "Sessions clôturées (procédure d'urgence)",
+      by_host: "Procédure d'urgence, sur le serveur", target_all: "Tout le monde",
+      h_no_superuser: "Aucun superutilisateur ne peut se connecter. Personne ne peut nommer des administrateurs ni publier une nouvelle version tant qu'aucun n'a été désigné par la procédure d'urgence (EMERGENCY.md sur le serveur).",
+      h_one_superuser: "Un seul superutilisateur peut se connecter. Ajoutez-en un deuxième, pour que la production ne dépende jamais d'une seule personne.",
+      h_superusers_never_signed_in: "Aucun des superutilisateurs ne s'est encore connecté. Vérifiez qu'au moins l'un d'eux le peut réellement.",
+      h_hint_a: "Cela se fait sous ", h_hint_b: " : invitez quelqu'un avec le rôle Superutilisateur, ou modifiez le rôle d'une personne déjà dans la liste.",
+      download: "Télécharger les données", erase: "Effacer", erased_person: "Personne effacée", erased_tag: "Effacée",
+      downloaded: function (f) { return "Les données ont été téléchargées sous le nom " + f + "."; },
+      erase_title: function (e) { return "Effacer les données personnelles de " + e; },
+      erase_what: "Ceci supprime le nom et l'adresse e-mail de la personne, ses comptes de connexion, ses sessions ouvertes et son abonnement, ainsi que ses adresses e-mail et IP dans le journal des connexions et le journal des modifications.",
+      erase_keep: "Il reste une trace anonyme de l'existence de cette personne et de ce qu'elle a approuvé, afin que les relectures passées restent traçables.",
+      erase_final: "Cette opération est irréversible. Téléchargez d'abord les données si la personne en a demandé une copie.",
+      erase_type: "Tapez l'adresse e-mail de la personne pour confirmer",
+      erase_go: "Effacer définitivement", erased_done: "Les données personnelles ont été effacées.",
       refused: "Non effectué. Le serveur a répondu : ", failed: "Non effectué : le serveur n'a pas pu être joint.",
       today: "aujourd'hui", yesterday: "il y a 1 jour", days_ago: function (n) { return "il y a " + n + " jours"; },
       loading: "Chargement…", nothing_allowed: "Votre rôle ne donne pas accès à ces pages."
@@ -173,7 +227,7 @@
   var S = {
     lang: pickLang(), me: null, perms: {}, view: null,
     people: [], peopleQuery: "", orgs: [], orgsLoaded: false, events: [],
-    editing: null, inviting: false, orgId: null, newOrg: false, orgFilter: ""
+    editing: null, erasing: null, inviting: false, orgId: null, newOrg: false, orgFilter: "", health: null
   };
 
   function pickLang() {
@@ -314,6 +368,7 @@
 
   function render() {
     renderChrome();
+    renderHealth();
     var root = clear($("view"));
     if (!S.view) { root.appendChild(el("p", { class: "empty", text: t("nothing_allowed") })); return; }
     if (S.view === "people") renderPeople(root);
@@ -326,6 +381,7 @@
     var v = views();
     S.view = v.indexOf(want) >= 0 ? want : (v[0] || null);
     showMsg("");
+    loadHealth();
     load(S.view);
   }
 
@@ -343,7 +399,31 @@
     return api("GET", "/staff/api/people" + q).then(function (rows) { S.people = rows; });
   }
 
+  // ------------------------------------------------------------------ access health (how many superusers can sign in)
+  function loadHealth() {
+    if (!can("read_all_customers")) return Promise.resolve();
+    return api("GET", "/staff/api/access-health").then(function (h) { S.health = h; renderHealth(); },
+      function () { /* the bar is a warning only; the views report their own errors */ });
+  }
+  function renderHealth() {
+    var box = clear($("health"));
+    var h = S.health;
+    if (!h || h.ok || !h.warnings || !h.warnings.length) { box.hidden = true; return; }
+    box.hidden = false;
+    var list = el("div", { class: "health", role: "status" });
+    h.warnings.forEach(function (w) {
+      if (T.en["h_" + w] === undefined) return;
+      var line = el("p", null, t("h_" + w));
+      if (w === "one_superuser" && can("manage_admins")) {
+        line.appendChild(el("span", { class: "hint" }, " " + t("h_hint_a"), el("a", { href: "#people", text: t("v_people") }), t("h_hint_b")));
+      }
+      list.appendChild(line);
+    });
+    if (list.firstChild) box.appendChild(list); else box.hidden = true;
+  }
+
   // ------------------------------------------------------------------ people
+  function isErased(p) { return /@erased\.invalid$/i.test(p.email || ""); }
   function assignableRoles() {
     var r = [];
     if (can("manage_admins")) r.push("superuser", "admin");
@@ -351,7 +431,7 @@
     return r;
   }
   function mayManage(p) {
-    if (!can("manage_users") || !S.me || p.id === S.me.id) return false;
+    if (!can("manage_users") || !S.me || p.id === S.me.id || isErased(p)) return false;
     if (can("manage_admins")) return true;
     return (RANK[p.role] || 0) < (RANK[S.me.role] || 0);
   }
@@ -427,6 +507,7 @@
       body.last_name = last.value.trim();
       api("POST", "/staff/api/people", body).then(function (p) {
         S.inviting = false;
+        loadHealth();
         return loadPeople().then(function () { render(); showMsg(t("invited")(p.email), true); });
       }, fail);
     });
@@ -466,30 +547,40 @@
         el("th", { scope: "col" }))),
       tbody);
     S.people.forEach(function (p) {
-      var name = [p.first_name, p.last_name].filter(Boolean).join(" ");
+      var erased = isErased(p);
+      var name = erased ? "" : [p.first_name, p.last_name].filter(Boolean).join(" ");
       var revoked = !!p.sign_in_revoked_at;
       var manage = mayManage(p);
-      var place = p.role === "site" ? [p.site || "", p.organisation ? el("span", { class: "sub", text: p.organisation }) : null]
+      var place = erased ? "" : p.role === "site" ? [p.site || "", p.organisation ? el("span", { class: "sub", text: p.organisation }) : null]
         : p.role === "customer" ? p.organisation || "" : "";
       var actions = el("td", { class: "actions" });
       if (manage) {
         actions.appendChild(el("button", { class: "btn ghost small", type: "button", text: t("edit"),
-          onclick: function () { S.editing = S.editing === p.id ? null : p.id; S.inviting = false; renderPeopleTable(wrap); } }));
+          onclick: function () { S.editing = S.editing === p.id ? null : p.id; S.erasing = null; S.inviting = false; renderPeopleTable(wrap); } }));
         actions.appendChild(el("button", { class: revoked ? "btn ghost small" : "btn warn small", type: "button", text: revoked ? t("restore") : t("withdraw"),
           onclick: function () { setRevoked(p, !revoked, wrap); } }));
-      } else {
+        actions.appendChild(el("br"));
+        actions.appendChild(el("button", { class: "btn ghost small", type: "button", text: t("download"),
+          onclick: function () { downloadPerson(p); } }));
+        actions.appendChild(el("button", { class: "btn warn small", type: "button", text: t("erase"),
+          "aria-expanded": S.erasing === p.id ? "true" : "false",
+          onclick: function () { S.erasing = S.erasing === p.id ? null : p.id; S.editing = null; renderPeopleTable(wrap); } }));
+      } else if (!erased) {
         actions.setAttribute("title", t("not_yours"));
       }
       tbody.appendChild(el("tr", { class: revoked ? "off" : null },
-        el("td", { class: "name" }, name ? el("b", { text: name }) : null, name ? el("span", { class: "sub", text: p.email }) : el("b", { text: p.email })),
-        el("td", null, el("span", { class: "tag r-" + p.role, text: t("r_" + p.role) })),
+        erased ? el("td", { class: "name" }, el("b", { text: t("erased_person") }))
+          : el("td", { class: "name" }, name ? el("b", { text: name }) : null, name ? el("span", { class: "sub", text: p.email }) : el("b", { text: p.email })),
+        el("td", null, erased ? "" : el("span", { class: "tag r-" + p.role, text: t("r_" + p.role) })),
         el("td", null, place),
         el("td", null, p.legal_reviewer ? el("span", { class: "tag yes", text: t("yes") }) : ""),
-        el("td", null, revoked ? el("span", { class: "tag off", text: t("withdrawn") }) : t("active")),
+        el("td", null, erased ? el("span", { class: "tag off", text: t("erased_tag") })
+          : revoked ? el("span", { class: "tag off", text: t("withdrawn") }) : t("active")),
         el("td", null, p.last_sign_in ? fmtDate(p.last_sign_in, true) : el("span", { class: "muted", text: t("never") })),
         el("td", null, (p.providers || []).map(function (x) { return PROVIDERS[x] || x; }).join(", ")),
         actions));
       if (S.editing === p.id && manage) tbody.appendChild(editRow(p, wrap));
+      if (S.erasing === p.id && manage) tbody.appendChild(eraseRow(p, wrap));
     });
     wrap.appendChild(table);
   }
@@ -514,16 +605,62 @@
       body.first_name = first.value.trim();
       body.last_name = last.value.trim();
       api("PATCH", "/staff/api/people/" + p.id, body).then(function (row) {
-        replacePerson(row); S.editing = null; renderPeopleTable(wrap); showMsg(t("saved"), true);
+        replacePerson(row); S.editing = null; renderPeopleTable(wrap); showMsg(t("saved"), true); loadHealth();
       }, fail);
     });
     return el("tr", { class: "editrow" }, el("td", { colspan: "8" }, form));
   }
 
+  /* The export is fetched as JSON and handed to the browser as a file; nothing of it is put in the page. */
+  function downloadPerson(p) {
+    api("GET", "/staff/api/people/" + p.id + "/export").then(function (data) {
+      var name = "person-" + p.id + ".json";
+      var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      var a = el("a", { href: url, download: name, hidden: true });
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+      showMsg(t("downloaded")(name), true);
+    }, fail);
+  }
+
+  function eraseRow(p, wrap) {
+    var typed = el("input", { type: "email", required: true, autocomplete: "off", spellcheck: "false", maxlength: 254 });
+    var err = el("p", { class: "err", hidden: true, role: "alert" });
+    var go = el("button", { class: "btn danger", type: "submit", text: t("erase_go") });
+    var form = el("form", null,
+      el("h3", { text: t("erase_title")(p.email) }),
+      el("p", { text: t("erase_what") }),
+      el("p", { text: t("erase_keep") }),
+      el("p", null, el("b", { text: t("erase_final") })),
+      el("div", { class: "grid" }, field(t("erase_type"), typed)),
+      err,
+      el("div", { class: "formactions" },
+        go,
+        el("button", { class: "btn ghost", type: "button", text: t("cancel"), onclick: function () { S.erasing = null; renderPeopleTable(wrap); } })));
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      err.hidden = true;
+      go.disabled = true;
+      api("POST", "/staff/api/people/" + p.id + "/erase", { confirm_email: typed.value.trim() }).then(function () {
+        S.erasing = null;
+        loadHealth();
+        return loadPeople().then(function () { renderPeopleTable(wrap); showMsg(t("erased_done"), true); });
+      }, function (e) {
+        go.disabled = false;
+        err.textContent = e && e.api ? t("refused") + e.message : t("failed");
+        err.hidden = false;
+      });
+    });
+    setTimeout(function () { typed.focus(); }, 0);
+    return el("tr", { class: "eraserow" }, el("td", { colspan: "8" }, form));
+  }
+
   function setRevoked(p, revoke, wrap) {
     if (!confirm((revoke ? t("confirm_withdraw") : t("confirm_restore"))(p.email))) return;
     api("PATCH", "/staff/api/people/" + p.id, { revoked: revoke }).then(function (row) {
-      replacePerson(row); renderPeopleTable(wrap); showMsg(t("saved"), true);
+      replacePerson(row); renderPeopleTable(wrap); showMsg(t("saved"), true); loadHealth();
     }, fail);
   }
   function replacePerson(row) {
@@ -756,12 +893,14 @@
 
   // ------------------------------------------------------------------ change log
   function targetLabel(target) {
+    if (target === "all") return t("target_all");
+    if (/^email:/.test(target || "")) return target.slice(6);
     var m = /^(person|organisation|site):(\d+)$/.exec(target || "");
     if (!m) return target || "";
     var id = Number(m[2]);
     if (m[1] === "person") {
       var p = S.people.filter(function (x) { return x.id === id; })[0];
-      return p ? p.email : target;
+      return p ? (isErased(p) ? t("erased_person") : p.email) : target;
     }
     if (m[1] === "organisation") {
       var o = S.orgs.filter(function (x) { return x.id === id; })[0];
@@ -781,7 +920,8 @@
       var key = "a_" + String(e.action || "").replace(".", "_");
       tbody.appendChild(el("tr", null,
         el("td", { class: "when" }, fmtDate(e.at, true)),
-        el("td", null, e.by || ""),
+        el("td", null, e.by ? (/@erased\.invalid$/i.test(e.by) ? t("erased_person") : e.by)
+          : /^emergency\./.test(e.action || "") ? t("by_host") : ""),
         el("td", null, T.en[key] ? t(key) : String(e.action || "")),
         el("td", null, targetLabel(e.target)),
         el("td", null, el("pre", { class: "detail", text: detailText(e.detail) }))));

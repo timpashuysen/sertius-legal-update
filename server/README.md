@@ -22,6 +22,8 @@ Without `DATABASE_URL` the server keeps people and sessions in memory (developme
 | `providers.py` | Microsoft, Google, Apple: OpenID Connect code flow, ID token checks |
 | `roles.py` | The five roles and what each may do. The one place where rights are decided |
 | `admin.py` | `/staff/api/...` people, organisations, sites, change log; `/api/me/profile` |
+| `privacy.py` | Export and erasure of a person's data, daily retention clean-up, the two-superuser check |
+| `emergency.py` | Command line for the host when nobody can manage the platform. Steps in `EMERGENCY.md` |
 | `store.py` | People, identities, sessions, sign-in log in PostgreSQL (or memory for tests) |
 | `texts.py` | Sign-in page texts in English, Dutch and French |
 | `config.py` | Every setting, from the environment; refuses unsafe combinations at start |
@@ -46,6 +48,13 @@ A person with a Sertius role who signs in any other way is refused. Removing som
 | site | general read; that one site's personalisation, if the organisation is personalised |
 
 `person.legal_reviewer` adds the right to approve entries and editions, for Sertius roles. Rights are checked in code with `await require_permission(request, "<permission>")`; the list is in `roles.py`. Every change through the management API goes to `admin_event`, every sign-in attempt to `login_event`.
+
+## Personal data and continuity
+
+- **Records**: every sign-in attempt and sign-out (`login_event`), every management change, data export and erasure (`admin_event`).
+- **Retention**: sign-in records 12 months, ended sessions and emergency links 90 days, removed daily by the server (`privacy_cleanup()` in `db/schema.sql`). The change log is kept: it is the record of who was given which access.
+- **Access and erasure**: on the management page, "Download data" gives everything held on a person as JSON, "Erase" removes their personal data and access while keeping an anonymous record of what they approved. Signed-in users can download their own data at `/api/me/export`.
+- **Two superusers**: the management page warns when fewer than two superusers can sign in. If nobody can manage the platform, follow `EMERGENCY.md`.
 
 ## Settings
 

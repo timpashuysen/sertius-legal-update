@@ -6,6 +6,7 @@ Loads db/schema.sql into that database and removes its own rows afterwards.
 """
 import hashlib
 import os
+import re
 import secrets
 import tempfile
 import unittest
@@ -220,6 +221,177 @@ class AdminApi(unittest.TestCase):
         self.assertEqual(p["sites"], [])
         self.assertEqual(set(p["organisation"]), {"id", "name"})
         self.assertNotIn("read_personalisation", p["permissions"])
+
+
+@unittest.skipUnless(PG, "set SX_TEST_DATABASE_URL")
+class PrivacyAndEmergency(AdminApi):
+    """Reuses AdminApi's set-up; its own tests below."""
+
+    def cleanup(self):
+        self.sql(f"delete from login_event where email like '%%{TAG}' or person_id in (select id from person where email like '%%{TAG}' or email like 'erased-%%')")
+        self.sql(f"delete from admin_event where target in (select 'person:' || id from person where email like '%%{TAG}' or email like 'erased-%%')")
+        self.sql("delete from person where email like 'erased-%%@erased.invalid'")
+        super().cleanup()
+
+    def customer_with_history(self):
+        c = self.as_("customer", organisation_id=self.org)
+        email = self.sql1("select email::text from person where id = %s", (c.person_id,))
+        self.sql("insert into person_identity (provider, subject, person_id, email_at_link) values ('google', %s, %s, %s)",
+                 (f"g-{c.person_id}", c.person_id, email))
+        self.sql("insert into login_event (provider, outcome, person_id, email, ip) values ('google', 'ok', %s, %s, '198.51.100.7')",
+                 (c.person_id, email))
+        self.sql("insert into subscription (person_id) values (%s)", (c.person_id,))
+        return c, email
+
+    def test_export(self):
+        c, email = self.customer_with_history()
+        a = self.as_("admin")
+        r = a.get(f"/staff/api/people/{c.person_id}/export")
+        self.assertEqual(r.status_code, 200, r.text)
+        d = r.json()
+        self.assertEqual(d["person"]["email"], email)
+        self.assertEqual(d["sign_in_accounts"][0]["provider"], "google")
+        self.assertEqual(d["sign_in_log"][0]["ip"], "198.51.100.7")
+        self.assertEqual(len(d["subscription"]), 1)
+        self.assertIn("attachment", r.headers["content-disposition"])
+        self.assertTrue(self.sql1("select count(*) from admin_event where action = 'person.export' and target = %s",
+                                  (f"person:{c.person_id}",)))
+        self.assertEqual(self.as_("sertius").get(f"/staff/api/people/{c.person_id}/export").status_code, 403)
+        mine = c.get("/api/me/export")
+        self.assertEqual(mine.status_code, 200)
+        self.assertEqual(mine.json()["person"]["id"], c.person_id)
+
+    def test_erase(self):
+        c, email = self.customer_with_history()
+        a = self.as_("admin")
+        a.post("/staff/api/people", json={"email": f"other{TAG}", "role": "customer", "organisation_id": self.org})
+        self.assertEqual(a.post(f"/staff/api/people/{c.person_id}/erase", json={"confirm_email": "wrong@x.be"}).status_code, 400)
+        r = a.post(f"/staff/api/people/{c.person_id}/erase", json={"confirm_email": email.upper()})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertFalse(c.get("/auth/me").json()["signed_in"])
+        with self.store.pool.connection() as con:
+            p = con.execute("select email::text, first_name, organisation_id, sign_in_revoked_at from person where id = %s",
+                            (c.person_id,)).fetchone()
+            self.assertEqual(p[0], f"erased-{c.person_id}@erased.invalid")
+            self.assertIsNone(p[2])
+            self.assertIsNotNone(p[3])
+            self.assertEqual(con.execute("select count(*) from person_identity where person_id = %s", (c.person_id,)).fetchone()[0], 0)
+            self.assertEqual(con.execute("select count(*) from subscription where person_id = %s", (c.person_id,)).fetchone()[0], 0)
+            self.assertEqual(con.execute("select count(*) from login_event where email = %s::citext or ip = '198.51.100.7'",
+                                         (email,)).fetchone()[0], 0)
+            self.assertEqual(con.execute("select count(*) from admin_event where detail::text ilike %s", (f"%{email}%",)).fetchone()[0], 0)
+            self.assertEqual(con.execute("select count(*) from admin_event where action = 'person.erase' and target = %s",
+                                         (f"person:{c.person_id}",)).fetchone()[0], 1)
+
+    def test_erase_rules(self):
+        a = self.as_("admin")
+        other_admin = self.as_("admin")
+        email = self.sql1("select email::text from person where id = %s", (other_admin.person_id,))
+        self.assertEqual(a.post(f"/staff/api/people/{other_admin.person_id}/erase", json={"confirm_email": email}).status_code, 403)
+        self.assertEqual(self.as_("sertius").post(f"/staff/api/people/{a.person_id}/erase", json={"confirm_email": "x"}).status_code, 403)
+
+    def test_access_health(self):
+        self.sql("update person set sign_in_revoked_at = now() where role = 'superuser' and email not like %s", (f"%{TAG}",))
+        se = self.as_("sertius")
+        h = se.get("/staff/api/access-health").json()
+        self.assertIn("no_superuser", h["warnings"])
+        self.as_("superuser")
+        self.assertIn("one_superuser", se.get("/staff/api/access-health").json()["warnings"])
+        self.as_("superuser")
+        h = se.get("/staff/api/access-health").json()
+        self.assertEqual(h["superusers"], 2)
+        self.assertNotIn("one_superuser", h["warnings"])
+        self.assertEqual(self.as_("customer", organisation_id=self.org).get("/staff/api/access-health").status_code, 403)
+
+    def test_logout_is_recorded(self):
+        c = self.as_("customer", organisation_id=self.org)
+        c.post("/auth/logout")
+        self.assertEqual(self.sql1("select count(*) from login_event where person_id = %s and outcome = 'signed_out'",
+                                   (c.person_id,)), 1)
+
+    def test_retention(self):
+        c, email = self.customer_with_history()
+        self.sql("update login_event set at = now() - interval '13 months' where person_id = %s", (c.person_id,))
+        self.sql("update auth_session set ended_at = now() - interval '100 days' where person_id = %s", (c.person_id,))
+        result = self.sql1("select privacy_cleanup()")
+        self.assertGreaterEqual(result["login_event"], 1)
+        self.assertEqual(self.sql1("select count(*) from login_event where person_id = %s", (c.person_id,)), 0)
+        self.assertEqual(self.sql1("select count(*) from auth_session where person_id = %s", (c.person_id,)), 0)
+
+    def test_emergency_cli_and_link(self):
+        import contextlib
+        import io
+        from server import emergency
+        os.environ["DATABASE_URL"] = PG
+        os.environ["SX_PUBLIC_URL"] = URL
+        email = f"rescue{TAG}"
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            emergency.main(["grant-superuser", email, "--reason", "test"])
+        self.assertEqual(self.sql1("select role from person where email = %s", (email,)), "superuser")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            emergency.main(["link", email, "--reason", "test outage", "--minutes", "5"])
+        url = [l for l in out.getvalue().splitlines() if "/auth/emergency/" in l][0].strip()
+        path = url[len(URL):]
+        c = TestClient(self.app, base_url=URL, follow_redirects=False)
+        self.assertEqual(c.get(path).status_code, 200)            # opening it does not spend it
+        self.assertFalse(c.get("/auth/me").json()["signed_in"])
+        self.assertEqual(c.post(path, headers={"origin": "https://evil.example"}).status_code, 403)
+        r = c.post(path, headers={"origin": URL})
+        self.assertEqual(r.status_code, 303)
+        me = c.get("/auth/me").json()
+        self.assertEqual(me["role"], "superuser")
+        self.assertIn("deploy", me["permissions"])
+        self.assertIn("max-age=3600", r.headers["set-cookie"].lower())
+        c2 = TestClient(self.app, base_url=URL, follow_redirects=False)
+        self.assertEqual(c2.post(path, headers={"origin": URL}).status_code, 404)   # once only
+        pid = self.sql1("select id from person where email = %s", (email,))
+        self.assertTrue(self.sql1("select count(*) from admin_event where action = 'emergency.sign_in' and person_id = %s", (pid,)))
+        with self.assertRaises(SystemExit):
+            emergency.main(["link", f"nobody{TAG}", "--reason", "x"])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            emergency.main(["end-sessions", email])
+        self.assertFalse(c.get("/auth/me").json()["signed_in"])
+        self.sql("delete from admin_event where person_id is null and action like 'emergency.%%'")
+        self.sql("delete from login_event where provider = 'emergency'")
+
+    def test_emergency_link_expired(self):
+        import hashlib as h
+        pid = self.as_("superuser").person_id
+        tok = secrets.token_urlsafe(32)
+        self.sql("insert into emergency_link (token_hash, person_id, expires_at, reason) values (%s, %s, now() - interval '1 minute', 'x')",
+                 (h.sha256(tok.encode()).digest(), pid))
+        c = TestClient(self.app, base_url=URL, follow_redirects=False)
+        self.assertEqual(c.post(f"/auth/emergency/{tok}", headers={"origin": URL}).status_code, 404)
+
+
+class ManagementPageScript(unittest.TestCase):
+    """The page's own texts: every new string in three languages, and data never put in as HTML."""
+    KEYS = ("h_no_superuser", "h_one_superuser", "h_superusers_never_signed_in", "h_hint_a", "h_hint_b",
+            "download", "erase", "erased_person", "erase_title", "erase_what", "erase_keep", "erase_final",
+            "erase_type", "erase_go", "erased_done", "a_person_export", "a_person_erase",
+            "a_emergency_grant_superuser", "a_emergency_link", "a_emergency_sign_in", "a_emergency_end_sessions")
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(os.path.dirname(__file__), "static", "admin.js"), encoding="utf-8") as f:
+            cls.js = f.read()
+
+    def test_texts_in_three_languages(self):
+        for key in self.KEYS:
+            self.assertEqual(len(re.findall(rf"\b{key}: (\"|function)", self.js)), 3, key)
+
+    def test_no_html_injection_and_no_ai(self):
+        self.assertNotIn("innerHTML", self.js)
+        self.assertNotIn("insertAdjacentHTML", self.js)
+        self.assertNotRegex(self.js, r"\bAI\b|artificial|intelligence artificielle|kunstmatige")
+
+    def test_uses_the_privacy_endpoints(self):
+        for path in ("/staff/api/access-health", '"/staff/api/people/" + p.id + "/export"',
+                     '"/staff/api/people/" + p.id + "/erase"', "confirm_email", "@erased\\.invalid"):
+            self.assertIn(path, self.js)
 
 
 if __name__ == "__main__":
