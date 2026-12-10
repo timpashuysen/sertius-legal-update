@@ -1,6 +1,6 @@
 {
  "id": "updates",
- "checked_at": "2026-12-10T20:46:13+00:00",
+ "checked_at": "2026-12-10T22:25:00+00:00",
  "light": "amber",
  "text": {
   "en": "Routine maintenance is in progress.",
@@ -13,7 +13,7 @@
   "fr": "Rien d'urgent : le développeur s'en charge dans le cours normal du travail."
  },
  "facts": {
-  "waiting": 6,
+  "waiting": 1,
   "merged": 0
  }
 }
