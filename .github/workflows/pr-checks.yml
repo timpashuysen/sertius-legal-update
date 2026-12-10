@@ -3,7 +3,7 @@ name: Checks on proposed changes
 # it never pushes and gets no secrets. ops/maintenance.py merges an update only when these passed.
 on:
   pull_request:
-    branches: [staging, main]
+    branches: [dev, staging, main]
 permissions:
   contents: read
 concurrency:

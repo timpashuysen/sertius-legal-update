@@ -115,11 +115,11 @@ class Runtimes(unittest.TestCase):
 
 
 class Updates(unittest.TestCase):
-    def pr(self, n, title, head, base="staging"):
+    def pr(self, n, title, head, base="dev"):
         return {"number": n, "title": title, "head": {"ref": head, "sha": "sha%d" % n}, "base": {"ref": base},
                 "user": {"login": "dependabot[bot]"}, "created_at": "2026-12-09T00:00:00Z"}
 
-    def test_merges_only_passing_minor_pip_updates_into_staging(self):
+    def test_merges_only_passing_minor_pip_updates_into_dev(self):
         prs = [self.pr(1, "Bump pypdf from 7.3.1 to 7.4.0 in /pipeline", "dependabot/pip/pipeline/pypdf-7.4.0"),
                self.pr(2, "Bump pypdf from 7.3.1 to 8.0.0 in /pipeline", "dependabot/pip/pipeline/pypdf-8.0.0"),
                self.pr(3, "Bump httpx from 0.29.0 to 0.29.1 in /server", "dependabot/pip/server/httpx-0.29.1"),

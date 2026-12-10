@@ -7,7 +7,7 @@ Handover for anyone, person or Claude, who picks this repository up. Written 10 
 A legal-change digest for the Belgian environmental consultancy Sertius, built by Tim Pashuysen as a preview. Official publications are collected every couple of hours, each one gets a logged verdict (relevant or not), and relevant ones get a short entry in English, Dutch and French on a static site.
 
 - Site: https://timpashuysen.github.io/sertius-legal-update/ (GitHub Pages from `main`, public, noindex)
-- Status page: `#status` on the site. Compliance log: `compliance.html`.
+- Status page: `#status` on the site. Compliance log: `compliance.html`. Operations page (staff): `ops.html`.
 - Everything runs in GitHub Actions in this repository. There is no server and no hosted database yet.
 
 ## Layout
@@ -31,16 +31,20 @@ A legal-change digest for the Belgian environmental consultancy Sertius, built b
 | `.github/workflows/add-source.yml` | Adds an editorial source from an issue. Never tested |
 | `pipeline/requirements.txt` | The pipeline's exact package versions; every workflow installs from it |
 | `ops/maintenance.py`, `.github/workflows/maintenance.yml` | Twice-daily software and security check, writes `data/maintenance.json`. See `ops/MAINTENANCE.md` |
-| `.github/dependabot.yml`, `pr-checks.yml`, `codeql.yml` | Update proposals to staging, tests on every pull request, code scanning |
+| `.github/dependabot.yml`, `pr-checks.yml`, `codeql.yml` | Update proposals to dev, tests on every pull request, code scanning |
+| `ops.html`, `ops/health.py`, `ops/monitor.json` | Operations page (traffic lights) and alerts; `.github/workflows/monitor.yml` writes to branch `ops-state`. See `ops/OPS.md` |
 
 Leftovers that are no longer used: `pipeline/DIGEST.md`, `pipeline/limits.json`, `pipeline/editorial_fetch.py`, `data/builtin.json`, `data/feed.json`, `data/digest-state.json`. `pipeline/NIGHT.md` is only a file to touch when a run has to be started by a push.
 
 ## Staging and releases
 
-Code goes to the branch `staging` first, never straight to `main`. Every push to staging is checked
-against production data and previewed at `/staging/`; it reaches production only through the release page
-(`release.html`, later `/staff/release/` on the app server), which starts `promote.yml` or `rollback.yml`.
-Details: `ops/RELEASE.md`. `staging/` and `ops/releases.json` on main are written by those workflows only.
+Three stages: work branch → `dev` → `staging` → `main` (production). Code goes to `dev` first, never
+straight to `staging` or `main`. Every push to dev or staging is checked against production data, reviewed by
+Claude for security and correctness, and previewed at `/dev/` and `/staging/` (with a coloured banner). Code
+moves up only through the release page (`release.html`, later `/staff/release/` on the app server), which
+starts `promote.yml` or `rollback.yml`; after a production release a live check rolls back by itself if the
+site breaks. Details: `ops/RELEASE.md`. `dev/`, `staging/` and `ops/releases.json` on main are written by
+those workflows only. Changes to `.github/workflows/` can only be promoted once the release app is set up.
 
 ## Working on the site
 
@@ -67,13 +71,13 @@ python -m unittest discover -s pipeline -p "test_*.py"
 - `data/` changes with every run. Always `git pull --rebase origin main` before committing, and do not edit data files by hand: the next run overwrites them or conflicts.
 - The workflow checks out the newest `main`, not the commit that started it.
 - Changing `VERSION` in `assess.py` re-assesses all ~9,000 publications. Changing `RULING_VERSION` re-reads every ruling that passed (about 20 dollars last time). Rulings stay off the site until re-read, so the site never mixes two ways of selecting.
-- Package versions live in `pipeline/requirements.txt` only. Updates arrive as proposals to staging; minor and patch ones are merged there automatically when their checks pass (ops/MAINTENANCE.md).
+- Package versions live in `pipeline/requirements.txt` only. Updates arrive as proposals to dev; minor and patch ones are merged there automatically when their checks pass (ops/MAINTENANCE.md).
 - Spending caps per run: assessment 6 dollars, writing 6, grouping 1. Models: `claude-haiku-5-5` for titles and the first reading of rulings, `claude-sonnet-5-5` for the second reading, writing and grouping.
 - Secrets: `ANTHROPIC_API_KEY` (repository secret; it has never been in a chat and must not be), variable `ANTHROPIC_WORKSPACE_ID`, optional secret `DATABASE_URL`.
 
 ## Database
 
-Built inside every run from the data files, checked (`db/test_db.py`), exported to `data/compliance/*.csv`, and dumped as a run artifact kept 90 days. Nothing persists between runs and it holds no personal data. Subscribers, sites and review need a hosted database; setting the secret `DATABASE_URL` makes the workflow load one. Locally: PostgreSQL 16, `pip install "psycopg[binary]"`, then `db/load.py` and `db/test_db.py`.
+Built inside every run from the data files, checked (`db/test_db.py`), exported to `data/compliance/*.csv`, and dumped as a run artifact kept 90 days. Nothing persists between runs yet and it holds no personal data. Since 10 December 2026 it holds everything the pipeline keeps in `data/` (bookmarks, court indexes, every collected record and text, run status history), so `db/restore.py` can rebuild `data/` from it; every run checks that without loss. Backups and monthly restore tests: `db/backup.py`, `.github/workflows/backup.yml`. One database per environment, named by `SX_ENV`. Subscribers, sites and review need a hosted database; setting the secret `DATABASE_URL` makes the workflow load one. Locally: PostgreSQL 16, `pip install "psycopg[binary]"`, then `db/load.py` and `db/test_db.py`.
 
 The schema already has customer > site > activity with descriptions, a per-site verdict table, editions with legal review, handpicked items and an editorial piece. The step that fills the per-site verdicts does not exist yet.
 

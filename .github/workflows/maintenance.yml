@@ -1,7 +1,7 @@
 name: Software maintenance check
 # Twice a day: known vulnerabilities, newer versions, end of support, the server image, code scanning
 # findings and update proposals. Writes data/maintenance.json, which the status page shows, and merges
-# minor and patch update proposals whose checks passed into staging. Nothing here touches production
+# minor and patch update proposals whose checks passed into dev. Nothing here touches production
 # code: updates reach main only through the release page. See ops/MAINTENANCE.md.
 on:
   schedule:
@@ -16,9 +16,9 @@ on:
       - "**/requirements*.txt"
       - "**/Dockerfile"
 permissions:
-  contents: write          # commit data/maintenance.json; merge update proposals into staging
+  contents: write          # commit data/maintenance.json; merge update proposals into dev
   pull-requests: write
-  actions: write           # start the staging build after a merge
+  actions: write           # start the dev build (staging.yml) after a merge
   checks: read
   security-events: read    # count code scanning findings
 concurrency:
@@ -65,7 +65,7 @@ jobs:
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v /tmp:/out aquasec/trivy:0.77.0 \
             image --quiet --scanners vuln --pkg-types os --format json --output /out/trivy.json sertius-web
           echo "TRIVY_ARGS=--trivy /tmp/trivy.json" >> "$GITHUB_ENV"
-      - name: Check, and merge passing minor updates into staging
+      - name: Check, and merge passing minor updates into dev
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,7 +74,7 @@ jobs:
           set -o pipefail
           python ops/maintenance.py $PKG_ARGS $TRIVY_ARGS --merge --out /tmp/maintenance.json --signal /tmp/updates-signal.json | tee /tmp/out.txt
           grep '^MERGED=' /tmp/out.txt >> "$GITHUB_OUTPUT" || true
-      - name: Start the staging build for merged updates
+      - name: Start the dev build for merged updates
         if: steps.check.outputs.MERGED != ''
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>[DEV] Compliance log · Sertius Legal Update</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --leaf:#2fac66; --leaf-deep:#1f7f4a; --sky:#93d4ee; --sky-50:#caeaf6; --sky-20:#e9f6fb;
+  --sand:#fdd491; --lime:#b9cc6a;
+  --ink:#1e1e1e; --text:#333333; --muted:#6b6f6c; --line:#e3e6e4; --ground:#ffffff; --wash:#f5f5f5;
+  --font: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--leaf-deep)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+header.site{background:var(--ink);color:#fff}
+.bar{max-width:1280px;margin:0 auto;padding:18px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px;text-decoration:none;color:#fff}
+.brand span{font-weight:300;font-size:16px;color:var(--sky)}
+.brand .logo{align-self:center}
+.langs{margin-left:auto;display:flex;gap:4px}
+.langs button{font:inherit;font-size:13px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:100px;padding:4px 11px;cursor:pointer}
+.langs button[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff}
+main{max-width:1280px;margin:0 auto;padding:26px 20px 60px}
+h1{font-size:30px;font-weight:300;color:var(--ink);margin:0 0 6px}
+.lead{color:var(--muted);max-width:78ch;margin:0 0 18px}
+.filters{background:var(--sky-20);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:2fr repeat(4,1fr);gap:10px;align-items:end}
+.filters label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.filters input,.filters select{font:inherit;font-size:14px;width:100%;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px;align-items:center}
+.chip{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:100px;padding:6px 13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip i{font-style:normal;opacity:.65;margin-left:5px}
+.linkbtn{font:inherit;font-size:13.5px;background:none;border:0;color:var(--leaf-deep);text-decoration:underline;cursor:pointer;padding:6px 4px}
+.count{font-size:13.5px;color:var(--muted);margin:8px 0 6px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.count a{margin-left:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12.5px;font-weight:500;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.d{white-space:nowrap;color:var(--ink)}td.d span{display:block;font-size:12.5px;color:var(--muted)}
+td.t a{color:var(--ink);text-decoration:none;font-weight:500;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}td.t .m a{display:inline;font-weight:400;color:var(--leaf-deep);text-decoration:underline}td.t a:hover{text-decoration:underline}
+td.t .r{display:block;color:var(--text);font-size:13.5px;margin-top:3px}
+td.t .m{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.tg{display:inline-block;font-size:12px;border-radius:100px;padding:2px 9px;margin:0 4px 4px 0;background:var(--wash);color:var(--ink);white-space:nowrap}
+.v{display:inline-block;font-size:12.5px;font-weight:500;border-radius:100px;padding:3px 11px;white-space:nowrap}
+.v-rel{background:#dff3e7;color:#17663a}.v-not{background:var(--wash);color:#55595a}.v-exc{background:#fdeccc;color:#7a5200}
+.empty{padding:40px 10px;color:var(--muted);text-align:center}
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:22px 0 8px}
+.pager .pg{font:inherit;font-size:14px;min-width:38px;height:38px;padding:0 10px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;cursor:pointer}
+.pager .pg.wide{padding:0 16px}.pager .pg.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pager .pg:disabled{opacity:.4;cursor:default}.pager .gap{color:var(--muted)}.pager .pgof{margin-left:auto;font-size:13px;color:var(--muted)}
+@media (max-width:900px){
+  .filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}
+  table,tbody,tr,td{display:block;width:100%}thead{display:none}
+  tr{border-bottom:1px solid var(--line);padding:12px 0}td{border:0;padding:2px 0}
+  td.d{display:inline-block;width:auto;margin-right:10px;font-size:13px}td.d span{display:inline;margin-left:6px}
+  td.s{display:inline-block;width:auto;font-size:13px;color:var(--muted)}td.l{display:inline-block;width:auto;font-size:13px;color:var(--muted);margin-right:8px}
+}
+</style>
+</head>
+<body><div role="note" style="background:#6d28d9;color:#fff;font:600 11.5px/20px Inter,system-ui,sans-serif;letter-spacing:.06em;text-align:center;width:100%;height:20px;overflow:hidden">DEV 62c8558 &middot; NOT PRODUCTION &middot; <a href="../" style="color:#fff">production site</a></div>
+<header class="site"><div class="bar">
+  <a class="brand" href="./#status"><svg class="logo" role="img" aria-label="Sertius" width="152" height="40" viewBox="0 0 152 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M4.98217 9.92892C7.73605 9.92892 9.96434 7.70643 9.96434 4.9631C9.96434 2.21976 7.73605 0 4.98217 0C2.22829 0 0 2.22249 0 4.9631C0 7.70371 2.23103 9.92892 4.98217 9.92892Z" fill="#8F2C38"/>
+<path d="M4.98217 24.8213C7.73605 24.8213 9.96434 22.5988 9.96434 19.8555C9.96434 17.1121 7.73331 14.8896 4.98217 14.8896C2.23103 14.8896 0 17.1149 0 19.8582C0 22.6015 2.23103 24.824 4.98217 24.824" fill="#702283"/>
+<path d="M4.98217 39.7157C7.73605 39.7157 9.96434 37.4933 9.96434 34.7526C9.96434 32.012 7.73331 29.7896 4.98217 29.7896C2.23103 29.7896 0 32.0093 0 34.7499C0 37.4905 2.23103 39.713 4.98217 39.713" fill="#1C6164"/>
+<path d="M19.9342 9.92892C22.688 9.92892 24.9191 7.70643 24.9191 4.9631C24.9191 2.21976 22.6853 0 19.9342 0C17.183 0 14.9492 2.22249 14.9492 4.9631C14.9492 7.70371 17.1803 9.92892 19.9342 9.92892Z" fill="#EE7444"/>
+<path d="M19.9342 39.7157C22.688 39.7157 24.9191 37.4933 24.9191 34.7526C24.9191 32.012 22.688 29.7896 19.9342 29.7896C17.1803 29.7896 14.9492 32.012 14.9492 34.7526C14.9492 37.4933 17.1803 39.7157 19.9342 39.7157Z" fill="#2FAC66"/>
+<path d="M34.8834 9.92892C37.6373 9.92892 39.8683 7.70643 39.8683 4.9631C39.8683 2.21976 37.6373 0 34.8834 0C32.1295 0 29.8985 2.22249 29.8985 4.9631C29.8985 7.70371 32.1295 9.92892 34.8834 9.92892Z" fill="#FDD491"/>
+<path d="M34.8834 24.8213C37.6373 24.8213 39.8683 22.5988 39.8683 19.8555C39.8683 17.1121 37.6373 14.8896 34.8834 14.8896C32.1295 14.8896 29.8985 17.1121 29.8985 19.8555C29.8985 22.5988 32.1295 24.8213 34.8834 24.8213Z" fill="#94D4EE"/>
+<path d="M34.8834 39.7157C37.6373 39.7157 39.8683 37.4933 39.8683 34.7526C39.8683 32.012 37.6373 29.7896 34.8834 29.7896C32.1295 29.7896 29.8985 32.012 29.8985 34.7526C29.8985 37.4933 32.1295 39.7157 34.8834 39.7157Z" fill="#B9CC6A"/>
+<path d="M19.9342 24.8213C22.688 24.8213 24.9191 22.5988 24.9191 19.8555C24.9191 17.1121 22.688 14.8896 19.9342 14.8896C17.1803 14.8896 14.9492 17.1121 14.9492 19.8555C14.9492 22.5988 17.1803 24.8213 19.9342 24.8213Z" fill="#2581C4"/>
+<path d="M61.2834 33.9564C61.2834 37.4987 58.1217 39.7512 53.6322 39.7512C49.1428 39.7512 45.9455 37.6051 45.2282 33.1328H48.39C48.8198 35.7807 50.7962 37.2478 53.7417 37.2478C56.6872 37.2478 58.1244 35.9607 58.1244 34.1718C58.1244 28.9824 45.877 33.2774 45.877 25.4046C45.877 22.5058 48.1409 19.8579 52.8083 19.8579C56.9391 19.8579 59.9913 21.7886 60.6018 26.5117H57.44C56.9719 23.5421 55.3212 22.4322 52.6276 22.4322C50.2569 22.4322 48.891 23.613 48.891 25.1864C48.891 30.4822 61.2807 26.1163 61.2807 33.9536" fill="white"/>
+<path d="M67.4236 28.0167H78.0914C77.6589 24.5098 75.7564 22.5791 72.7753 22.5791C69.7942 22.5791 67.8889 24.4744 67.4236 28.0167ZM72.956 39.7536C67.4236 39.7536 64.0839 36.0313 64.0839 29.8438C64.0839 23.6563 67.4236 19.8604 72.7753 19.8604C78.127 19.8604 81.3955 23.5445 81.3955 29.5929V30.381H67.3168C67.4975 34.6378 69.5068 37.0348 72.956 37.0348C75.6496 37.0348 77.5521 35.7477 78.2365 33.1353H81.5406C80.5004 37.5721 77.303 39.7536 72.956 39.7536Z" fill="white"/>
+<path d="M98.9016 22.83H96.2435V20.3266H98.9016L98.8906 16.4243H102.052L102.063 20.3266H106.265V22.83H102.063V33.8497C102.063 36.1403 102.745 37.2121 105.548 37.2121H106.194V39.4673C105.836 39.6445 105.044 39.7536 104.147 39.7536C100.591 39.7536 98.9016 37.8583 98.9016 33.8497V22.83Z" fill="white"/>
+<path d="M113.098 20.3242H109.936V39.3231H113.098V20.3242Z" fill="white"/>
+<path d="M113.098 13.2695H109.936V17.6463H113.098V13.2695Z" fill="white"/>
+<path d="M129.742 20.3242H132.904V39.3231H129.742V37.3351C128.734 38.8731 127.234 39.7539 124.212 39.7539C119.912 39.7539 117.604 37.4278 117.604 33.0265V20.3242H120.766V32.3829C120.766 35.2462 122.022 37.0706 124.823 37.0706C127.91 37.0706 129.745 34.1745 129.745 31.0467V20.3242H129.742Z" fill="white"/>
+<path d="M152 33.9564C152 37.4987 148.838 39.7512 144.349 39.7512C139.859 39.7512 136.662 37.6051 135.945 33.1328H139.107C139.536 35.7807 141.513 37.2478 144.458 37.2478C147.404 37.2478 148.841 35.9607 148.841 34.1718C148.841 28.9824 136.594 33.2774 136.594 25.4046C136.594 22.5058 138.857 19.8579 143.525 19.8579C147.656 19.8579 150.708 21.7886 151.318 26.5117H148.157C147.689 23.5421 146.038 22.4322 143.344 22.4322C140.974 22.4322 139.608 23.613 139.608 25.1864C139.608 30.4822 152 26.1163 152 33.9536" fill="white"/>
+<path d="M94.6968 20.2126C94.3875 20.1935 94.0535 20.1826 93.7305 20.1826C91.431 20.1826 89.5285 20.9407 88.2337 22.6696V20.3244H85.0719V39.3233H88.2337V29.577C88.2337 26.1411 89.8871 22.8305 93.6922 22.8305C94.0617 22.8305 94.3848 22.8305 94.6968 22.8305V20.2099V20.2126Z" fill="white"/>
+</svg><span>Legal Update</span></a>
+  <div class="langs" id="langs" role="group" aria-label="Language"></div>
+</div></header>
+<main>
+  <h1 id="h"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="filters">
+    <div class="wide"><label for="q" id="lq"></label><input id="q" type="search" autocomplete="off"></div>
+    <div><label for="fsrc" id="lsrc"></label><select id="fsrc"></select></div>
+    <div><label for="flev" id="llev"></label><select id="flev"></select></div>
+    <div><label for="ftop" id="ltop"></label><select id="ftop"></select></div>
+    <div><label for="fmon" id="lmon"></label><select id="fmon"></select></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="count"><span id="count"></span><a id="csv" href="../data/compliance/compliance-log-2026.csv" download></a></div>
+  <div id="out"></div>
+</main>
+<script>
+var L = {
+ en:{h:"Compliance log", lead:"Every official publication collected since 1 January 2026, with the verdict in force: retained as relevant, assessed as not relevant, or set aside on the type of document. Each verdict carries its reason and the date it was given.",
+     q:"Search title or reason", src:"Source", lev:"Level", top:"Subject area", mon:"Month", all:"All", rel:"Relevant", not:"Not relevant", exc:"Excluded by rule", reset:"Clear filters",
+     count:"{n} of {t} publications", csv:"Download as CSV", date:"Published", pub:"Publication and reason", topics:"Subject areas", verdict:"Verdict",
+     basis:{"title":"assessed on the title","full text":"assessed on the full text","rule":"rule on the type of document","manual":"decided by a person"}, on:"{d}", entry:"Entry on the site", prov:"Provision", look:"On reading the full text", none:"No publications match these filters.", load:"Loading the log…", fail:"The log could not be loaded.",
+     prev:"Previous", next:"Next", of:"Page {p} of {n}", months:["January","February","March","April","May","June","July","August","September","October","November","December"],
+     topicsN:{"soil":"Soil","environmental-law":"Environmental law","environmental-safety":"Environmental safety","permitting":"Environment and permitting","energy-climate":"Energy and climate","circular-products":"Circular economy and products"},
+     lv:{EU:"EU",BE:"Federal",VL:"Flanders",BRU:"Brussels",WAL:"Wallonia"}},
+ nl:{h:"Nalevingslogboek", lead:"Elke officiële publicatie die sinds 1 januari 2026 is verzameld, met het geldende oordeel: behouden als relevant, beoordeeld als niet relevant, of geweerd op soort document. Elk oordeel vermeldt de reden en de datum.",
+     q:"Zoek in titel of reden", src:"Bron", lev:"Niveau", top:"Domein", mon:"Maand", all:"Alle", rel:"Relevant", not:"Niet relevant", exc:"Geweerd op regel", reset:"Filters wissen",
+     count:"{n} van {t} publicaties", csv:"Download als CSV", date:"Gepubliceerd", pub:"Publicatie en reden", topics:"Domeinen", verdict:"Oordeel",
+     basis:{"title":"beoordeeld op de titel","full text":"beoordeeld op de volledige tekst","rule":"regel op soort document","manual":"beslist door een persoon"}, on:"{d}", entry:"Item op de site", prov:"Bepaling", look:"Na lezing van de volledige tekst", none:"Geen publicaties voor deze filters.", load:"Het logboek wordt geladen…", fail:"Het logboek kon niet worden geladen.",
+     prev:"Vorige", next:"Volgende", of:"Pagina {p} van {n}", months:["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"],
+     topicsN:{"soil":"Bodem","environmental-law":"Omgevingsrecht","environmental-safety":"Omgevingsveiligheid","permitting":"Omgeving en vergunningen","energy-climate":"Energie en klimaat","circular-products":"Circulaire economie en producten"},
+     lv:{EU:"EU",BE:"Federaal",VL:"Vlaanderen",BRU:"Brussel",WAL:"Wallonië"}},
+ fr:{h:"Registre de conformité", lead:"Chaque publication officielle collectée depuis le 1er janvier 2026, avec le verdict en vigueur : retenue comme pertinente, évaluée comme non pertinente, ou écartée selon le type de document. Chaque verdict mentionne son motif et sa date.",
+     q:"Chercher dans le titre ou le motif", src:"Source", lev:"Niveau", top:"Domaine", mon:"Mois", all:"Tous", rel:"Pertinent", not:"Non pertinent", exc:"Écarté par règle", reset:"Effacer les filtres",
+     count:"{n} publications sur {t}", csv:"Télécharger en CSV", date:"Publié", pub:"Publication et motif", topics:"Domaines", verdict:"Verdict",
+     basis:{"title":"évalué sur le titre","full text":"évalué sur le texte intégral","rule":"règle sur le type de document","manual":"décidé par une personne"}, on:"{d}", entry:"Élément sur le site", prov:"Disposition", look:"À la lecture du texte intégral", none:"Aucune publication ne correspond à ces filtres.", load:"Chargement du registre…", fail:"Le registre n'a pas pu être chargé.",
+     prev:"Précédent", next:"Suivant", of:"Page {p} sur {n}", months:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],
+     topicsN:{"soil":"Sol","environmental-law":"Droit de l'environnement","environmental-safety":"Sécurité environnementale","permitting":"Environnement et permis","energy-climate":"Énergie et climat","circular-products":"Économie circulaire et produits"},
+     lv:{EU:"UE",BE:"Fédéral",VL:"Flandre",BRU:"Bruxelles",WAL:"Wallonie"}}
+};
+var PAGE = 50, ROWS = [], state = {lang:"en", q:"", src:"", lev:"", top:"", mon:"", v:{}, page:1}, failed = false;
+try { var sl = localStorage.getItem("slu-lang"); if (L[sl]) state.lang = sl; } catch (e) {}
+function T(){ return L[state.lang]; }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function dmy(d){ var p = String(d).slice(0,10).split("-"); return p.length < 3 ? "" : parseInt(p[2],10)+"/"+parseInt(p[1],10)+"/"+p[0].slice(2); }
+function safeUrl(u){ return /^https?:\/\//i.test(u) ? u : "#"; }
+// CSV with quoted fields, doubled quotes and line breaks inside quotes
+function parseCSV(text){
+  var rows = [], row = [], cur = "", q = false, i = 0, c;
+  for (; i < text.length; i++){
+    c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ","){ row.push(cur); cur = ""; }
+    else if (c === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if (c !== "\r") cur += c;
+  }
+  if (cur !== "" || row.length){ row.push(cur); rows.push(row); }
+  var head = rows.shift() || [];
+  return rows.filter(function(r){ return r.length === head.length; }).map(function(r){ var o = {}; head.forEach(function(h, k){ o[h] = r[k]; }); return o; });
+}
+function matches(r, skipVerdict){
+  if (state.src && r.source !== state.src) return false;
+  if (state.lev && r.level !== state.lev) return false;
+  if (state.top && (" "+r.topics+" ").indexOf(" "+state.top+" ") < 0) return false;
+  if (state.mon && r.published_on.slice(0,7) !== state.mon) return false;
+  if (!skipVerdict){ var on = Object.keys(state.v).filter(function(k){ return state.v[k]; }); if (on.length && on.indexOf(r.verdict) < 0) return false; }
+  if (state.q){ var w = state.q.toLowerCase().split(/\s+/).filter(Boolean); for (var i = 0; i < w.length; i++) if (r._hay.indexOf(w[i]) < 0) return false; }
+  return true;
+}
+function options(id, values, label, cur){
+  document.getElementById(id).innerHTML = '<option value="">'+esc(T().all)+'</option>'+values.map(function(v){ return '<option value="'+esc(v)+'"'+(v === cur ? ' selected' : '')+'>'+esc(label(v))+'</option>'; }).join("");
+}
+function uniq(key){ var s = {}; ROWS.forEach(function(r){ if (r[key]) s[r[key]] = 1; }); return Object.keys(s).sort(); }
+function chrome(){
+  var t = T(); document.documentElement.lang = state.lang; document.title = t.h + " · Sertius Legal Update";
+  document.getElementById("h").textContent = t.h; document.getElementById("lead").textContent = t.lead;
+  ["q","src","lev","top","mon"].forEach(function(k){ document.getElementById("l"+k).textContent = t[k]; });
+  document.getElementById("csv").textContent = t.csv;
+  document.getElementById("langs").innerHTML = ["en","nl","fr"].map(function(l){ return '<button type="button" data-lang="'+l+'" aria-pressed="'+(l === state.lang)+'">'+l.toUpperCase()+'</button>'; }).join("");
+  options("fsrc", uniq("source"), function(v){ return v; }, state.src);
+  options("flev", ["EU","BE","VL","BRU","WAL"].filter(function(v){ return ROWS.some(function(r){ return r.level === v; }); }), function(v){ return t.lv[v] || v; }, state.lev);
+  options("ftop", Object.keys(t.topicsN), function(v){ return t.topicsN[v]; }, state.top);
+  var months = {}; ROWS.forEach(function(r){ months[r.published_on.slice(0,7)] = 1; });
+  options("fmon", Object.keys(months).sort().reverse(), function(v){ var p = v.split("-"); return t.months[parseInt(p[1],10)-1]+" "+p[0]; }, state.mon);
+}
+function pager(page, pages){
+  if (pages < 2) return "";
+  var t = T(), nums = [], i, mid = "", prev = 0;
+  for (i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i);
+  nums.forEach(function(k){ if (prev && k - prev > 1) mid += '<span class="gap">…</span>'; mid += '<button type="button" class="pg'+(k === page ? ' on' : '')+'" data-page="'+k+'"'+(k === page ? ' aria-current="page"' : '')+'>'+k+'</button>'; prev = k; });
+  return '<nav class="pager"><button type="button" class="pg wide" data-page="'+(page-1)+'"'+(page <= 1 ? ' disabled' : '')+'>‹ '+t.prev+'</button>'+mid+'<button type="button" class="pg wide" data-page="'+(page+1)+'"'+(page >= pages ? ' disabled' : '')+'>'+t.next+' ›</button><span class="pgof">'+t.of.replace("{p}", page).replace("{n}", pages)+'</span></nav>';
+}
+function num(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, state.lang === "en" ? "," : "."); }
+function draw(){
+  var t = T(), out = document.getElementById("out");
+  if (failed){ out.innerHTML = '<p class="empty">'+t.fail+'</p>'; return; }
+  if (!ROWS.length){ out.innerHTML = '<p class="empty">'+t.load+'</p>'; return; }
+  var base = ROWS.filter(function(r){ return matches(r, true); }), n = {relevant:0, "not relevant":0, excluded:0};
+  base.forEach(function(r){ n[r.verdict] = (n[r.verdict] || 0) + 1; });
+  document.getElementById("chips").innerHTML = [["relevant", t.rel], ["not relevant", t.not], ["excluded", t.exc]].map(function(v){
+    return '<button type="button" class="chip" data-v="'+v[0]+'" aria-pressed="'+!!state.v[v[0]]+'">'+esc(v[1])+'<i>'+num(n[v[0]] || 0)+'</i></button>'; }).join("")+'<button type="button" class="linkbtn" id="reset">'+t.reset+'</button>';
+  var rows = base.filter(function(r){ return matches(r); }), pages = Math.max(1, Math.ceil(rows.length / PAGE));
+  state.page = Math.min(Math.max(1, state.page), pages);
+  document.getElementById("count").textContent = t.count.replace("{n}", num(rows.length)).replace("{t}", num(ROWS.length));
+  if (!rows.length){ out.innerHTML = '<p class="empty">'+t.none+'</p>'; return; }
+  var vc = {relevant:["v-rel", t.rel], "not relevant":["v-not", t.not], excluded:["v-exc", t.exc]};
+  out.innerHTML = '<table><thead><tr><th>'+t.date+'</th><th>'+t.lev+'</th><th>'+t.src+'</th><th>'+t.pub+'</th><th>'+t.topics+'</th><th>'+t.verdict+'</th></tr></thead><tbody>'+
+    rows.slice((state.page-1)*PAGE, state.page*PAGE).map(function(r){
+      var meta = [t.basis[r.basis] || r.basis, r.assessed_on ? t.on.replace("{d}", dmy(r.assessed_on)) : ""].filter(Boolean).join(" · ");
+      return '<tr><td class="d">'+dmy(r.published_on)+'</td><td class="l">'+esc(t.lv[r.level] || r.level)+'</td><td class="s">'+esc(r.source)+'</td>'+
+        '<td class="t"><a href="'+esc(safeUrl(r.url))+'" target="_blank" rel="noopener">'+esc(r.title || r.publication_id)+'</a>'+
+        (r.reason ? '<span class="r">'+esc(r.reason)+'</span>' : '')+
+        (r.provision ? '<span class="r">'+t.prov+': '+esc(r.provision)+'</span>' : '')+
+        (r.second_look ? '<span class="r">'+t.look+': '+esc(r.second_look)+'</span>' : '')+
+        '<span class="m">'+esc(meta)+(r.entry_id && r.verdict === "relevant" ? ' · <a href="./#'+esc(r.entry_id)+'">'+t.entry+'</a>' : '')+'</span></td>'+
+        '<td>'+r.topics.split(" ").filter(Boolean).map(function(k){ return '<span class="tg">'+esc(t.topicsN[k] || k)+'</span>'; }).join("")+'</td>'+
+        '<td><span class="v '+vc[r.verdict][0]+'">'+esc(vc[r.verdict][1])+'</span></td></tr>';
+    }).join("")+'</tbody></table>'+pager(state.page, pages);
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button") : null; if (!b) return;
+  if (b.dataset.lang){ state.lang = b.dataset.lang; try { localStorage.setItem("slu-lang", state.lang); } catch (err) {} chrome(); draw(); }
+  else if (b.dataset.v){ state.v[b.dataset.v] = !state.v[b.dataset.v]; state.page = 1; draw(); }
+  else if (b.dataset.page){ state.page = parseInt(b.dataset.page, 10) || 1; draw(); document.getElementById("chips").scrollIntoView({block:"start"}); }
+  else if (b.id === "reset"){ state.q = state.src = state.lev = state.top = state.mon = ""; state.v = {}; state.page = 1; document.getElementById("q").value = ""; chrome(); draw(); }
+});
+document.addEventListener("input", function(e){ if (e.target.id === "q"){ state.q = e.target.value; state.page = 1; draw(); } });
+document.addEventListener("change", function(e){ var m = {fsrc:"src", flev:"lev", ftop:"top", fmon:"mon"}[e.target.id]; if (m){ state[m] = e.target.value; state.page = 1; draw(); } });
+chrome(); draw();
+fetch("../data/compliance/compliance-log-2026.csv", {cache:"no-store"}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); }).then(function(text){
+  ROWS = parseCSV(text); ROWS.forEach(function(r){ r._hay = (r.title+" "+r.reason+" "+r.provision+" "+r.publication_id).toLowerCase(); });
+  chrome(); draw();
+}).catch(function(){ failed = true; draw(); });
+</script>
+</body>
+</html>

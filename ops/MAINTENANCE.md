@@ -10,7 +10,7 @@ line on the status page (`#status`, "Software and security"), in `data/maintenan
 |---|---|---|
 | Update proposals for Python packages (`pipeline/`, `server/`), GitHub Actions and the server's base image | Dependabot, `.github/dependabot.yml` | packages daily, the rest weekly |
 | Tests on every proposal and every pull request: pipeline, ops, site, database load, server, known vulnerabilities | `.github/workflows/pr-checks.yml` | on each pull request |
-| Code scanning (CodeQL: Python, JavaScript, workflows; security-extended queries) | `.github/workflows/codeql.yml` | pushes to staging, pull requests, weekly |
+| Code scanning (CodeQL: Python, JavaScript, workflows; security-extended queries) | `.github/workflows/codeql.yml` | pushes to dev and staging, pull requests, weekly |
 | The maintenance check | `.github/workflows/maintenance.yml` running `ops/maintenance.py` | 04:17 and 16:17 UTC, and after a release that changes dependencies |
 
 The maintenance check looks at:
@@ -28,18 +28,18 @@ The maintenance check looks at:
 ## How updates reach production
 
 ```
-Dependabot proposal ──▶ pull request to staging ──(pr-checks + CodeQL)──▶ maintenance check merges it
-     into staging (minor and patch only) ──▶ staging build and preview ──▶ release page: Promote ──▶ main
+Dependabot proposal ──▶ pull request to dev ──(pr-checks + CodeQL)──▶ maintenance check merges it into
+     dev (minor and patch only) ──▶ dev build ──▶ release page: Promote ──▶ staging ──▶ Promote ──▶ main
 ```
 
-- Minor and patch updates of Python packages and Actions are merged into **staging** automatically once
-  every check on the proposal passed. They reach production only when someone promotes staging on the
-  release page, like any other change.
+- Minor and patch updates of Python packages and Actions are merged into **dev** automatically once
+  every check on the proposal passed. They reach production only when someone promotes them on the
+  release page, like any other change (dev → staging → production).
 - **Major updates and base image changes wait for a person.** They show as "updates wait for a decision".
 - Proposals that change workflow files (Actions updates) can only be merged with the release app
   (`RELEASE_APP_ID` / `RELEASE_APP_KEY`, see ops/RELEASE.md). Without it they wait too.
 - Dependabot *security* updates (which would go straight to main) are deliberately not switched on:
-  the daily version updates cover them and keep the staging route.
+  the daily version updates cover them and keep the dev and staging route.
 
 ## Lights
 
@@ -53,8 +53,8 @@ Dependabot proposal ──▶ pull request to staging ──(pr-checks + CodeQL)
 ## Release gate
 
 `python ops/maintenance.py --gate <checkout>` exits 1 when a pinned or installed package has a serious
-known vulnerability with a fix. pr-checks runs it on every pull request; the staging build is to use it as
-the check "security" (added by the staging work). If the vulnerability database cannot be reached it warns and does not block.
+known vulnerability with a fix. pr-checks runs it on every pull request; the dev and staging builds run it as
+the check "security". If the vulnerability database cannot be reached it warns and does not block.
 
 ## Files
 

@@ -4,10 +4,10 @@ name: Code scanning
 # findings themselves are visible to the repository's maintainers only.
 on:
   push:
-    branches: [staging]
+    branches: [dev, staging]
     paths-ignore: ["data/**", "staging/**", "ops/releases.json", "pipeline/NIGHT.md"]
   pull_request:
-    branches: [staging, main]
+    branches: [dev, staging, main]
   schedule:
     - cron: "37 3 * * 1"
   workflow_dispatch:

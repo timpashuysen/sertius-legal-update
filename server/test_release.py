@@ -62,12 +62,17 @@ PUB = KEY.public_key()
 REPO = "acme/legal"
 SHA = "a" * 40
 OTHER = "b" * 40
+DEV = "d" * 40
 
 
 class FakeGitHub:
     def __init__(self):
-        self.build = {"sha": SHA, "short": SHA[:7], "passed": True, "commits": [{"sha": SHA}], "files": []}
-        self.releases = {"releases": [{"id": "release-3"}, {"id": "release-2"}, {"id": "release-1"}]}
+        self.build = {"stage": "staging", "next": "production", "sha": SHA, "short": SHA[:7], "passed": True,
+                      "commits": [{"sha": SHA}], "files": []}
+        self.dev = {"stage": "dev", "next": "staging", "sha": DEV, "short": DEV[:7], "passed": True,
+                    "commits": [{"sha": DEV}], "files": []}
+        self.releases = {"releases": [{"id": "release-3"}, {"id": "release-2"}, {"id": "release-1"}],
+                         "staging": [{"id": "staging-1", "stage": "staging"}]}
         self.calls = []
         self.token_mints = 0
         self.dispatches = []
@@ -88,6 +93,9 @@ class FakeGitHub:
         if p == f"/repos/{REPO}/contents/staging/build.json":
             assert req.url.params["ref"] == "main"
             return httpx.Response(404, json={"message": "Not Found"}) if self.build is None else httpx.Response(200, json=self.build)
+        if p == f"/repos/{REPO}/contents/dev/build.json":
+            assert req.url.params["ref"] == "main"
+            return httpx.Response(404, json={"message": "Not Found"}) if self.dev is None else httpx.Response(200, json=self.dev)
         if p == f"/repos/{REPO}/contents/ops/releases.json":
             return httpx.Response(404, json={"message": "Not Found"}) if self.releases is None else httpx.Response(200, json=self.releases)
         if p.endswith("/dispatches"):
@@ -121,22 +129,39 @@ class ReleaseTests(unittest.TestCase):
     def test_page_served_without_cache(self):
         r = self.client.get("/staff/release/")
         self.assertEqual(r.status_code, 200)
-        self.assertIn("Auth", r.text)
+        self.assertIn('<script src="release.js">', r.text)
+        self.assertNotIn("<script>", r.text)  # no inline script under the server's Content-Security-Policy
         self.assertEqual(r.headers["cache-control"], "no-store")
         self.assertTrue(r.headers["content-type"].startswith("text/html"))
+        js = self.client.get("/staff/release/release.js")
+        self.assertEqual(js.status_code, 200)
+        self.assertIn("Auth", js.text)
+        self.assertTrue(js.headers["content-type"].startswith("application/javascript"))
 
     def test_state_for_any_staff(self):
         CURRENT["who"] = "admin"
         r = self.client.get("/staff/release/state")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json()["build"]["sha"], SHA)
+        self.assertEqual(r.json()["builds"]["staging"]["sha"], SHA)
+        self.assertEqual(r.json()["builds"]["dev"]["sha"], DEV)
         self.assertEqual(r.json()["releases"]["releases"][0]["id"], "release-3")
+        self.assertEqual(r.json()["releases"]["staging"][0]["id"], "staging-1")
+        self.assertNotIn("build", r.json())
 
     def test_state_tolerates_missing_files(self):
         self.gh.build = None
+        self.gh.dev = None
         self.gh.releases = None
         r = self.client.get("/staff/release/state")
-        self.assertEqual(r.json(), {"build": None, "releases": {"releases": []}})
+        self.assertEqual(r.json(), {"builds": {"dev": None, "staging": None}, "releases": {"releases": [], "staging": []}})
+
+    def test_state_fills_in_an_older_log(self):
+        self.gh.releases = {"releases": [{"id": "release-1"}]}  # written before the dev stage existed
+        self.gh.dev = None
+        r = self.client.get("/staff/release/state").json()
+        self.assertEqual(r["releases"], {"releases": [{"id": "release-1"}], "staging": []})
+        self.assertIsNone(r["builds"]["dev"])
+        self.assertEqual(r["builds"]["staging"]["sha"], SHA)
 
     def test_run_status(self):
         r = self.client.get("/staff/release/run-status?workflow=promote")
@@ -172,11 +197,51 @@ class ReleaseTests(unittest.TestCase):
     def test_promote_happy_path(self):
         with self.assertLogs("sertius.release", "INFO") as logs:
             r = self.post("promote", {"sha": SHA.upper(), "note": "  first release  ", "by": "Mallory"})
-        self.assertIn("promote started: by=Tim P sha=" + SHA, logs.output[0])
+        self.assertIn("promote started: by=Tim P from=staging to=production sha=" + SHA, logs.output[0])
         self.assertEqual(r.status_code, 202)
         self.assertEqual(r.json(), {"started": True})
         self.assertEqual(self.gh.dispatches, [("promote.yml", {"ref": "main", "inputs": {
-            "sha": SHA, "by": "Tim P", "note": "first release"}})])
+            "from": "staging", "sha": SHA, "by": "Tim P", "note": "first release"}})])
+
+    def test_promote_staging_explicitly(self):
+        r = self.post("promote", {"from": "staging", "sha": SHA})
+        self.assertEqual(r.status_code, 202)
+        self.assertEqual(self.gh.dispatches[0][1]["inputs"]["from"], "staging")
+
+    def test_promote_dev_to_staging(self):
+        with self.assertLogs("sertius.release", "INFO") as logs:
+            r = self.post("promote", {"from": "dev", "sha": DEV, "note": "try it"})
+        self.assertEqual(r.status_code, 202)
+        self.assertIn("from=dev to=staging", logs.output[0])
+        self.assertEqual(self.gh.dispatches, [("promote.yml", {"ref": "main", "inputs": {
+            "from": "dev", "sha": DEV, "by": "Tim P", "note": "try it"}})])
+
+    def test_promote_dev_checks_against_dev_build(self):
+        # the staging sha is not the dev sha
+        r = self.post("promote", {"from": "dev", "sha": SHA})
+        self.assertEqual(r.status_code, 409)
+        self.assertIn("Dev has changed", r.json()["error"])
+        self.gh.dev["passed"] = False
+        r = self.post("promote", {"from": "dev", "sha": DEV})
+        self.assertEqual(r.status_code, 409)
+        self.assertIn("checks on dev did not pass", r.json()["error"])
+        self.gh.dev = None
+        r = self.post("promote", {"from": "dev", "sha": DEV})
+        self.assertEqual(r.status_code, 409)
+        self.assertIn("no dev build", r.json()["error"])
+        self.assertEqual(self.gh.dispatches, [])
+
+    def test_promote_bad_from(self):
+        for bad in ("production", "main", "", None, 3, ["dev"]):
+            r = self.post("promote", {"from": bad, "sha": SHA})
+            self.assertEqual(r.status_code, 400, bad)
+            self.assertIn("from must be dev or staging", r.json()["error"])
+        self.assertEqual(self.gh.dispatches, [])
+
+    def test_non_superuser_cannot_promote_dev(self):
+        CURRENT["who"] = "admin"
+        self.assertEqual(self.post("promote", {"from": "dev", "sha": DEV}).status_code, 403)
+        self.assertEqual(self.gh.dispatches, [])
 
     def test_promote_wrong_sha(self):
         r = self.post("promote", {"sha": OTHER})

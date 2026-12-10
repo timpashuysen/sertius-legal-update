@@ -9,8 +9,8 @@ status page shows:
 - Runtimes (Python, Node, PostgreSQL, the server's base image): end of support, from endoflife.date.
 - The server image's operating system packages: vulnerabilities found by Trivy (summary file from the workflow).
 - Code scanning (CodeQL): open findings.
-- Update proposals (Dependabot pull requests to staging): minor and patch updates whose checks passed are
-  merged into staging here, so they reach production only through the release page like any other change.
+- Update proposals (Dependabot pull requests to dev): minor and patch updates whose checks passed are
+  merged into dev here, so they reach production only through the release page like any other change.
   Major updates and base image changes wait for a person.
 
     python ops/maintenance.py --pkgs pipeline=/tmp/pipeline.json --out data/maintenance.json [--merge]
@@ -29,6 +29,7 @@ EOL_WARN_DAYS = 180
 KNOWN_EOL = {("python", "3.11"): "2027-10-31", ("python", "3.12"): "2028-10-31", ("python", "3.13"): "2029-10-31",
              ("python", "3.14"): "2030-10-31", ("nodejs", "20"): "2026-04-30", ("nodejs", "22"): "2027-04-30",
              ("nodejs", "24"): "2028-04-30", ("postgresql", "16"): "2028-11-09", ("postgresql", "17"): "2029-11-08"}
+UPDATE_BRANCH = "dev"                             # where update proposals land (.github/dependabot.yml)
 REQUIRED_CHECK = "tests"                          # the job in pr-checks.yml
 AUTO_ECOSYSTEMS = ("pip", "github_actions")       # docker base images always wait for a person
 
@@ -56,7 +57,7 @@ def requirement_files(root=ROOT):
     files = []
     for p in sorted(glob.glob(str(root / "**" / "requirements*.txt"), recursive=True)):
         rel = pathlib.Path(p).relative_to(root).as_posix()
-        if not any(part.startswith(".") or part in ("node_modules", "venv", "stg", "staging") for part in rel.split("/")[:-1]):
+        if not any(part.startswith(".") or part in ("node_modules", "venv", "stg", "staging", "dev") for part in rel.split("/")[:-1]):
             files.append(rel)
     return files
 
@@ -84,7 +85,7 @@ def dockerfile_bases(root=ROOT):
     out = []
     for p in sorted(glob.glob(str(root / "**" / "Dockerfile*"), recursive=True)):
         rel = pathlib.Path(p).relative_to(root).as_posix()
-        if rel.startswith(("stg/", "staging/")):
+        if rel.startswith(("stg/", "staging/", "dev/")):
             continue
         for m in re.finditer(r"^FROM\s+(\S+)", pathlib.Path(p).read_text("utf-8"), re.M):
             out.append({"file": rel, "image": m.group(1)})
@@ -304,7 +305,7 @@ def check_code_scanning(net):
 # ---------------------------------------------------------------- update proposals
 
 def classify_pr(pr):
-    """(ecosystem, kind) of a Dependabot pull request; kind is "minor" (safe to merge into staging) or "major"."""
+    """(ecosystem, kind) of a Dependabot pull request; kind is "minor" (safe to merge into dev) or "major"."""
     head = pr.get("head", {}).get("ref", "")
     eco = head.split("/")[1] if head.startswith("dependabot/") and head.count("/") >= 2 else ""
     eco = eco.replace("-", "_")
@@ -344,7 +345,7 @@ def handle_updates(net, merge=False, today=None):
                 "opened": pr.get("created_at"), "base": pr.get("base", {}).get("ref")}
         state = checks_state(pr["head"]["sha"], net)
         item["checks"] = state
-        ok = kind == "minor" and eco in AUTO_ECOSYSTEMS and item["base"] == "staging" and state == "passed" and not pr.get("draft")
+        ok = kind == "minor" and eco in AUTO_ECOSYSTEMS and item["base"] == UPDATE_BRANCH and state == "passed" and not pr.get("draft")
         touches_wf = eco == "github_actions"
         if ok and merge and not (touches_wf and MERGE_TOKEN == TOKEN):
             r = net.gh(f"repos/{REPO}/pulls/{pr['number']}/merge", token=MERGE_TOKEN, method="PUT",
@@ -466,8 +467,8 @@ def summarise(rep):
         action = None
     if upd.get("merged"):
         n = len(upd["merged"])
-        text = {"en": text["en"] + f" {n} updates were added to staging.", "nl": text["nl"] + f" {n} updates toegevoegd aan staging.",
-                "fr": text["fr"] + f" {n} mises à jour ajoutées en préproduction."}
+        text = {"en": text["en"] + f" {n} updates were added to dev.", "nl": text["nl"] + f" {n} updates toegevoegd aan dev.",
+                "fr": text["fr"] + f" {n} mises à jour ajoutées au stade dev."}
     return {"light": light, "checked_at": rep["checked"], "text": text, "action": action,
             "findings": [{"light": i[0], "text": i[1], "action": i[2]} for i in found],
             "vulnerable": sum(len(p["vulns"]) for p in pk),
@@ -542,7 +543,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--pkgs", action="append", help="where=path to `pip list --format json` output")
     ap.add_argument("--trivy", help="Trivy JSON report of the server image")
-    ap.add_argument("--merge", action="store_true", help="merge passing minor and patch updates into staging")
+    ap.add_argument("--merge", action="store_true", help="merge passing minor and patch updates into dev")
     ap.add_argument("--out", default=str(ROOT / "data" / "maintenance.json"))
     ap.add_argument("--signal", help="also write the operations-page signal (ops/report_signal.py --from-json) here")
     ap.add_argument("--gate", metavar="CHECKOUT", help="release check only: exit 1 on a serious, fixable vulnerability")

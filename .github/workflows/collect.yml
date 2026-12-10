@@ -85,6 +85,7 @@ jobs:
         continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SX_ENV: production
         run: python db/load.py
       - name: Commit data
         if: github.ref == 'refs/heads/main'

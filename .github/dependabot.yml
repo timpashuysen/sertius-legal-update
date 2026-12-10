@@ -1,12 +1,12 @@
-# Update proposals. Every proposal goes to the staging branch, never straight to production (main).
-# ops/maintenance.py merges minor and patch updates whose checks passed into staging; major updates and
+# Update proposals. Every proposal goes to the dev branch, never straight to staging or production (main).
+# ops/maintenance.py merges minor and patch updates whose checks passed into dev; major updates and
 # base image changes wait for a person. They reach production only through the release page.
 # See ops/MAINTENANCE.md.
 version: 2
 updates:
   - package-ecosystem: pip
     directories: ["/pipeline", "/server"]
-    target-branch: staging
+    target-branch: dev
     schedule: {interval: daily, time: "04:00", timezone: Europe/Brussels}
     open-pull-requests-limit: 10
     groups:
@@ -15,7 +15,7 @@ updates:
     commit-message: {prefix: "Update"}
   - package-ecosystem: github-actions
     directory: "/"
-    target-branch: staging
+    target-branch: dev
     schedule: {interval: weekly, day: monday, time: "04:00", timezone: Europe/Brussels}
     groups:
       minor-and-patch:
@@ -23,6 +23,6 @@ updates:
     commit-message: {prefix: "Update"}
   - package-ecosystem: docker
     directory: "/server"
-    target-branch: staging
+    target-branch: dev
     schedule: {interval: weekly, day: monday, time: "04:00", timezone: Europe/Brussels}
     commit-message: {prefix: "Update"}
