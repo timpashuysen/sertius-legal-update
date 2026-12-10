@@ -144,6 +144,18 @@ class BuildContextTest(unittest.TestCase):
         self.assertFalse((out / "server" / ".env").exists())
 
 
+    def test_the_tribunal_job_has_its_collector(self):
+        with tempfile.TemporaryDirectory() as out:
+            ctx = hosting.build_context(hosting.ROOT, "production", pathlib.Path(out) / "ctx")
+            self.assertTrue((ctx / "pipeline" / "rvvb_fetch.py").is_file())
+            self.assertTrue((ctx / "server" / "rvvb_job.py").is_file())
+
+    def test_the_tribunal_job_is_production_only_and_off_unless_switched_on(self):
+        main_tf = (hosting.INFRA / "main.tf").read_text()
+        self.assertIn('var.env == "production" && var.rvvb_job', main_tf)
+        self.assertFalse(hosting.env_settings("dev")["rvvb_job"])
+        self.assertEqual(json.loads(hosting.tofu_vars("dev", "i", "l", {}, {}, "")["TF_VAR_rvvb_job"]), False)
+
     def test_the_schema_goes_in_for_the_start_up(self):
         self.assertTrue((self.build("dev") / "db" / "schema.sql").exists())
 
@@ -213,7 +225,7 @@ class TofuVarsTest(unittest.TestCase):
         e = hosting.environments()
         for env in hosting.ENVS:
             self.assertIn(env, e)
-            self.assertEqual(set(e[env]) - {"hostname", "dns_ready", "db_public", "db_public_cidrs", "settings"}, set())
+            self.assertEqual(set(e[env]) - {"hostname", "dns_ready", "db_public", "db_public_cidrs", "settings", "rvvb_job"}, set())
             self.assertNotIn("0.0.0.0/0", e[env].get("db_public_cidrs", []))
             for k in e[env]["settings"]:
                 self.assertNotIn(k, hosting.RESERVED - {"SX_SITE_PUBLIC"})
@@ -342,6 +354,20 @@ class DeployTest(unittest.TestCase):
         with mock.patch("sys.stdout", new=io.StringIO()):
             self.assertIsNone(hosting.deploy("dev", self.dir, skip_if_live=True, api=hosting.Scaleway(opener=self.api)))
         self.assertEqual(self.applied, [])
+
+
+class TofuStateTest(unittest.TestCase):
+    def test_a_new_environment_without_state_has_nothing(self):
+        t = hosting.Tofu("dev")
+        empty = subprocess.CompletedProcess([], 1, "", "Error: No state file was found\n")
+        with mock.patch.object(hosting.subprocess, "run", return_value=empty):
+            self.assertFalse(t.has("scaleway_registry_namespace.web"))
+        listed = subprocess.CompletedProcess([], 0, "scaleway_registry_namespace.web\n", "")
+        with mock.patch.object(hosting.subprocess, "run", return_value=listed):
+            self.assertTrue(t.has("scaleway_registry_namespace.web"))
+        broken = subprocess.CompletedProcess([], 1, "", "Error: access denied")
+        with mock.patch.object(hosting.subprocess, "run", return_value=broken), self.assertRaises(hosting.Stop):
+            t.has("scaleway_registry_namespace.web")
 
 
 class CommandTest(unittest.TestCase):

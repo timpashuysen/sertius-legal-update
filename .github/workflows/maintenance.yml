@@ -72,8 +72,15 @@ jobs:
           MERGE_TOKEN: ${{ steps.app.outputs.token || github.token }}
         run: |
           set -o pipefail
-          python ops/maintenance.py $PKG_ARGS $TRIVY_ARGS --merge --out /tmp/maintenance.json --signal /tmp/updates-signal.json | tee /tmp/out.txt
+          python ops/maintenance.py $PKG_ARGS $TRIVY_ARGS --merge --out /tmp/maintenance.json --detail /tmp/maintenance-detail.json --signal /tmp/updates-signal.json | tee /tmp/out.txt
           grep '^MERGED=' /tmp/out.txt >> "$GITHUB_OUTPUT" || true
+      # The full report (which packages, which findings) stays with the run, not in the public repository.
+      - name: Keep the full report with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: maintenance-detail
+          path: /tmp/maintenance-detail.json
+          retention-days: 30
       - name: Start the dev build for merged updates
         if: steps.check.outputs.MERGED != ''
         env:

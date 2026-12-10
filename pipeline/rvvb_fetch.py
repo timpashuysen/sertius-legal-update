@@ -1,6 +1,7 @@
 """Backfill of rulings of the Raad voor Vergunningsbetwistingen and the Handhavingscollege (dbrc.be).
 
-No AI. Runs where dbrc.be can be reached (it refuses GitHub's servers), in slices:
+No AI. Runs where dbrc.be can be reached (it refuses GitHub's servers), in slices: in production as a
+scheduled job on Scaleway (server/rvvb_job.py), until then from a scheduled Claude task:
     python pipeline/rvvb_fetch.py --minutes 9
 Phase 1 walks the public list (20 PDF links per page, sorted by name, descending) and records the
 names of work years 2023-2024 and later. Phase 2 downloads each ruling, reads its date and text,
@@ -102,8 +103,8 @@ def subject(text):
     return m.group(0)[:300] if m else ""
 
 
-def fetch_rulings(idx, deadline):
-    tdir = DATA / "text"
+def fetch_rulings(idx, deadline, data=None):
+    tdir = (data or DATA) / "text"
     tdir.mkdir(exist_ok=True)
     for n, r in idx["rulings"].items():
         if not recent(n) and "kept" not in r:
@@ -138,11 +139,13 @@ def fetch_rulings(idx, deadline):
     return not any("kept" not in r for r in idx["rulings"].values())
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--minutes", type=float, default=9)
-    deadline = time.time() + ap.parse_args().minutes * 60 - 45
-    idx = json.loads(INDEX.read_text("utf-8")) if INDEX.exists() else {"rulings": {}}
+def run(minutes, data=None):
+    """One slice of work on the index in `data` (default: this repository's data/). Returns the summary.
+    Also called by server/rvvb_job.py, the scheduled job in production, with a folder of its own."""
+    data = pathlib.Path(data) if data else DATA
+    index = data / "rvvb-index.json"
+    deadline = time.time() + minutes * 60 - 45
+    idx = json.loads(index.read_text("utf-8")) if index.exists() else {"rulings": {}}
     # The list is walked again every few days, so that new rulings are found: names already known are kept.
     st = idx.setdefault("list", {"page": 0, "jump": 0, "done": False})
     if st.get("done") and time.time() - st.get("walked_at", 0) > RELIST_DAYS * 86400:
@@ -152,12 +155,18 @@ def main():
         if r.get("why") == "read by the digest stage":
             r.pop("kept", None)
             r.pop("why", None)
-    finished = done and fetch_rulings(idx, deadline)
+    finished = done and fetch_rulings(idx, deadline, data)
     rs = idx["rulings"].values()
     idx["summary"] = {"names": len(idx["rulings"]), "read": sum("kept" in r for r in rs), "kept": sum(r.get("kept", 0) for r in rs),
                       "list_done": done, "finished": bool(finished), "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    INDEX.write_text(json.dumps(idx, ensure_ascii=False, indent=0), "utf-8")
-    print(json.dumps(idx["summary"]))
+    index.write_text(json.dumps(idx, ensure_ascii=False, indent=0), "utf-8")
+    return idx["summary"]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--minutes", type=float, default=9)
+    print(json.dumps(run(ap.parse_args().minutes)))
 
 
 if __name__ == "__main__":

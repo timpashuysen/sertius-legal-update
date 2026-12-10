@@ -37,6 +37,7 @@ ST=__ST__;PROC=__PROC__;MAINT=__MAINT__;
   check(l+" list",listHTML().html);state.page=2;check(l+" list page 2",listHTML().html);state.page=1;
   check(l+" item",viewItem(ITEMS[0]));check(l+" about",viewAbout());check(l+" status",viewStatus());
   if(viewStatus().indexOf(SL[l].swRow)<0){bad++;console.log("FAIL "+l+" status has no software line");}
+  if(/pypdf|vulnerab|kwetsba/i.test(viewStatus().split(SL[l].sw)[1]||"")){bad++;console.log("FAIL "+l+" public status names vulnerabilities");}
   chrome();check(l+" footer",document.getElementById("foot").innerHTML);});
 process.exit(bad?1:0);
 """

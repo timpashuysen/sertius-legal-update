@@ -1,8 +1,11 @@
 # Software maintenance and security
 
 Everything the app is built on is checked automatically. Nobody needs to open GitHub: the result is a
-line on the status page (`#status`, "Software and security"), in `data/maintenance.json`, and as the
-"updates" signal on the operations page (`ops/report_signal.py`, when present).
+light with a general sentence on the public status page (`#status`, "Software and security"), in
+`data/maintenance.json`, and as the "updates" signal on the operations page. None of these name packages,
+findings or counts: the repository and site are public, and a list of open holes would only help an
+attacker. The full report is kept with each run of the maintenance workflow as the artifact
+`maintenance-detail` (30 days). Once the app server is hosted, the detail belongs on its staff pages.
 
 ## What runs
 
@@ -60,5 +63,5 @@ the check "security". If the vulnerability database cannot be reached it warns a
 
 - `ops/maintenance.py`, `ops/test_maintenance.py` (offline tests)
 - `pipeline/requirements.txt`: the pipeline's exact package versions, used by every workflow
-- `data/maintenance.json`: the report (written by the workflow only). `summary` holds `light`, `text`
-  and `action` in en/nl/fr, `checked_at`, counts and `findings`.
+- `data/maintenance.json`: the public summary (written by the workflow only): `summary.light`, `text` and
+  `action` in en/nl/fr, `checked_at`, `waiting`, `merged`. The full report is the run artifact.
