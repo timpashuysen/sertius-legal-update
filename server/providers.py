@@ -72,7 +72,9 @@ class Keys:
                 found = {}
                 for k in r.json().get("keys", []):
                     if k.get("kid") and k.get("kty") == "RSA" and k.get("use", "sig") == "sig":
-                        found[k["kid"]] = jwt.PyJWK(k, algorithm="RS256")
+                        key = jwt.PyJWK(k, algorithm="RS256")
+                        key.issuer = k.get("issuer")          # Microsoft: the issuer this key may sign for
+                        found[k["kid"]] = key
                 self.keys, self.fetched = found, time.time()
         if kid not in self.keys:
             raise SignInError("token", "unknown signing key")
@@ -100,7 +102,7 @@ class Provider:
     def client_secret(self):
         raise NotImplementedError
 
-    def check_issuer(self, claims):
+    def check_issuer(self, claims, key=None):
         raise NotImplementedError
 
     def identity(self, claims, user_form=None):
@@ -162,7 +164,7 @@ class Provider:
             )
         except jwt.PyJWTError as e:
             raise SignInError("token", str(e))
-        self.check_issuer(claims)
+        self.check_issuer(claims, key)
         got = claims.get("nonce")
         if not isinstance(got, str) or not secrets.compare_digest(got, nonce):
             raise SignInError("token", "nonce does not match")
@@ -194,12 +196,15 @@ class Microsoft(Provider):
     def extra_params(self):
         return {"prompt": "select_account"}
 
-    def check_issuer(self, claims):
+    def check_issuer(self, claims, key=None):
         tid = str(claims.get("tid", "")).lower()
         if not GUID.match(tid):
             raise SignInError("token", "no tenant id")
         if claims.get("iss") != f"https://login.microsoftonline.com/{tid}/v2.0":
             raise SignInError("token", "issuer does not match the tenant")
+        key_issuer = getattr(key, "issuer", None)
+        if key_issuer and key_issuer.replace("{tenantid}", tid) != claims["iss"]:
+            raise SignInError("token", "key not valid for this issuer")
         fixed = (self.s.microsoft_tenant or "common").lower()
         if fixed not in ("common", "organizations", "consumers") and tid != fixed:
             raise SignInError("token", "tenant not allowed")
@@ -210,11 +215,10 @@ class Microsoft(Provider):
         if not GUID.match(oid):
             raise SignInError("token", "no object id")
         email = (claims.get("email") or "").strip()
-        staff = bool(self.s.staff_tenant_id) and tid == self.s.staff_tenant_id
-        if staff and self.s.staff_group_id:
-            # the app registration must send group ids (groupMembershipClaims: SecurityGroup or ApplicationGroup)
-            groups = claims.get("groups") or []
-            staff = isinstance(groups, list) and self.s.staff_group_id in [str(g).lower() for g in groups]
+        # Members of Sertius' tenant only: a guest (acct 1, or a token whose idp is another issuer) signs in
+        # through Sertius' tenant too, with Sertius' tid. acct is an optional claim of our app registration.
+        member = str(claims.get("acct", "")) == "0" and claims.get("idp", claims["iss"]) == claims["iss"]
+        staff = bool(self.s.staff_tenant_id) and tid == self.s.staff_tenant_id and member
         if not email and staff:
             email = (claims.get("preferred_username") or "").strip()
         first, last = claims.get("given_name") or "", claims.get("family_name") or ""
@@ -223,7 +227,7 @@ class Microsoft(Provider):
         return Identity(
             provider=self.name, subject=f"{tid}:{oid}", email=email,
             # inside Sertius' own tenant the addresses are Sertius' to give out
-            email_verified=bool(email) and (staff or _true(claims.get("xms_edov"))),
+            email_verified=bool(email) and (staff or (_true(claims.get("xms_edov")) and member)),
             first_name=first, last_name=last, tenant_id=tid, staff_tenant=staff,
         )
 
@@ -244,7 +248,7 @@ class Google(Provider):
     def extra_params(self):
         return {"prompt": "select_account"}
 
-    def check_issuer(self, claims):
+    def check_issuer(self, claims, key=None):
         if claims.get("iss") not in ("https://accounts.google.com", "accounts.google.com"):
             raise SignInError("token", "issuer is not Google")
 
@@ -280,7 +284,7 @@ class Apple(Provider):
             self.s.apple_private_key, algorithm="ES256", headers={"kid": self.s.apple_key_id},
         )
 
-    def check_issuer(self, claims):
+    def check_issuer(self, claims, key=None):
         if claims.get("iss") != "https://appleid.apple.com":
             raise SignInError("token", "issuer is not Apple")
 

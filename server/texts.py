@@ -17,6 +17,7 @@ T = {
         "errors": {
             "not_invited": "This account has no access yet. Ask your contact at Sertius to add {email}.",
             "unverified": "The provider did not confirm the e-mail address of this account, so we cannot link it. Try another way to sign in, or contact Sertius.",
+            "already_linked": "{email} is already linked to another sign-in account. Use that one, or ask Sertius to link this one.",
             "staff_use_microsoft": "Sertius staff sign in with Microsoft, using their Sertius account.",
             "revoked": "Access for this account has been withdrawn. Contact Sertius if this is a mistake.",
             "cancelled": "Sign-in was cancelled.",
@@ -38,6 +39,7 @@ T = {
         "errors": {
             "not_invited": "Dit account heeft nog geen toegang. Vraag uw contactpersoon bij Sertius om {email} toe te voegen.",
             "unverified": "De dienst heeft het e-mailadres van dit account niet bevestigd, dus we kunnen het niet koppelen. Meld u op een andere manier aan of neem contact op met Sertius.",
+            "already_linked": "{email} is al gekoppeld aan een ander aanmeldaccount. Gebruik dat account, of vraag Sertius om dit account te koppelen.",
             "staff_use_microsoft": "Medewerkers van Sertius melden zich aan met Microsoft, met hun Sertius-account.",
             "revoked": "De toegang voor dit account is ingetrokken. Neem contact op met Sertius als dit een vergissing is.",
             "cancelled": "Het aanmelden werd geannuleerd.",
@@ -59,6 +61,7 @@ T = {
         "errors": {
             "not_invited": "Ce compte n’a pas encore accès. Demandez à votre contact chez Sertius d’ajouter {email}.",
             "unverified": "Le service n’a pas confirmé l’adresse e-mail de ce compte, nous ne pouvons donc pas le relier. Essayez un autre mode de connexion ou contactez Sertius.",
+            "already_linked": "{email} est déjà lié à un autre compte de connexion. Utilisez celui-ci, ou demandez à Sertius de lier ce compte.",
             "staff_use_microsoft": "Les collaborateurs de Sertius se connectent avec Microsoft, avec leur compte Sertius.",
             "revoked": "L’accès de ce compte a été retiré. Contactez Sertius s’il s’agit d’une erreur.",
             "cancelled": "La connexion a été annulée.",

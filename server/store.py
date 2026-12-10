@@ -63,6 +63,9 @@ class PgStore:
         self._run("update person set first_name = %s, last_name = %s "
                   "where id = %s and first_name = '' and last_name = ''", (first_name, last_name, person_id))
 
+    def has_identity(self, person_id):
+        return self._one("select 1 from person_identity where person_id = %s limit 1", (person_id,)) is not None
+
     def link_identity(self, provider, subject, person_id, email, tenant_id):
         self._run(
             "insert into person_identity (provider, subject, person_id, email_at_link, tenant_id) "
@@ -140,6 +143,9 @@ class MemoryStore:
         p = self.people[person_id]
         if not p["first_name"] and not p["last_name"]:
             p["first_name"], p["last_name"] = first_name, last_name
+
+    def has_identity(self, person_id):
+        return person_id in self.identities.values()
 
     def link_identity(self, provider, subject, person_id, email, tenant_id):
         self.identities.setdefault((provider, subject), person_id)

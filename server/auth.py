@@ -80,11 +80,8 @@ class Auth:
         return value[:1000]
 
     def _ip(self, request):
+        # behind a proxy, uvicorn's --proxy-headers (trusting only that proxy) has already set request.client
         ip = request.client.host if request.client else None
-        if self.s.trust_proxy:
-            fwd = request.headers.get("x-forwarded-for", "")
-            if fwd:
-                ip = fwd.split(",")[-1].strip()   # the address our own proxy saw, not one the browser wrote
         try:
             return str(ipaddress.ip_address(ip)) if ip else None
         except ValueError:
@@ -156,6 +153,10 @@ class Auth:
         if person is None:
             if ident.email and ident.email_verified:
                 person = st.person_by_email(ident.email)
+                # An invitation links one account, once. After that a verified address alone is not enough:
+                # it may be an old account on a recycled address. Sertius' own tenant is the exception.
+                if person is not None and not ident.staff_tenant and st.has_identity(person["id"]):
+                    raise SignInError("already_linked", ident.email)
                 if person is None and ident.staff_tenant:
                     person = st.create_person(ident.email, ident.first_name, ident.last_name, "sertius")
                 if person is not None:
@@ -256,7 +257,7 @@ class Auth:
 
         def fail(code, detail="", email=""):
             self.store.log(name, code, None, email, detail, ip)
-            resp = self.login_page(request, code, email, status=400 if code not in ("not_invited", "revoked", "staff_use_microsoft") else 403)
+            resp = self.login_page(request, code, email, status=400 if code not in ("not_invited", "revoked", "staff_use_microsoft", "already_linked") else 403)
             self._clear_cookie(resp, self.signin_cookie, same)
             return resp
 
@@ -273,7 +274,7 @@ class Auth:
             ident = await prov.sign_in(str(params["code"]), data["v"], data["n"], self.http, params.get("user"))
             person = await run_in_threadpool(self.resolve, ident)
         except SignInError as e:
-            code = e.code if e.code in ("not_invited", "unverified", "revoked", "staff_use_microsoft") else "failed"
+            code = e.code if e.code in ("not_invited", "unverified", "revoked", "staff_use_microsoft", "already_linked") else "failed"
             return await run_in_threadpool(fail, code, e.detail, getattr(e, "detail", "") if code != "failed" else "")
         except httpx.HTTPError as e:
             return await run_in_threadpool(fail, "failed", f"network: {e.__class__.__name__}")
@@ -309,7 +310,7 @@ class Auth:
 
     async def dev(self, request):
         """Local only (refused by the settings check elsewhere): sign in as any e-mail address."""
-        if not self.s.dev_login or self.s.env != "development":
+        if not self.s.dev_login or self.s.env != "development" or self._ip(request) not in ("127.0.0.1", "::1"):
             raise HTTPException(404)
         if request.method == "GET":
             nxt = escape(self.safe_next(request.query_params.get("next", "/")))

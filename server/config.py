@@ -25,7 +25,6 @@ class Settings:
     session_hours: int = 168                  # a customer session lasts a week
     staff_session_hours: int = 12             # a staff session lasts a working day
     staff_tenant_id: str = ""                 # Sertius' Microsoft tenant id: staff sign in from there
-    staff_group_id: str = ""                  # optional: only members of this Entra group count as employees
     microsoft_tenant: str = "common"          # common: work, school and personal accounts
     microsoft_client_id: str = ""
     microsoft_client_secret: str = ""
@@ -36,7 +35,6 @@ class Settings:
     apple_key_id: str = ""
     apple_private_key: str = ""               # contents of the .p8 file
     dev_login: bool = False                   # fake sign-in for local work; refused outside development
-    trust_proxy: bool = False                 # take the client address from X-Forwarded-For
     superusers: tuple = ()                    # e-mail addresses made superuser at their Sertius sign-in
 
     @property
@@ -61,7 +59,7 @@ class Settings:
     def check(self):
         """Refuse to start with settings that would be unsafe."""
         problems = []
-        if self.env not in ("development", "staging", "production"):
+        if self.env not in ("development", "staging", "production"):  # also when unset
             problems.append("SX_ENV must be development, staging or production")
         if len(self.secret) < 32:
             problems.append("SX_SECRET must be at least 32 characters")
@@ -86,7 +84,7 @@ class Settings:
     def from_env(cls):
         e = os.environ.get
         return cls(
-            env=e("SX_ENV", "development"),
+            env=e("SX_ENV", ""),      # required: a forgotten setting must not mean development
             public_url=e("SX_PUBLIC_URL", "http://localhost:8000").rstrip("/"),
             secret=(e("SX_SECRET") or "").encode(),
             database_url=e("DATABASE_URL", ""),
@@ -95,7 +93,6 @@ class Settings:
             session_hours=int(e("SX_SESSION_HOURS", "168")),
             staff_session_hours=int(e("SX_STAFF_SESSION_HOURS", "12")),
             staff_tenant_id=(e("SX_STAFF_TENANT_ID") or "").lower(),
-            staff_group_id=(e("SX_STAFF_GROUP_ID") or "").lower(),
             microsoft_tenant=e("SX_MICROSOFT_TENANT", "common"),
             microsoft_client_id=e("SX_MICROSOFT_CLIENT_ID", ""),
             microsoft_client_secret=e("SX_MICROSOFT_CLIENT_SECRET", ""),
@@ -106,6 +103,5 @@ class Settings:
             apple_key_id=e("SX_APPLE_KEY_ID", ""),
             apple_private_key=(e("SX_APPLE_PRIVATE_KEY") or "").replace("\\n", "\n"),
             dev_login=_flag("SX_DEV_LOGIN"),
-            trust_proxy=_flag("SX_TRUST_PROXY"),
             superusers=tuple(a.strip().lower() for a in (e("SX_SUPERUSERS") or "").split(",") if a.strip()),
         )

@@ -8,12 +8,13 @@ Rights come from server/roles.py:
 - /api/me/profile: a customer sees its organisation and all its sites, a site user its own site
 """
 import json
+import os
 import re
 
 from psycopg.types.json import Jsonb
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
-from starlette.responses import JSONResponse
+from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Route
 
 from . import roles
@@ -22,6 +23,7 @@ from .auth import require_permission, require_person
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 LEVELS = ("EU", "BE", "VL", "BRU", "WAL")
 MAX_PROFILE = 20000
+STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
 
 def _bad(msg):
@@ -31,7 +33,7 @@ def _bad(msg):
 async def _body(request):
     try:
         data = await request.json()
-    except ValueError:
+    except (ValueError, RecursionError):
         _bad("JSON expected")
     if not isinstance(data, dict):
         _bad("JSON object expected")
@@ -78,8 +80,6 @@ def _list(data, key, allowed=None):
 
 def _profile(data):
     v = data.get("profile")
-    if v is None:
-        return None
     if not isinstance(v, dict) or len(json.dumps(v)) > MAX_PROFILE:
         _bad(f"profile: a JSON object of at most {MAX_PROFILE} characters")
     return Jsonb(v)
@@ -205,6 +205,7 @@ class Admin:
             revoked = _bool(d, "revoked")
             with self.store.pool.connection() as con, con.transaction():
                 if target["role"] == "superuser" and (role != "superuser" or revoked):
+                    con.execute("select id from person where role = 'superuser' for update")  # one such change at a time
                     n = con.execute("select count(*) from person where role = 'superuser' and sign_in_revoked_at is null "
                                     "and id <> %s", (pid,)).fetchone()[0]
                     if n == 0:
@@ -269,8 +270,8 @@ class Admin:
                 out[k] = _text(d, k, n)
         if "level" in d:
             out["level"] = _text(d, "level", 5)
-            if out["level"] not in ("VL", "BRU", "WAL"):
-                _bad("level: VL, BRU or WAL")
+            if out["level"] not in ("VL", "BRU", "WAL", None):
+                _bad("level: VL, BRU, WAL or null")
         if "profile" in d:
             out["profile"] = _profile(d)
         return out
@@ -403,12 +404,26 @@ class Admin:
         out["personalised"] = "read_personalisation" in person["permissions"]
         out["organisation"] = {"id": org["id"], "name": org["name"]}
         if out["personalised"]:
-            out["organisation"] = org
+            if role == "customer":    # a site user sees its own site's personalisation, not the organisation's
+                out["organisation"] = org
             out["sites"] = [s for s in sites if roles.can_see_site(person, s["id"], s["organisation_id"])]
         return JSONResponse(_jsonable(out), headers={"Cache-Control": "no-store"})
 
+    # ------------------------------------------------------------------ the management page itself
+    async def page(self, request):
+        await require_permission(request, "read_all_customers")
+        return FileResponse(os.path.join(STATIC, "admin.html"), media_type="text/html; charset=utf-8",
+                            headers={"Cache-Control": "no-store"})
+
+    async def page_script(self, request):
+        await require_permission(request, "read_all_customers")
+        return FileResponse(os.path.join(STATIC, "admin.js"), media_type="text/javascript; charset=utf-8",
+                            headers={"Cache-Control": "no-store"})
+
     def routes(self):
         return [
+            Route("/staff/admin/", self.page, methods=["GET"]),
+            Route("/staff/admin/admin.js", self.page_script, methods=["GET"]),
             Route("/staff/api/people", self.people, methods=["GET"]),
             Route("/staff/api/people", self.create_person, methods=["POST"]),
             Route("/staff/api/people/{id:int}", self.update_person, methods=["PATCH"]),

@@ -30,10 +30,10 @@ Without `DATABASE_URL` the server keeps people and sessions in memory (developme
 
 | Who | How | Becomes |
 |---|---|---|
-| Sertius employee | Microsoft, from Sertius' tenant (and group, if `SX_STAFF_GROUP_ID` is set) | Added as `sertius` at first sign-in. Admin and superuser are given in the platform, not by Sertius' directory |
-| Customer or site user | Microsoft, Google or Apple | Only if an admin added their e-mail address first. The first sign-in links the account; after that it is recognised by the provider's own id |
+| Sertius employee | Microsoft, as a member of Sertius' tenant (guests in that tenant do not count) | Added as `sertius` at first sign-in. Admin and superuser are given in the platform, not by Sertius' directory |
+| Customer or site user | Microsoft, Google or Apple | Only if an admin added their e-mail address first. The first sign-in links that one account; after that it is recognised by the provider's own id, and the address alone links no other account |
 
-A person with a Sertius role who signs in any other way is refused. Removing someone from Sertius' tenant or group ends their Sertius access at the next sign-in; withdrawing access in the platform ends it at once (open sessions included).
+A person with a Sertius role who signs in any other way is refused. Removing someone from Sertius' tenant ends their Sertius access at the next sign-in; withdrawing access in the platform ends it at once (open sessions included).
 
 ## Roles
 
@@ -49,11 +49,11 @@ A person with a Sertius role who signs in any other way is refused. Removing som
 
 ## Settings
 
-See `.env.example`. Each environment (staging, production) has its own values and its own registrations with Microsoft, Google and Apple, whose return addresses are `<SX_PUBLIC_URL>/auth/callback/microsoft`, `/google` and `/apple`. Secrets go in the host's secret store, never in this repository.
+See `.env.example`. Behind the host's load balancer, set `FORWARDED_ALLOW_IPS` to its address so client addresses in the sign-in log can be trusted. Each environment (staging, production) has its own values and its own registrations with Microsoft, Google and Apple, whose return addresses are `<SX_PUBLIC_URL>/auth/callback/microsoft`, `/google` and `/apple`. Secrets go in the host's secret store, never in this repository.
 
 ## Registering with the providers
 
-**Microsoft** (Entra admin center, App registrations, in an Entra tenant we control, not Sertius'): multitenant and personal accounts; Web redirect URI as above; a client secret; token configuration: optional claims `email`, `xms_edov`, and if a staff group is used, groups claim (security groups, group id). Sertius' side: their tenant id, an admin's consent for the app in their tenant, optionally the group id for employees.
+**Microsoft** (Entra admin center, App registrations, in an Entra tenant we control, not Sertius'): multitenant and personal accounts; Web redirect URI as above; a client secret; token configuration: optional ID token claims `email`, `xms_edov` and `acct` (without `acct` nobody is recognised as a Sertius employee). Sertius' side: their tenant id (Entra admin center, Overview, "Tenant ID", also called directory id) and an admin's consent for the app in their tenant.
 
 **Google** (Google Auth Platform in a Google Cloud project): OAuth client of type Web application, redirect URI as above, scopes `openid email profile`; publish the consent screen (External). This uses Google only as a sign-in provider; nothing is hosted there.
 

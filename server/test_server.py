@@ -44,10 +44,13 @@ class FakeIdP:
         self.codes = {}
         self.token_requests = []
         self.down = False
+        self.key_issuer = None
 
     def jwks(self):
         jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(self.key.public_key()))
         jwk.update(kid=self.kid, use="sig", alg="RS256")
+        if self.key_issuer:
+            jwk["issuer"] = self.key_issuer
         return {"keys": [jwk]}
 
     def mint(self, claims, key=None, kid=None, alg="RS256"):
@@ -131,6 +134,8 @@ class Base(unittest.TestCase):
     def claims(self, provider, nonce, **kw):
         now = int(time.time())
         c = {"aud": AUD[provider], "iat": now, "exp": now + 600, "nonce": nonce, "sub": "sub-" + provider}
+        if provider == "microsoft":
+            c["acct"] = 0   # a member of the tenant; tests of guests set it
         c.update(kw)
         c.setdefault("iss", ISSUERS[provider](c))
         return {k: v for k, v in c.items() if v is not None}
@@ -210,18 +215,40 @@ class SignIn(Base):
         self.assertIn("edit_content", me["permissions"])
         self.assertNotIn("manage_users", me["permissions"])
         self.assertEqual(me["first_name"], "Jan")
-        self.assertEqual(self.client.get("/staff/").status_code, 200)
-
-    def test_staff_group_required_when_set(self):
-        group = "abcdabcd-0000-0000-0000-00000000abcd"
-        self.app = self.build(staff_group_id=group)
-        self.client = TestClient(self.app, base_url=URL, follow_redirects=False)
-        r = self.sign_in("microsoft", tid=STAFF_TID, oid="aaaaaaaa-0000-0000-0000-000000000009", email="ext@sertius.be")
-        self.assertEqual(r.status_code, 400)  # not in the group: not an employee, address not usable either
-        r = self.sign_in("microsoft", tid=STAFF_TID, oid="aaaaaaaa-0000-0000-0000-000000000009",
-                         email="ext@sertius.be", groups=[group.upper()])
+        r = self.client.get("/staff/")
         self.assertEqual(r.status_code, 303)
-        self.assertTrue(self.me()["is_staff"])
+        self.assertEqual(r.headers["location"], "/staff/admin/")
+
+    def test_guest_in_sertius_tenant_is_not_staff(self):
+        r = self.sign_in("microsoft", tid=STAFF_TID, oid="aaaaaaaa-0000-0000-0000-00000000000a",
+                         email="contractor@gmail.com", acct=1)
+        self.assertEqual(r.status_code, 400)
+        self.assertIsNone(self.store.person_by_email("contractor@gmail.com"))
+        self.client.cookies.clear()
+        r = self.sign_in("microsoft", tid=STAFF_TID, oid="aaaaaaaa-0000-0000-0000-00000000000b",
+                         email="guest@client.be", idp="https://sts.windows.net/" + OTHER_TID + "/")
+        self.assertEqual(r.status_code, 400)
+        self.client.cookies.clear()
+        r = self.sign_in("microsoft", tid=STAFF_TID, oid="aaaaaaaa-0000-0000-0000-00000000000c",
+                         email="noacct@sertius.be", acct=None)
+        self.assertEqual(r.status_code, 400)   # without the acct claim nobody counts as a member
+
+    def test_guest_cannot_use_sertius_role(self):
+        self.add_person("jan@sertius.be", role="sertius")
+        r = self.sign_in("microsoft", tid=STAFF_TID, oid="aaaaaaaa-0000-0000-0000-00000000000d",
+                         email="jan@sertius.be", acct=1, xms_edov=True)
+        self.assertEqual(r.status_code, 400)
+        self.assertFalse(self.me()["signed_in"])
+
+    def test_invitation_links_only_one_account(self):
+        self.add_person("alice@acme.be")
+        self.assertEqual(self.sign_in("google", email="alice@acme.be", email_verified=True, sub="g-1").status_code, 303)
+        self.client.cookies.clear()
+        r = self.sign_in("google", email="alice@acme.be", email_verified=True, sub="g-2-old-account")
+        self.assertEqual(r.status_code, 403)
+        self.assertIn("already linked", r.text)
+        self.client.cookies.clear()
+        self.assertEqual(self.sign_in("google", email="alice@acme.be", email_verified=True, sub="g-1").status_code, 303)
 
     def test_staff_session_is_short(self):
         r = self.sign_in("microsoft", tid=STAFF_TID, oid="aaaaaaaa-0000-0000-0000-000000000001", email="jan@sertius.be")
@@ -273,6 +300,17 @@ class SignIn(Base):
         self.add_person("trainee@sertius.be", role="customer")
         self.sign_in("microsoft", tid=STAFF_TID, oid="dddddddd-0000-0000-0000-000000000004", email="trainee@sertius.be")
         self.assertFalse(self.me()["is_staff"])
+
+    def test_microsoft_key_issuer_must_match(self):
+        self.idp.key_issuer = "https://login.microsoftonline.com/{tenantid}/v2.0"
+        r = self.sign_in("microsoft", tid=STAFF_TID, oid="aaaaaaaa-0000-0000-0000-000000000001", email="jan@sertius.be")
+        self.assertEqual(r.status_code, 303)
+        self.client.cookies.clear()
+        self.idp.key_issuer = f"https://login.microsoftonline.com/{OTHER_TID}/v2.0"
+        self.app = self.build()   # fresh key cache
+        self.client = TestClient(self.app, base_url=URL, follow_redirects=False)
+        r = self.sign_in("microsoft", tid=STAFF_TID, oid="aaaaaaaa-0000-0000-0000-000000000001", email="jan@sertius.be")
+        self.assertEqual(r.status_code, 400)
 
     def test_microsoft_issuer_must_match_tenant(self):
         r = self.sign_in("microsoft", tid=STAFF_TID, oid="aaaaaaaa-0000-0000-0000-000000000001",
@@ -529,6 +567,11 @@ class Site(Base):
             self.assertEqual(Auth.safe_next(bad), "/", bad)
         self.assertEqual(Auth.safe_next("/compliance.html?x=1#y"), "/compliance.html?x=1#y")
 
+    def test_body_limit(self):
+        r = self.client.post("/auth/callback/apple", content=b"x" * (300 * 1024),
+                             headers={"content-type": "application/x-www-form-urlencoded"})
+        self.assertEqual(r.status_code, 413)
+
     def test_login_page_escapes(self):
         r = self.client.get("/auth/login", params={"next": '/"><script>alert(1)</script>'})
         self.assertNotIn("<script>alert", r.text)
@@ -604,6 +647,8 @@ class Settings_(unittest.TestCase):
                 Settings(**{**ok, **bad}).check()
         with self.assertRaises(SystemExit):
             Settings(env="development", public_url="http://example.be", secret=b"s" * 40, dev_login=True).check()
+        with self.assertRaises(SystemExit):
+            Settings(env="", public_url="http://localhost:8000", secret=b"s" * 40).check()
         Settings(env="development", public_url="http://localhost:8000", secret=b"s" * 40, dev_login=True).check()
 
 
@@ -611,7 +656,11 @@ class DevLogin(unittest.TestCase):
     def test_dev_login_local_only(self):
         with tempfile.TemporaryDirectory() as d:
             s = Settings(env="development", public_url="http://localhost:8000", secret=b"s" * 40, dev_login=True, site_dir=d)
-            c = TestClient(create_app(s, MemoryStore()), base_url="http://localhost:8000", follow_redirects=False)
+            app = create_app(s, MemoryStore())
+            remote = TestClient(app, base_url="http://localhost:8000", client=("203.0.113.5", 5000))
+            self.assertEqual(remote.post("/auth/dev", data={"email": "x@y.be", "role": "superuser"},
+                                         headers={"origin": "http://localhost:8000"}).status_code, 404)
+            c = TestClient(app, base_url="http://localhost:8000", follow_redirects=False, client=("127.0.0.1", 5000))
             self.assertIn("Development sign-in", c.get("/auth/login").text)
             r = c.post("/auth/dev", data={"email": "dev@sertius.be", "role": "admin", "next": "/staff/"},
                        headers={"origin": "http://localhost:8000"})

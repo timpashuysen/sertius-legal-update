@@ -178,6 +178,26 @@ class AdminApi(unittest.TestCase):
         self.assertEqual(c.get("/staff/api/organisations").status_code, 403)
         self.assertEqual(c.patch(f"/staff/api/sites/{self.site}", json={"description": "x"}).status_code, 403)
 
+    # ---------------------------------------------------------------- the management page
+    def test_management_page_is_for_staff(self):
+        se = self.as_("sertius")
+        for path in ("/staff/admin/", "/staff/admin/admin.js"):
+            r = se.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            self.assertEqual(r.headers["cache-control"], "no-store")
+            self.assertIn("script-src 'self'", r.headers["content-security-policy"])
+        self.assertIn("text/html", se.get("/staff/admin/").headers["content-type"])
+        self.assertIn("javascript", se.get("/staff/admin/admin.js").headers["content-type"])
+        self.assertEqual(se.get("/staff/").headers["location"], "/staff/admin/")
+        c = self.as_("customer", organisation_id=self.org)
+        self.assertEqual(c.get("/staff/admin/").status_code, 403)
+        self.assertEqual(c.get("/staff/admin/admin.js").status_code, 403)
+        anon = TestClient(self.app, base_url=URL, follow_redirects=False)
+        r = anon.get("/staff/admin/", headers={"accept": "text/html,application/xhtml+xml"})
+        self.assertEqual(r.status_code, 303)
+        self.assertTrue(r.headers["location"].startswith("/auth/login?next=/staff/admin/"))
+        self.assertEqual(anon.get("/staff/admin/admin.js").status_code, 401)
+
     # ---------------------------------------------------------------- own profile
     def test_customer_sees_own_organisation_and_all_sites(self):
         c = self.as_("customer", organisation_id=self.org)
@@ -191,6 +211,7 @@ class AdminApi(unittest.TestCase):
         p = c.get("/api/me/profile").json()
         self.assertEqual([s["id"] for s in p["sites"]], [self.site])
         self.assertEqual(p["sites"][0]["profile"], {"permits": ["VLAREM klasse 1"]})
+        self.assertEqual(set(p["organisation"]), {"id", "name"})
 
     def test_read_only_customer_gets_no_personalisation(self):
         c = self.as_("customer", organisation_id=self.org2)

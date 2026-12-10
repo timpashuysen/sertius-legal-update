@@ -11,7 +11,7 @@ import os
 from starlette.applications import Starlette
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
-from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
+from starlette.responses import FileResponse, PlainTextResponse, RedirectResponse
 from starlette.routing import Mount, Route
 
 from . import auth as auth_module
@@ -21,6 +21,35 @@ from .store import MemoryStore, PgStore
 
 SITE_FILES = {"index.html", "compliance.html"}
 SITE_DIRS = ("data/", "flags/")
+
+
+MAX_BODY = 256 * 1024
+
+
+class BodyLimit:
+    """Refuse request bodies over 256 KB before anything reads them."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        for k, v in scope.get("headers", []):
+            if k == b"content-length" and (not v.isdigit() or int(v) > MAX_BODY):
+                return await PlainTextResponse("request too large", status_code=413)(scope, receive, send)
+        seen = 0
+
+        async def limited():
+            nonlocal seen
+            message = await receive()
+            if message["type"] == "http.request":
+                seen += len(message.get("body", b""))
+                if seen > MAX_BODY:
+                    raise HTTPException(413, "request too large")
+            return message
+
+        await self.app(scope, limited, send)
 
 
 class SecurityHeaders:
@@ -46,6 +75,12 @@ class SecurityHeaders:
                 if scope["path"].startswith("/auth/"):
                     extra.append((b"content-security-policy",
                                   b"default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; "
+                                  b"form-action 'self'; frame-ancestors 'none'; base-uri 'none'"))
+                if scope["path"].startswith("/staff/"):
+                    extra.append((b"content-security-policy",
+                                  b"default-src 'self'; script-src 'self'; "
+                                  b"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                                  b"font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; "
                                   b"form-action 'self'; frame-ancestors 'none'; base-uri 'none'"))
                 h.extend(extra)
             await send(message)
@@ -87,8 +122,8 @@ def create_app(settings=None, store=None, http=None):
         return PlainTextResponse("ok")
 
     async def staff_home(request):
-        p = await auth.require_staff(request)
-        return JSONResponse({"staff": True, "email": p["email"], "role": p["role"]})
+        await auth.require_staff(request)
+        return RedirectResponse("/staff/admin/", 303)
 
     async def not_signed_in(request, exc):
         if exc.status_code == 401 and "text/html" in request.headers.get("accept", "") and request.method == "GET":
@@ -106,7 +141,7 @@ def create_app(settings=None, store=None, http=None):
         pass
     routes += [Route("/", site), Route("/{path:path}", site)]
 
-    app = Starlette(routes=routes, middleware=[Middleware(SecurityHeaders, settings=s)],
+    app = Starlette(routes=routes, middleware=[Middleware(SecurityHeaders, settings=s), Middleware(BodyLimit)],
                     exception_handlers={HTTPException: not_signed_in})
     app.state.settings, app.state.auth, app.state.store = s, auth, store
     return app
