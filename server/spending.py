@@ -78,7 +78,9 @@ NO_STORE = {"Cache-Control": "no-store"}
 
 
 async def page(request: Request) -> Response:
-    # The page holds no figures; it asks /data, which checks who is asking.
+    # Refused like the footer link hides it; the figures come from /data, which checks again.
+    if require_permission is not None:
+        await require_permission(request, "read_spending")
     return HTMLResponse(PAGE.read_text(encoding="utf-8"), headers=NO_STORE)
 
 

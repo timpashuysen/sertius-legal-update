@@ -411,6 +411,23 @@ function chrome(){
   document.getElementById("preview").textContent = t.preview;
   document.getElementById("foot").innerHTML = '<a href="#latest">'+t.latest+'</a><a href="#subscribe">'+t.subscribe+'</a><a href="#official">'+XT().off+'</a><a href="#about">'+t.aboutL+'</a><a href="#status">'+SL[state.lang].h+'</a><a href="https://www.sertius.be/" target="_blank" rel="noopener">sertius.be</a>';
   document.getElementById("footnote").textContent = t.foot;
+  staffLinks();
+}
+/* Links to the staff pages, for those allowed to open them. Only on the app server: the public copy on
+   GitHub Pages has no sign-in, so there is nothing to ask and no links are shown. */
+function staffLinks(){
+  var box = document.getElementById("stafflinks");
+  if (!box || /github\.io$/.test(location.hostname) || location.protocol === "file:") return;
+  fetch("/api/me/links?lang="+state.lang, {credentials:"same-origin", cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : {links:[]}; })
+    .then(function(d){
+      while (box.firstChild) box.removeChild(box.firstChild);
+      if (!d.links || !d.links.length) { box.hidden = true; return; }
+      var h = document.createElement("span"); h.textContent = d.label; box.appendChild(h);
+      d.links.forEach(function(l){ var a = document.createElement("a"); a.href = l.href; a.textContent = l.label; box.appendChild(a); });
+      box.hidden = false;
+    })
+    .catch(function(){ box.hidden = true; });
 }
 function render(){
   var r = route(), app = document.getElementById("app");

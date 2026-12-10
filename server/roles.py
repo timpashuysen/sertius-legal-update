@@ -25,6 +25,8 @@ PERMISSIONS = {
     "manage_admins":      {"superuser"},
     "deploy":             {"superuser"},
     "read_spending":      {"superuser", "admin"},
+    "read_operations":    {"superuser", "admin"},
+    "view_release":       set(STAFF),
 }
 
 
@@ -84,3 +86,22 @@ def can_manage_person(actor, target):
     if can(actor, "manage_admins"):
         return True
     return RANK.get(target.get("role"), 0) < RANK[effective_role(actor)]
+
+
+# The staff pages, for the footer links (GET /api/me/links). Each page refuses the same permission
+# server-side; a link is shown only to who may open it. Keep this list and the pages' checks in step:
+# server/test_server.py checks that every page here refuses someone without the permission.
+STAFF_PAGES = (
+    # key,        path,                        permission
+    ("people",    "/staff/admin/#people",      "manage_users"),
+    ("customers", "/staff/admin/#customers",   "read_all_customers"),
+    ("log",       "/staff/admin/#log",         "manage_users"),
+    ("release",   "/staff/release/",           "view_release"),
+    ("ops",       "/staff/ops/",               "read_operations"),
+    ("spending",  "/staff/spending/",          "read_spending"),
+)
+
+
+def staff_pages(person):
+    perms = permissions(person) if person else set()
+    return [(k, path) for k, path, perm in STAFF_PAGES if perm in perms]
