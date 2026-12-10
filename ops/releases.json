@@ -1,6 +1,38 @@
 {
  "releases": [
   {
+   "id": "release-4",
+   "number": 4,
+   "kind": "promote",
+   "stage": "production",
+   "from": "staging",
+   "to": "production",
+   "sha": "ea81dedf6381797416f3ca64a117b62224fa4e39",
+   "source_sha": "9718f0ef9d0e511520f0186d7ddc2fe8d1714b10",
+   "staging_sha": "9718f0ef9d0e511520f0186d7ddc2fe8d1714b10",
+   "at": "2026-12-10T21:35:06Z",
+   "by": "Tim Pashuysen",
+   "note": "Promoted by Claude for Tim",
+   "commits": [
+    {
+     "short": "5cb06f4",
+     "message": "Release page: show each stage's addresses (#41)",
+     "author": "timpashuysen"
+    },
+    {
+     "short": "4e4cb24",
+     "message": "Footer: release and operations links on GitHub Pages for a connected browser",
+     "author": "Claude"
+    }
+   ],
+   "notes": {
+    "technical": "- Release page (release.html, release.js): each stage card (dev, staging, production) now lists its app server address on Scaleway and its public site address on GitHub Pages (/dev/, /staging/ previews). Addresses are kept in one `ADDRESSES` object at the top of release.js; labels added in EN/NL/FR. Follow-up: production still uses the Scaleway function URL until a sertius.be name exists, then edit `ADDRESSES`.\n- Public site (index.html, site/app.js): footer staff links (Releases, Operations) now also appear on GitHub Pages, but only in a browser holding the release-page GitHub token (localStorage key `slu-release-token`). Previously no links showed there. Risk: the links are shown based on the mere presence of a token, not a validated one; the target pages still require a working token, so this is convenience, not access control.\n- Public site: the staff-link drawing was refactored into a shared function used by both the app-server and GitHub Pages paths. App-server behaviour (/api/me/links) is unchanged.\n- Tests (site/test_release.py): new Playwright check in all three languages that each stage shows a Scaleway app address and a GitHub Pages address.\n- Docs (ops/RELEASE.md): new section explaining where the addresses are set.\n- Note: index.html and site/app.js received the identical change, so index.html is presumably a built copy of site/app.js; make sure future edits go through the source.",
+    "customer": null,
+    "model": "claude-sonnet-5-5"
+   },
+   "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48652913219"
+  },
+  {
    "id": "release-3",
    "number": 3,
    "kind": "promote",
