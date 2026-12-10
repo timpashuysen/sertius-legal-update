@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-10T19:42:54Z",
+ "checked_at": "2026-12-10T20:13:26Z",
  "overall": "red",
  "lights": [
   {
@@ -25,9 +25,9 @@
     "fr": "Collectes"
    },
    "text": {
-    "en": "Last run 10/12/26 20:42, finished without errors.",
-    "nl": "Laatste ronde 10/12/26 20:42, zonder fouten afgerond.",
-    "fr": "Dernière collecte 10/12/26 20:42, terminée sans erreur."
+    "en": "Last run 10/12/26 21:12, finished without errors.",
+    "nl": "Laatste ronde 10/12/26 21:12, zonder fouten afgerond.",
+    "fr": "Dernière collecte 10/12/26 21:12, terminée sans erreur."
    }
   },
   {
@@ -211,16 +211,21 @@
   },
   {
    "id": "release",
-   "light": "green",
+   "light": "blue",
    "title": {
     "en": "Releases",
     "nl": "Releases",
     "fr": "Mises en production"
    },
    "text": {
-    "en": "Production runs release 1, put live 10/12/26 20:31. Nothing is waiting.",
-    "nl": "Productie draait versie 1, live gezet 10/12/26 20:31. Er wacht niets.",
-    "fr": "La production tourne sur la version 1, mise en ligne 10/12/26 20:31. Rien n'attend."
+    "en": "24 changes ready on staging, all checks passed.",
+    "nl": "24 wijzigingen klaar op staging, alle controles geslaagd.",
+    "fr": "24 changements prêt(s) sur staging, tous les contrôles réussis."
+   },
+   "action": {
+    "en": "Look at the preview and put it live on the release page when you agree.",
+    "nl": "Bekijk de voorvertoning en zet het live op de releasepagina als u akkoord gaat.",
+    "fr": "Regardez l'aperçu et mettez en ligne depuis la page des versions si vous êtes d'accord."
    },
    "link": "https://timpashuysen.github.io/sertius-legal-update/release.html"
   },
@@ -256,6 +261,172 @@
     "nl": "Niets te doen: de back-up met maandelijkse hersteltest wordt opgezet.",
     "fr": "Rien à faire : la sauvegarde avec test de restauration mensuel est en cours de mise en place."
    }
+  },
+  {
+   "id": "keys",
+   "light": "green",
+   "title": {
+    "en": "Keys and passwords",
+    "nl": "Sleutels en wachtwoorden",
+    "fr": "Clés et mots de passe"
+   },
+   "text": {
+    "en": "3 keys in use. Next to renew: Scaleway deploy key (github-deploy) on 10/12/27.",
+    "nl": "3 sleutels in gebruik. Eerstvolgende vernieuwing: Scaleway deploy key (github-deploy) op 10/12/27.",
+    "fr": "3 clés utilisées. Prochain renouvellement : Scaleway deploy key (github-deploy) le 10/12/27."
+   },
+   "details": [
+    {
+     "id": "scaleway-deploy",
+     "name": {
+      "en": "Scaleway deploy key (github-deploy)",
+      "nl": "Scaleway deploy key (github-deploy)",
+      "fr": "Scaleway deploy key (github-deploy)"
+     },
+     "light": "green",
+     "action": null,
+     "where": "GitHub environment scaleway: SCW_ACCESS_KEY, SCW_SECRET_KEY",
+     "who": "Tim",
+     "due": "2027-12-10",
+     "left": 365,
+     "text": {
+      "en": "Scaleway deploy key (github-deploy): expires on 10/12/27.",
+      "nl": "Scaleway deploy key (github-deploy): vervalt op 10/12/27.",
+      "fr": "Scaleway deploy key (github-deploy) : expire le 10/12/27."
+     }
+    },
+    {
+     "id": "anthropic",
+     "name": {
+      "en": "Claude API key (ANTHROPIC_API_KEY)",
+      "nl": "Claude API key (ANTHROPIC_API_KEY)",
+      "fr": "Claude API key (ANTHROPIC_API_KEY)"
+     },
+     "light": "green",
+     "action": null,
+     "where": "GitHub repository secret ANTHROPIC_API_KEY",
+     "who": "Tim",
+     "text": {
+      "en": "Claude API key (ANTHROPIC_API_KEY): does not expire.",
+      "nl": "Claude API key (ANTHROPIC_API_KEY): vervalt niet.",
+      "fr": "Claude API key (ANTHROPIC_API_KEY) : n'expire pas."
+     }
+    },
+    {
+     "id": "release-app",
+     "name": {
+      "en": "Release app private key (RELEASE_APP_KEY)",
+      "nl": "Release app private key (RELEASE_APP_KEY)",
+      "fr": "Release app private key (RELEASE_APP_KEY)"
+     },
+     "light": "green",
+     "action": null,
+     "where": "GitHub repository secret RELEASE_APP_KEY (GitHub App 6155180)",
+     "who": "Tim",
+     "text": {
+      "en": "Release app private key (RELEASE_APP_KEY): does not expire.",
+      "nl": "Release app private key (RELEASE_APP_KEY): vervalt niet.",
+      "fr": "Release app private key (RELEASE_APP_KEY) : n'expire pas."
+     }
+    },
+    {
+     "id": "aws-bedrock",
+     "name": {
+      "en": "AWS access key (github-bedrock)",
+      "nl": "AWS access key (github-bedrock)",
+      "fr": "AWS access key (github-bedrock)"
+     },
+     "light": "grey",
+     "action": null,
+     "where": "GitHub repository secrets AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY",
+     "who": "Tim",
+     "text": {
+      "en": "AWS access key (github-bedrock): not created yet.",
+      "nl": "AWS access key (github-bedrock): nog niet aangemaakt.",
+      "fr": "AWS access key (github-bedrock) : pas encore créée."
+     }
+    },
+    {
+     "id": "microsoft-signin",
+     "name": {
+      "en": "Microsoft sign-in secret (SX_MICROSOFT_CLIENT_SECRET)",
+      "nl": "Microsoft sign-in secret (SX_MICROSOFT_CLIENT_SECRET)",
+      "fr": "Microsoft sign-in secret (SX_MICROSOFT_CLIENT_SECRET)"
+     },
+     "light": "grey",
+     "action": null,
+     "where": "Scaleway Secret Manager, staging and production",
+     "who": "Tim",
+     "text": {
+      "en": "Microsoft sign-in secret (SX_MICROSOFT_CLIENT_SECRET): not created yet.",
+      "nl": "Microsoft sign-in secret (SX_MICROSOFT_CLIENT_SECRET): nog niet aangemaakt.",
+      "fr": "Microsoft sign-in secret (SX_MICROSOFT_CLIENT_SECRET) : pas encore créée."
+     }
+    },
+    {
+     "id": "google-signin",
+     "name": {
+      "en": "Google sign-in secret (SX_GOOGLE_CLIENT_SECRET)",
+      "nl": "Google sign-in secret (SX_GOOGLE_CLIENT_SECRET)",
+      "fr": "Google sign-in secret (SX_GOOGLE_CLIENT_SECRET)"
+     },
+     "light": "grey",
+     "action": null,
+     "where": "Scaleway Secret Manager, staging and production",
+     "who": {
+      "en": "the owner of the Google project",
+      "nl": "de eigenaar van het Google-project",
+      "fr": "le propriétaire du projet Google"
+     },
+     "text": {
+      "en": "Google sign-in secret (SX_GOOGLE_CLIENT_SECRET): not created yet.",
+      "nl": "Google sign-in secret (SX_GOOGLE_CLIENT_SECRET): nog niet aangemaakt.",
+      "fr": "Google sign-in secret (SX_GOOGLE_CLIENT_SECRET) : pas encore créée."
+     }
+    },
+    {
+     "id": "session-key",
+     "name": {
+      "en": "Sign-in session key (SX_SECRET)",
+      "nl": "Sign-in session key (SX_SECRET)",
+      "fr": "Sign-in session key (SX_SECRET)"
+     },
+     "light": "grey",
+     "action": null,
+     "where": "Scaleway Secret Manager, one per environment",
+     "who": {
+      "en": "a superuser with host access",
+      "nl": "een superuser met toegang tot de hosting",
+      "fr": "un superutilisateur ayant accès à l'hébergement"
+     },
+     "text": {
+      "en": "Sign-in session key (SX_SECRET): not created yet.",
+      "nl": "Sign-in session key (SX_SECRET): nog niet aangemaakt.",
+      "fr": "Sign-in session key (SX_SECRET) : pas encore créée."
+     }
+    },
+    {
+     "id": "database-passwords",
+     "name": {
+      "en": "Database passwords",
+      "nl": "Database passwords",
+      "fr": "Database passwords"
+     },
+     "light": "grey",
+     "action": null,
+     "where": "Scaleway Secret Manager (inside DATABASE_URL), one per environment",
+     "who": {
+      "en": "a superuser with host access",
+      "nl": "een superuser met toegang tot de hosting",
+      "fr": "un superutilisateur ayant accès à l'hébergement"
+     },
+     "text": {
+      "en": "Database passwords: not created yet.",
+      "nl": "Database passwords: nog niet aangemaakt.",
+      "fr": "Database passwords : pas encore créée."
+     }
+    }
+   ]
   }
  ],
  "alerts_open": [
