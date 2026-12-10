@@ -143,6 +143,7 @@ a.linkbtn{display:inline}
 [hidden]{display:none !important}
 nav.foot{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:8px}
 nav.foot a{color:var(--ink);font-weight:500}
+nav.foot.staff{align-items:baseline}nav.foot.staff span{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 footer p{margin:0}
 .srcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px}
 .srcgrid div{border-top:3px solid var(--sky);padding-top:10px}
@@ -260,6 +261,7 @@ header.site .langs button[aria-pressed="true"]{background:var(--ink);color:#fff}
 <div id="app"></div>
 <footer><div class="in">
   <nav class="foot" id="foot" aria-label="Footer"></nav>
+  <nav class="foot staff" id="stafflinks" aria-label="Staff" hidden></nav>
   <p id="footnote"></p>
 </div></footer>
 
@@ -1063,6 +1065,23 @@ function chrome(){
   document.getElementById("preview").textContent = t.preview;
   document.getElementById("foot").innerHTML = '<a href="#latest">'+t.latest+'</a><a href="#subscribe">'+t.subscribe+'</a><a href="#official">'+XT().off+'</a><a href="#about">'+t.aboutL+'</a><a href="#status">'+SL[state.lang].h+'</a><a href="https://www.sertius.be/" target="_blank" rel="noopener">sertius.be</a>';
   document.getElementById("footnote").textContent = t.foot;
+  staffLinks();
+}
+/* Links to the staff pages, for those allowed to open them. Only on the app server: the public copy on
+   GitHub Pages has no sign-in, so there is nothing to ask and no links are shown. */
+function staffLinks(){
+  var box = document.getElementById("stafflinks");
+  if (!box || /github\.io$/.test(location.hostname) || location.protocol === "file:") return;
+  fetch("/api/me/links?lang="+state.lang, {credentials:"same-origin", cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : {links:[]}; })
+    .then(function(d){
+      while (box.firstChild) box.removeChild(box.firstChild);
+      if (!d.links || !d.links.length) { box.hidden = true; return; }
+      var h = document.createElement("span"); h.textContent = d.label; box.appendChild(h);
+      d.links.forEach(function(l){ var a = document.createElement("a"); a.href = l.href; a.textContent = l.label; box.appendChild(a); });
+      box.hidden = false;
+    })
+    .catch(function(){ box.hidden = true; });
 }
 function render(){
   var r = route(), app = document.getElementById("app");

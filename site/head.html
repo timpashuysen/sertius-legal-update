@@ -143,6 +143,7 @@ a.linkbtn{display:inline}
 [hidden]{display:none !important}
 nav.foot{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:8px}
 nav.foot a{color:var(--ink);font-weight:500}
+nav.foot.staff{align-items:baseline}nav.foot.staff span{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 footer p{margin:0}
 .srcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px}
 .srcgrid div{border-top:3px solid var(--sky);padding-top:10px}
@@ -260,6 +261,7 @@ header.site .langs button[aria-pressed="true"]{background:var(--ink);color:#fff}
 <div id="app"></div>
 <footer><div class="in">
   <nav class="foot" id="foot" aria-label="Footer"></nav>
+  <nav class="foot staff" id="stafflinks" aria-label="Staff" hidden></nav>
   <p id="footnote"></p>
 </div></footer>
 

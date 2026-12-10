@@ -41,6 +41,8 @@ async def fake_require_staff(request):
 auth_stub = types.ModuleType("server.auth")
 async def fake_require_permission(request, permission):
     person = await fake_require_staff(request)
+    if permission == "view_release":       # any staff member, as in server/roles.py
+        return person
     if permission != "deploy" or person["role"] != "superuser":
         raise HTTPException(403, "not allowed")
     return person

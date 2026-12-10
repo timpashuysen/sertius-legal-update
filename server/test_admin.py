@@ -224,6 +224,51 @@ class AdminApi(unittest.TestCase):
 
 
 @unittest.skipUnless(PG, "set SX_TEST_DATABASE_URL")
+class StaffLinks(AdminApi):
+    """Footer links: each role sees exactly the pages it may open, and every page refuses the others."""
+
+    def test_links_per_role(self):
+        expect = {
+            "superuser": {"people", "customers", "log", "release", "ops", "spending"},
+            "admin": {"people", "customers", "log", "release", "ops", "spending"},
+            "sertius": {"customers", "release"},
+            "customer": set(),
+        }
+        for role, keys in expect.items():
+            kw = {"organisation_id": self.org} if role == "customer" else {}
+            d = self.as_(role, **kw).get("/api/me/links?lang=nl").json()
+            self.assertEqual({l["key"] for l in d["links"]}, keys, role)
+            if keys:
+                self.assertEqual(d["label"], "Medewerkers")
+        anon = TestClient(self.app, base_url=URL)
+        self.assertEqual(anon.get("/api/me/links").json()["links"], [])
+        self.assertEqual(self.as_("admin", staff=False).get("/api/me/links").json()["links"], [])
+
+    def test_hidden_link_means_refused_page(self):
+        from server.roles import STAFF_PAGES
+        with open(os.path.join(self.tmp.name, "ops.html"), "w") as f:
+            f.write("<h1>ops</h1>")
+        for role, kw in (("sertius", {}), ("customer", {"organisation_id": self.org}), ("site", {"site_id": self.site})):
+            c = self.as_(role, **kw)
+            shown = {l["href"] for l in c.get("/api/me/links").json()["links"]}
+            for key, path, perm in STAFF_PAGES:
+                page = path.split("#")[0]
+                r = c.get(page)
+                if path in shown:
+                    self.assertEqual(r.status_code, 200, f"{role} {path}")
+                elif not any(p.split("#")[0] == page and p in shown for _, p, _ in STAFF_PAGES):
+                    self.assertIn(r.status_code, (401, 403), f"{role} {page} should be refused, got {r.status_code}")
+        su = self.as_("superuser")
+        for key, path, perm in STAFF_PAGES:
+            self.assertEqual(su.get(path.split("#")[0]).status_code, 200, path)
+
+    def test_links_script(self):
+        r = TestClient(self.app, base_url=URL).get("/staff/links.js")
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("innerHTML", r.text)
+
+
+@unittest.skipUnless(PG, "set SX_TEST_DATABASE_URL")
 class PrivacyAndEmergency(AdminApi):
     """Reuses AdminApi's set-up; its own tests below."""
 

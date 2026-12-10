@@ -71,3 +71,13 @@ T = {
         },
     },
 }
+
+# footer links to the staff pages (server/roles.py STAFF_PAGES)
+STAFF_LINKS = {
+    "en": {"people": "People", "customers": "Customers", "log": "Change log", "release": "Releases",
+           "ops": "Operations", "spending": "Spending", "label": "Staff"},
+    "nl": {"people": "Personen", "customers": "Klanten", "log": "Wijzigingslogboek", "release": "Releases",
+           "ops": "Werking", "spending": "Uitgaven", "label": "Medewerkers"},
+    "fr": {"people": "Personnes", "customers": "Clients", "log": "Journal des modifications", "release": "Versions",
+           "ops": "Fonctionnement", "spending": "Dépenses", "label": "Collaborateurs"},
+}
