@@ -399,6 +399,33 @@
  ],
  "staging": [
   {
+   "id": "staging-7",
+   "number": 7,
+   "kind": "promote",
+   "stage": "staging",
+   "from": "dev",
+   "to": "staging",
+   "sha": "2b7e7e5b6de02c7b221d7ff89da401687e58fda2",
+   "source_sha": "bc8e39cc89c13c7a3bef2bb7e05579365d3efdcd",
+   "dev_sha": "bc8e39cc89c13c7a3bef2bb7e05579365d3efdcd",
+   "at": "2026-12-10T22:55:49Z",
+   "by": "Tim Pashuysen",
+   "note": "Promoted by Claude for Tim",
+   "commits": [
+    {
+     "short": "bc8e39c",
+     "message": "Hosting: infra-only releases are applied; release deploys run main's new hosting.yml (#47)",
+     "author": "timpashuysen"
+    }
+   ],
+   "notes": {
+    "technical": "- Deploy logic (ops/hosting.py): the \"already live, skip\" shortcut now also requires the same infrastructure. A new fingerprint, infra_hash, covers infra/scaleway files, this environment's entry in environments.json and all input values (secrets hashed, never logged). It is stored as an OpenTofu output (infra/scaleway/outputs.tf, variables.tf). If the image content is unchanged but the hash differs, the deploy now applies.\n- Hosting workflow (.github/workflows/hosting.yml): now also triggers via workflow_run after the promote and rollback workflows, running main's new copy of hosting.yml. Previously the call from promote.yml ran the old copy, so changes to the deploy itself only took effect on the next release.\n- Trigger scope: promote runs deploy production only when the run title starts with \"Promote staging\"; dev-to-staging promotions yield an empty target list and the build and deploy jobs are skipped. Rollbacks always target production.\n- Tests (ops/test_hosting.py): added coverage for skip when content and settings match, apply when infra changed, and the hash's sensitivity to settings, secrets and files but not the image.\n- Docs (ops/HOSTING.md): describes infra_hash and the extra post-release run.\n- Risk: the first deploy of each environment after this release has no infra_hash in state, so it will apply once even if nothing else changed. Expect one extra production run after every release or rollback; it should normally end in \"nothing to do\".\n- Follow-up: check the first production run after release, and that the promote/rollback workflow names match the strings in hosting.yml exactly (a rename would silently stop the trigger).",
+    "customer": null,
+    "model": "claude-sonnet-5-5"
+   },
+   "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48667268464"
+  },
+  {
    "id": "staging-6",
    "number": 6,
    "kind": "promote",
