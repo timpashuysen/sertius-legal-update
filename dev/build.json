@@ -1,9 +1,9 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "ba8e04d2ef7ab765ac0f68ccc53230f5709f944b",
- "short": "ba8e04d",
- "built_at": "2026-12-10T20:24:06Z",
+ "sha": "7e5053be55b3b8924f3ce2885cbb9cdd9b4393a8",
+ "short": "7e5053b",
+ "built_at": "2026-12-10T20:28:07Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
@@ -12,8 +12,8 @@
   "security": "passed",
   "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48639231150",
- "base": "7103e631eff5abf7d8015e785e7dee8741db4334",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48639899145",
+ "base": "6bb244addf0c4a815533fb7fba0c4ca066f1bbd5",
  "merge_base": "8703ca50affa815741ae25d3de4c68a329f76413",
  "commits": [
   {
@@ -22,6 +22,20 @@
    "message": "Hosting: a new environment with no state yet is not an error (#36)",
    "author": "timpashuysen",
    "date": "2026-12-10T21:22:44+01:00"
+  },
+  {
+   "sha": "e38635e01f9175e3077aea2ed583c76819d3f237",
+   "short": "e38635e",
+   "message": "CLAUDE.md: owner's decision on dbrc.be permission",
+   "author": "Claude",
+   "date": "2026-12-10T20:22:09Z"
+  },
+  {
+   "sha": "80231563c75b89970f2eaf74e97f5a16175f063f",
+   "short": "8023156",
+   "message": "Tribunal rulings: scheduled Scaleway job to replace the personal Claude task (off until switched on)",
+   "author": "Claude",
+   "date": "2026-12-10T20:19:07Z"
   },
   {
    "sha": "b2da2b8677d09d3cc0be1ed378b147ff17d8b276",
@@ -33,7 +47,27 @@
  ],
  "files": [
   {
+   "path": "CLAUDE.md",
+   "status": "M"
+  },
+  {
    "path": "index.html",
+   "status": "M"
+  },
+  {
+   "path": "infra/scaleway/environments.json",
+   "status": "M"
+  },
+  {
+   "path": "infra/scaleway/main.tf",
+   "status": "M"
+  },
+  {
+   "path": "infra/scaleway/variables.tf",
+   "status": "M"
+  },
+  {
+   "path": "ops/HOSTING.md",
    "status": "M"
   },
   {
@@ -49,8 +83,24 @@
    "status": "M"
   },
   {
+   "path": "pipeline/rvvb_fetch.py",
+   "status": "M"
+  },
+  {
    "path": "server/Dockerfile",
    "status": "M"
+  },
+  {
+   "path": "server/requirements.txt",
+   "status": "M"
+  },
+  {
+   "path": "server/rvvb_job.py",
+   "status": "A"
+  },
+  {
+   "path": "server/test_rvvb_job.py",
+   "status": "A"
   },
   {
    "path": "site/app.js",
@@ -63,44 +113,54 @@
  ],
  "review": {
   "verdict": "concerns",
-  "summary": "This release hides package details on the public status page, handles a brand-new hosting environment without state, and makes the server image install operating-system security fixes at build time. Nothing here breaks production, and all three languages have the new texts. However, the vulnerability details are probably still publicly downloadable from the data file behind the page, so the stated goal may only be half met.",
+  "summary": "This release adds a scheduled tribunal-rulings job on Scaleway that is switched off by default, makes the public status page show only a general software line instead of package details, and fixes a first-deploy error for new hosting environments. Nothing here is a security hole or breaks production today. A few points should be checked before anyone switches the new job on.",
   "findings": [
    {
     "severity": "medium",
-    "file": "site/app.js",
-    "text": "Package details are hidden only in what the page renders. The browser still fetches data/maintenance.json (MAINT), and MAINTENANCE.md says the detail stays there. If that file is served by the public site or committed to the public repository, anyone can still read which packages are vulnerable. Confirm that the published maintenance.json is trimmed to only `light` and `checked_at`, or that the detailed copy is kept off the public site and out of the repository."
+    "file": "server/rvvb_job.py",
+    "text": "The job commits to main up to eight times a day with a GitHub App token. Unlike the built-in workflow token, app-token pushes do start workflows. If any workflow runs on push to main (deploy, collect, or the Claude assess/write steps), each tribunal commit could start a full run: extra Actions minutes and possibly Claude API spend. Check the push triggers or add a path filter before setting rvvb_job to true."
+   },
+   {
+    "severity": "medium",
+    "file": "server/Dockerfile",
+    "text": "The image copies only pipeline/rvvb_fetch.py, and ops/hosting.py copies only that file too. If rvvb_fetch.py imports any other pipeline module or shared helper, the job fails with ImportError in production. The repo test (FetchSliceTest) runs with the whole pipeline folder present, so it would not catch this. Do a --dry-run inside the built image before switching the job on."
+   },
+   {
+    "severity": "medium",
+    "file": "CLAUDE.md",
+    "text": "The newly documented dbrc.be disclaimer says reproduction or publication of rulings needs prior written permission. The job commits full ruling texts (data/text/rvvb_*.txt) to a public repository, which is arguably publication and not only 'preview' use. This is an owner/legal decision rather than a code bug, but the promoter should know the public repo itself republishes the texts."
+   },
+   {
+    "severity": "low",
+    "file": "server/rvvb_job.py",
+    "text": "In merge(), a ruling that main removed but this run did not touch is re-added, because 'name not in rulings' triggers. This is harmless today, since nothing deletes rulings, but it would undo any future cleanup on main."
    },
    {
     "severity": "low",
     "file": "site/test_site.py",
-    "text": "The new leak test looks for /pypdf|vulnerab|kwetsba/i. The French wording uses 'vulnérab' (with an accent), so a French leak would not be caught. It also only checks the text after the section heading. Add 'vuln' and accented forms, or check that the rendered note equals one of the swG, swA or swR strings."
+    "text": "The new guard regex /pypdf|vulnerab|kwetsba/ does not match the accented French 'vulnérab'. The French status page is therefore not protected against leaking vulnerability wording in future. The current French strings are fine."
    },
    {
     "severity": "low",
     "file": "ops/hosting.py",
-    "text": "Tofu.has() detects a missing state by matching the English text 'No state file was found'. A future OpenTofu version that changes the wording would make first deploys of new environments fail with Stop again. The error is up to 800 characters of tofu output and is printed into the logs of a public repository: check that it cannot contain credentials or backend config."
+    "text": "Tofu.has() recognises an empty environment by matching the English message 'No state file was found'. If a future OpenTofu version rewords it, first deploys would stop with an error again. This fails safely (it stops rather than doing something wrong), so it is low impact."
    },
    {
     "severity": "low",
     "file": "server/Dockerfile",
-    "text": "Running apt-get upgrade at build time takes OS security fixes. The trade-off is that builds are no longer reproducible: two builds of the same commit can differ, and an upstream package change can break a build. This is acceptable, but rebuilding regularly from a fresh python:3.12-slim base is still needed."
-   },
-   {
-    "severity": "low",
-    "file": "site/app.js",
-    "text": "When the check is stale, a green result is shown as amber but keeps the note 'All software is up to date.', preceded by 'Not checked for N days.'. The two messages contradict each other slightly. This is cosmetic only."
+    "text": "'apt-get upgrade' at build time makes images non-reproducible: two builds of the same commit can differ. This is acceptable for taking security fixes, but worth knowing when comparing staging and production images."
    }
   ],
   "parts": 1,
   "model": "claude-opus-5-5",
-  "at": "2026-12-10T20:23:59Z"
+  "at": "2026-12-10T20:27:58Z"
  },
  "notes": {
-  "technical": "- Public status page (site/app.js, index.html): the \"Software and security\" row now shows only the traffic light and one fixed general sentence per light (green/amber/red) in EN/NL/FR. Package names, counts and the per-language text from maintenance.json are no longer rendered, so the public page does not advertise open vulnerabilities. Detail stays in data/maintenance.json and on the operations page. Row label changed to \"Software updates\".\n- Staleness logic unchanged: if the check is older than 2 days the light drops to amber (red stays red) with a \"not checked for n days\" prefix. A light value outside g/a/r now hides the row.\n- Site test (site/test_site.py): new check fails if the public status view mentions pypdf or vulnerability wording. index.html is regenerated from site/app.js; both carry the same change.\n- Server image (server/Dockerfile): runs apt-get update and upgrade at build time, so OS security fixes land without waiting for a new python:3.12-slim image. Follow-up: images get slightly larger and builds are less reproducible, since the result depends on the package state on build day. The next deploy will pick this up.\n- Hosting (ops/hosting.py, Tofu.has): \"No state file was found\" from tofu state list now means the resource is absent (False), so a brand-new environment no longer aborts. Any other tofu failure now stops with the last 800 characters of output, rather than whatever run() did before. Covered by a new unit test (ops/test_hosting.py).\n- ops/MAINTENANCE.md updated to describe the public light versus the detail kept for staff.",
+  "technical": "- Tribunal rulings (dbrc.be): new Scaleway Serverless Job `sertius-production-rvvb` (`server/rvvb_job.py`, `infra/scaleway/main.tf`) runs the web image every 3 hours, with one request per 10 s to dbrc.be. It reads `data/rvvb-index.json` from main and commits the index plus new `data/text/rvvb_*.txt` as the release app. It merges if main moved meanwhile, and fails with exit 1 on errors. It is off by default: `rvvb_job` is false in `environments.json`, production only. Follow-up: add `SX_GITHUB_APP_ID` and `SX_GITHUB_APP_KEY` to Secret Manager under `/sertius/production`, switch it on, check one successful run, then retire the scheduled Claude task. Do not run both for long, since they would walk the list twice.\n- `pipeline/rvvb_fetch.py` now has a callable `run(minutes, data)`, so the job can use its own working folder. The command line behaves as before. `hosting.py` copies this file into the build context; the Dockerfile and `requirements.txt` (adds `pypdf`) were updated to match.\n- Public status page (`site/app.js`, `index.html`): the Software and security line now shows only the light and a fixed general sentence in each language. Package-level detail from `data/maintenance.json` is no longer shown publicly; it stays on the staff operations page.\n- Server image (`server/Dockerfile`): runs `apt-get upgrade` at build time to pick up OS security fixes. Builds are somewhat slower, and the base layer may change between builds.\n- Hosting (`ops/hosting.py`): a brand-new environment with no tofu state no longer fails in `Tofu.has`. Other state errors still stop the deploy. `rvvb_job` is passed through to tofu as a variable. Tests were added.\n- Docs: `CLAUDE.md`, `ops/HOSTING.md` and `ops/MAINTENANCE.md` updated. The owner decided on 10 December 2026 to continue collecting dbrc.be rulings without asking for permission, treating the preview as non-commercial. DBRC's terms require written permission for commercial reuse, so revisit this before paying customers see tribunal rulings.",
   "customer": {
-   "en": "- The \"Software and security\" section of the Status page is simpler: a green, amber or red light with a short general message (for example \"All software is up to date.\") and the date of the last check.\n- The row is now called \"Software updates\". Details of individual updates are no longer shown on the public page.",
-   "nl": "- Het onderdeel \"Software en beveiliging\" op de Statuspagina is eenvoudiger: een groen, oranje of rood lichtje met een korte algemene boodschap (bijvoorbeeld \"Alle software is bijgewerkt.\") en de datum van de laatste controle.\n- De rij heet nu \"Software-updates\". Details over individuele updates worden niet meer getoond op de openbare pagina.",
-   "fr": "- La section « Logiciels et sécurité » de la page État est plus simple : un feu vert, orange ou rouge avec un court message général (par exemple « Tous les logiciels sont à jour. ») et la date du dernier contrôle.\n- La ligne s'intitule désormais « Mises à jour logicielles ». Les détails des mises à jour ne sont plus affichés sur la page publique."
+   "en": "- Status page: the \"Software and security\" line now shows a traffic light and a short general message (up to date, routine maintenance, or security update being prepared). It no longer lists technical details.\n- Rulings of the Flemish permit tribunal (RvVb) will in future be collected by a new automatic process, so coverage of new rulings stays steady. Nothing changes on the site for now.",
+   "nl": "- Statuspagina: de lijn \"Software en beveiliging\" toont nu een stoplicht en een korte algemene boodschap (bijgewerkt, gewoon onderhoud of beveiligingsupdate in voorbereiding). Technische details staan er niet meer op.\n- Uitspraken van de Raad voor Vergunningsbetwistingen (RvVb) worden binnenkort door een nieuw automatisch proces verzameld, zodat nieuwe uitspraken gelijkmatig blijven binnenkomen. Voorlopig verandert er niets op de site.",
+   "fr": "- Page d'état : la ligne « Logiciels et sécurité » affiche désormais un feu tricolore et un court message général (à jour, maintenance de routine ou mise à jour de sécurité en préparation). Les détails techniques n'y figurent plus.\n- Les décisions du Conseil pour les contestations des autorisations (RvVb) seront bientôt collectées par un nouveau processus automatique, afin que les nouvelles décisions continuent d'arriver régulièrement. Rien ne change sur le site pour l'instant."
   },
   "model": "claude-sonnet-5-5"
  }
