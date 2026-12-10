@@ -129,7 +129,13 @@ with psycopg.connect(url) as con, con.cursor() as cur:
 # work: the checks of db/schema_pipeline.sql and db/backup.py, run here so every workflow that runs this file
 # runs them too.
 import pathlib, subprocess  # noqa: E402
+# test_migration.py makes a scratch database: only where this role may (CI, local), not on a hosted service.
+with psycopg.connect(url) as con:
+    may_create = con.execute("select rolcreatedb or rolsuper from pg_roles where rolname = current_user").fetchone()[0]
 for extra_check in ("test_restore.py", "test_migration.py", "test_backup.py"):
+    if extra_check == "test_migration.py" and not may_create:
+        print("skip test_migration.py: this role may not create databases")
+        continue
     r = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / extra_check)], capture_output=True, text=True)
     lines = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.startswith(("ok ", "FAIL", "Ran ", "OK", "FAILED"))]
     print("\n".join(lines))
