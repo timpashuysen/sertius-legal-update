@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-10T22:24:10Z",
+ "checked_at": "2026-12-10T22:25:16Z",
  "overall": "red",
  "lights": [
   {
@@ -211,21 +211,16 @@
   },
   {
    "id": "release",
-   "light": "blue",
+   "light": "green",
    "title": {
     "en": "Releases",
     "nl": "Releases",
     "fr": "Mises en production"
    },
    "text": {
-    "en": "7 changes ready on staging, all checks passed.",
-    "nl": "7 wijzigingen klaar op staging, alle controles geslaagd.",
-    "fr": "7 changements prêt(s) sur staging, tous les contrôles réussis."
-   },
-   "action": {
-    "en": "Look at the preview and put it live on the release page when you agree.",
-    "nl": "Bekijk de voorvertoning en zet het live op de releasepagina als u akkoord gaat.",
-    "fr": "Regardez l'aperçu et mettez en ligne depuis la page des versions si vous êtes d'accord."
+    "en": "Production runs release 5, put live 10/12/26 23:23. Nothing is waiting.",
+    "nl": "Productie draait versie 5, live gezet 10/12/26 23:23. Er wacht niets.",
+    "fr": "La production tourne sur la version 5, mise en ligne 10/12/26 23:23. Rien n'attend."
    },
    "link": "https://timpashuysen.github.io/sertius-legal-update/release.html"
   },
@@ -248,10 +243,10 @@
     "fr": "Rien d'urgent : le développeur s'en charge dans le cours normal du travail."
    },
    "facts": {
-    "waiting": 6,
+    "waiting": 1,
     "merged": 0
    },
-   "checked_at": "2026-12-10T20:46:13+00:00"
+   "checked_at": "2026-12-10T22:25:00+00:00"
   },
   {
    "id": "backups",
