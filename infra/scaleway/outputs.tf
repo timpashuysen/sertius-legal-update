@@ -33,3 +33,7 @@ output "version_label" {
 output "backup_bucket" {
   value = scaleway_object_bucket.backups.name
 }
+
+output "infra_hash" {
+  value = var.infra_hash
+}

@@ -320,8 +320,26 @@ def tofu_vars(env, image, label, app, extra, default_url):
             print("::error title=Tribunal job::rvvb_job is on but RELEASE_APP_ID or RELEASE_APP_KEY did not reach the "
                   "deploy; the job sertius-production-rvvb is not made (or is removed). See ops/HOSTING.md.", flush=True)
     v.update(extra)
+    v["infra_hash"] = infra_hash(v)
     # TF_VAR_* in the environment, never on the command line where a process list would show them
     return {"TF_VAR_" + k: (json.dumps(val) if not isinstance(val, str) else val) for k, val in v.items()}
+
+
+IMAGE_VARS = ("image", "version_label", "default_url", "infra_hash")
+
+
+def infra_hash(v, infra=None):
+    """Fingerprint of what OpenTofu is given besides the image: the files in infra/scaleway (this environment's
+    entry of environments.json, not the others) and every input value, secrets included (hashed, never shown).
+    Kept in the state as output infra_hash, so a release that changes only the infrastructure or a setting is
+    applied even when the image is unchanged."""
+    h, infra = hashlib.sha256(), pathlib.Path(infra or INFRA)
+    for f in sorted(infra.iterdir()):
+        if f.is_file() and f.suffix in (".tf", ".json", ".hcl") and f.name != "environments.json":
+            h.update(f.name.encode() + b"\0" + hashlib.sha256(f.read_bytes()).digest())
+    rest = {k: val for k, val in v.items() if k not in IMAGE_VARS}
+    h.update(json.dumps(rest, sort_keys=True, default=str).encode())
+    return h.hexdigest()[:16]
 
 
 class Tofu:
@@ -468,10 +486,6 @@ def deploy(env, image_dir, branch=None, skip_if_live=False, api=None, repo=ROOT)
     tofu = Tofu(env)
     tofu.init()
     prev_image, prev_label = tofu.output("image"), tofu.output("version_label")
-    if skip_if_live and content_part(prev_label) == content_part(label):
-        log("%s already serves this content (%s); nothing to do." % (env, prev_label))
-        write_outputs(url=tofu.output("public_url") or tofu.output("container_url"), label=prev_label)
-        return None
     image = "%s/sertius-%s/web:%s" % (REGISTRY, env, label)
 
     found = api.app_secrets(env)
@@ -480,6 +494,13 @@ def deploy(env, image_dir, branch=None, skip_if_live=False, api=None, repo=ROOT)
     log("%d secret settings for %s from Secret Manager" % (len(app), env))
     if ignored:
         log("%d entries in /sertius/%s ignored (not SX_ settings, or set by OpenTofu; see ops/HOSTING.md)" % (len(ignored), env))
+    if skip_if_live and content_part(prev_label) == content_part(label):
+        want = tofu_vars(env, image, label, app, extra, "")["TF_VAR_infra_hash"]
+        if tofu.output("infra_hash") == want:
+            log("%s already serves this content (%s) with these settings; nothing to do." % (env, prev_label))
+            write_outputs(url=tofu.output("public_url") or tofu.output("container_url"), label=prev_label)
+            return None
+        log("%s serves this content already, but its infrastructure or settings changed: applying." % env)
 
     # load only: the image is not started here (that was the build job's smoke test, without the key)
     with open(pathlib.Path(image_dir) / "image.tar.gz", "rb") as f:
