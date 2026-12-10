@@ -106,9 +106,7 @@ function draw(){
 document.addEventListener("click", function(e){
   var b = e.target.closest("button"); if (!b) return;
   if (b.dataset.lang){ state.lang = b.dataset.lang; try { localStorage.setItem("slu-lang", state.lang); } catch (x) {} draw(); }
-  if (b.dataset.reload){ state.failed = false; // on the app server: the staff footer (which staff pages this person may open), from the server itself
-if (/^\/staff\//.test(location.pathname)){ var sl = document.createElement("script"); sl.src = "/staff/links.js"; sl.defer = true; document.body.appendChild(sl); }
-draw(); load(); }
+  if (b.dataset.reload){ state.failed = false; draw(); load(); }
 });
 // on the app server: the staff footer (which staff pages this person may open), from the server itself
 if (/^\/staff\//.test(location.pathname)){ var sl = document.createElement("script"); sl.src = "/staff/links.js"; sl.defer = true; document.body.appendChild(sl); }
