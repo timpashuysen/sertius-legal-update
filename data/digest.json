@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T00:28:36Z",
+ "updated": "2026-12-10T00:48:37Z",
  "items": [
   {
    "id": "d-eu-32026r1703",
@@ -46367,6 +46367,87 @@
    ],
    "by": "claude-sonnet-5-5",
    "written": "2026-12-09"
+  },
+  {
+   "id": "d-codex-1042553",
+   "d": "2026-12-08",
+   "j": [
+    "VL"
+   ],
+   "t": "law",
+   "s": "Adopted",
+   "k": [
+    "energy-climate"
+   ],
+   "h": "Flanders sets 2026 budget for compensating DSOs' energy action obligations, replacing April decree",
+   "a": "A Flemish ministerial decree caps the 2026 funds for compensating electricity distribution system operators for their action obligations under Article 6.4.1/12, §§2-4 of the Energy Decree at about EUR 242.5 million. It also sets how the compensation is shared among them and repeals the decree of 7 April 2026.",
+   "b": "The decree concerns the Flemish electricity distribution system operators (the Fluvius companies) that carry out the action obligations in Article 6.4.1/12, §§2 to 4 of the Energy Decree of 19 November 2010. The 2026 funds are capped at EUR 112.974 million from the general budget, EUR 65.288 million from the Energy Fund and EUR 64.224 million drawn from the blocked balance of the Energy Fund. Each operator's compensation is shared pro rata to the amounts it paid out in 2026 under these obligations. Those amounts count at 100% for premiums under §2, and at 100% for premiums under §3 and §4 second paragraph (version applicable on 30 June 2025) for applications filed up to 30 June 2025. Premiums under §4 first paragraph (same version, same applications) count at 50%, and premiums under §4 (version applicable from 1 July 2025) for applications filed from 1 July 2025 count at 100%. The decree repeals the ministerial decree of 7 April 2026 on the same subject. It enters into force on the date of signature, 8 December 2026. The text notes that it has not yet been published in the Belgian Official Gazette.",
+   "nl": [
+    "Vlaanderen bepaalt middelen 2026 voor vergoeding van actieverplichtingen van DNB's; vervangt besluit van april",
+    "Een Vlaams ministerieel besluit begrenst de middelen voor 2026 voor de vergoeding van elektriciteitsdistributienetbeheerders voor hun actieverplichtingen (artikel 6.4.1/12, §2-4 Energiebesluit) op ongeveer 242,5 miljoen euro. Het regelt ook de verdeling van de vergoeding en heft het ministerieel besluit van 7 april 2026 op.",
+    "Het besluit betreft de Vlaamse elektriciteitsdistributienetbeheerders (de Fluvius-maatschappijen) die de actieverplichtingen uit artikel 6.4.1/12, §2 tot en met §4 van het Energiebesluit van 19 november 2010 uitvoeren. De middelen voor 2026 bedragen maximaal 112,974 miljoen euro uit de begroting algemene middelen, 65,288 miljoen euro uit het Energiefonds en 64,224 miljoen euro uit de intering op het geblokkeerd saldo van het Energiefonds. De vergoeding per netbeheerder wordt verdeeld pro rata de bedragen die hij in 2026 heeft uitbetaald in het kader van die verplichtingen. Premies onder §2 tellen voor 100%, en premies onder §3 en §4, tweede lid (lezing van 30 juni 2025) voor aanvragen tot en met 30 juni 2025 eveneens voor 100%. Premies onder §4, eerste lid (zelfde lezing, zelfde aanvragen) tellen voor 50%, en premies onder §4 (lezing vanaf 1 juli 2025) voor aanvragen vanaf 1 juli 2025 voor 100%. Het besluit heft het ministerieel besluit van 7 april 2026 over hetzelfde onderwerp op. Het treedt in werking op de datum van ondertekening, 8 december 2026. Het besluit is nog niet gepubliceerd in het Belgisch Staatsblad."
+   ],
+   "fr": [
+    "La Flandre fixe les moyens 2026 pour indemniser les obligations d'action des GRD et remplace l'arrêté d'avril",
+    "Un arrêté ministériel flamand plafonne à environ 242,5 millions d'euros les moyens 2026 destinés à indemniser les gestionnaires de réseau de distribution d'électricité pour leurs obligations d'action (article 6.4.1/12, §§2-4 de l'Energiebesluit). Il règle aussi la répartition de l'indemnité et abroge l'arrêté ministériel du 7 avril 2026.",
+    "L'arrêté concerne les gestionnaires de réseau de distribution d'électricité flamands (les sociétés Fluvius) qui exécutent les obligations d'action de l'article 6.4.1/12, §§2 à 4 de l'Energiebesluit du 19 novembre 2010. Les moyens pour 2026 s'élèvent au maximum à 112,974 millions d'euros issus du budget des moyens généraux, 65,288 millions d'euros issus du Fonds énergie et 64,224 millions d'euros prélevés sur le solde bloqué du Fonds énergie. L'indemnité de chaque gestionnaire est répartie au prorata des montants qu'il a versés en 2026 dans le cadre de ces obligations. Les primes relevant du §2 comptent pour 100 %, de même que celles relevant des §3 et §4, alinéa 2 (version applicable au 30 juin 2025) pour les demandes introduites jusqu'au 30 juin 2025. Les primes relevant du §4, alinéa 1er (même version, mêmes demandes) comptent pour 50 %, et celles relevant du §4 (version applicable à partir du 1er juillet 2025) pour les demandes introduites à partir du 1er juillet 2025 comptent pour 100 %. L'arrêté abroge l'arrêté ministériel du 7 avril 2026 portant sur le même objet. Il entre en vigueur à la date de signature, le 8 décembre 2026. Il n'a pas encore été publié au Moniteur belge."
+   ],
+   "scope": "Ministerieel besluit tot bepaling van de voor 2026 beschikbare middelen voor de vergoedingen voor de actieverplichtingen, art. 6.4.1/12, §2 tot en met 4 Energiebesluit van 19 november 2010",
+   "dates": {
+    "adopted": "2026-12-08",
+    "in_force": "2026-12-08"
+   },
+   "u": [
+    [
+     "Ministerieel besluit tot bepaling van de voor het kalenderjaar 2026 beschikbare middelen voor de vergoedingen voor de actieverplichtingen, v",
+     "https://codex.vlaanderen.be/Zoeken/Document.aspx?DID=1042553&param=inhoud"
+    ]
+   ],
+   "inbox": [
+    "codex:1042553"
+   ],
+   "by": "claude-sonnet-5-5",
+   "written": "2026-12-10"
+  },
+  {
+   "id": "d-codex-1042552",
+   "d": "2026-12-08",
+   "j": [
+    "VL"
+   ],
+   "t": "law",
+   "s": "Adopted",
+   "k": [
+    "energy-climate"
+   ],
+   "h": "Flanders caps 2026 DSO compensation: €0 for green certificates, €101.87m for CHP certificates",
+   "a": "A Flemish ministerial decree sets the maximum funds for 2026 to compensate electricity distribution system operators for earlier purchases of green power and combined heat and power (CHP) certificates. The ceiling is €0 for green power certificates and €101,866,992 for CHP certificates.",
+   "b": "The decree concerns the Flemish electricity distribution system operators and the compensation they receive under Articles 6.4.14/2 and 6.4.14/3 of the Energy Decree implementing order of 19 November 2010. For calendar year 2026 the maximum available funds are €0 for the compensation under Article 6.4.14/2, §2 (green power certificates bought earlier and surrendered to the Flemish Utilities Regulator). They are also €0 for the compensation under Article 6.4.14/2, §2/1, which covers the difference between the value paid to the producer and the value obtained when the certificate was resold on the market. A maximum of €101,866,992 is available for the compensation under Article 6.4.14/3 (CHP certificates bought earlier and surrendered to the Regulator). Budget approval was given on 4 December 2026. The decree is dated 8 December 2026 and enters into force on the date of its publication in the Belgian Official Gazette, which had not yet taken place.",
+   "nl": [
+    "Vlaanderen bepaalt middelen 2026 voor netbeheerders: 0 euro voor groenestroomcertificaten, 101,87 miljoen euro voor WKC",
+    "Een Vlaams ministerieel besluit bepaalt de maximale middelen voor 2026 om de elektriciteitsdistributienetbeheerders te vergoeden voor eerdere opkoop van groenestroomcertificaten en warmte-krachtcertificaten. Het plafond bedraagt 0 euro voor groenestroomcertificaten en 101.866.992 euro voor warmte-krachtcertificaten.",
+    "Het besluit betreft de Vlaamse elektriciteitsdistributienetbeheerders en de vergoedingen die zij ontvangen op grond van artikel 6.4.14/2 en artikel 6.4.14/3 van het Energiebesluit van 19 november 2010. Voor kalenderjaar 2026 bedragen de maximaal beschikbare middelen 0 euro voor de vergoeding volgens artikel 6.4.14/2, §2 (eerder opgekochte groenestroomcertificaten die bij de Vlaamse Nutsregulator zijn ingeleverd). Ook voor de vergoeding volgens artikel 6.4.14/2, §2/1 is het maximum 0 euro; die dekt het verschil tussen de waarde die aan de producent werd uitbetaald en de waarde bij de verkoop op de markt. Voor artikel 6.4.14/3 (eerder opgekochte warmte-krachtcertificaten die bij de Nutsregulator zijn ingeleverd) is maximaal 101.866.992 euro beschikbaar. Het begrotingsakkoord werd verleend op 4 december 2026. Het besluit dateert van 8 december 2026 en treedt in werking op de datum van bekendmaking in het Belgisch Staatsblad, die nog niet had plaatsgevonden."
+   ],
+   "fr": [
+    "La Flandre fixe les moyens 2026 des GRD: 0 euro pour les certificats verts, 101,87 millions d'euros pour la cogénération",
+    "Un arrêté ministériel flamand fixe les moyens maximaux pour 2026 destinés à indemniser les gestionnaires de réseau de distribution d'électricité pour leurs rachats antérieurs de certificats d'électricité verte et de certificats de cogénération. Le plafond est de 0 euro pour les certificats verts et de 101.866.992 euros pour les certificats de cogénération.",
+    "L'arrêté concerne les gestionnaires de réseau de distribution d'électricité flamands et les indemnités qu'ils perçoivent en vertu des articles 6.4.14/2 et 6.4.14/3 de l'Energiebesluit du 19 novembre 2010 (arrêté sur l'énergie). Pour l'année civile 2026, les moyens maximaux disponibles sont de 0 euro pour l'indemnité prévue à l'article 6.4.14/2, §2 (certificats verts rachetés antérieurement et remis au régulateur flamand, la Vlaamse Nutsregulator). Le maximum est aussi de 0 euro pour l'indemnité de l'article 6.4.14/2, §2/1, qui couvre la différence entre la valeur payée au producteur et la valeur obtenue lors de la revente sur le marché. Pour l'article 6.4.14/3 (certificats de cogénération rachetés antérieurement et remis au régulateur), 101.866.992 euros au maximum sont disponibles. L'accord budgétaire a été donné le 4 décembre 2026. L'arrêté date du 8 décembre 2026 et entre en vigueur à la date de sa publication au Moniteur belge, qui n'avait pas encore eu lieu."
+   ],
+   "scope": "Ministerieel besluit tot bepaling van de voor 2026 beschikbare middelen voor de vergoedingen voor de opkoop van groenestroomcertificaten en warmte-krachtcertificaten door de elektriciteitsdistributienetbeheerders (art. 6.4.14/2 en 6.4.14/3 Energiebesluit van 19 november 2010)",
+   "dates": {
+    "adopted": "2026-12-08"
+   },
+   "u": [
+    [
+     "Ministerieel besluit tot bepaling van de voor het kalenderjaar 2026 beschikbare middelen voor de vergoedingen voor de opkoop van groenestroo",
+     "https://codex.vlaanderen.be/Zoeken/Document.aspx?DID=1042552&param=inhoud"
+    ]
+   ],
+   "inbox": [
+    "codex:1042552"
+   ],
+   "by": "claude-sonnet-5-5",
+   "written": "2026-12-10"
   }
  ]
 }
