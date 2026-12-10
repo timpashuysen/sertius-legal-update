@@ -1,21 +1,119 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "4a9e1c53675bb9563b8645e43a72e539e1f59b92",
- "short": "4a9e1c5",
- "built_at": "2026-12-10T17:49:32Z",
- "passed": true,
+ "sha": "4e9a62419ef86092c3f73f8453ac9aa180892cd5",
+ "short": "4e9a624",
+ "built_at": "2026-12-10T17:59:29Z",
+ "passed": false,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed"
+  "security": "passed",
+  "review": "failed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48608590215",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48610167020",
  "base": "4a9e1c53675bb9563b8645e43a72e539e1f59b92",
  "merge_base": "4a9e1c53675bb9563b8645e43a72e539e1f59b92",
- "commits": [],
- "files": [],
- "review": null,
- "notes": null
+ "commits": [
+  {
+   "sha": "be5ec27a9e0a4e495df472b8c41efb685469e410",
+   "short": "be5ec27",
+   "message": "Leave staging.yml to the staging work (it carries the same edits)",
+   "author": "Claude",
+   "date": "2026-12-10T17:16:02Z"
+  },
+  {
+   "sha": "fc930dbb083b71986b8b9c315295eb8d1ef75b20",
+   "short": "fc930db",
+   "message": "Review fixes: require the tests before merging, stage installs its own versions, Node 24, ops signal",
+   "author": "Claude",
+   "date": "2026-12-10T17:10:30Z"
+  },
+  {
+   "sha": "a632b81e357477d874720f3deebbad93b25649b4",
+   "short": "a632b81",
+   "message": "Add software update and security checks",
+   "author": "Claude",
+   "date": "2026-12-10T17:07:20Z"
+  }
+ ],
+ "files": [
+  {
+   "path": ".github/dependabot.yml",
+   "status": "A"
+  },
+  {
+   "path": ".github/workflows/codeql.yml",
+   "status": "A"
+  },
+  {
+   "path": ".github/workflows/collect.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/maintenance.yml",
+   "status": "A"
+  },
+  {
+   "path": ".github/workflows/pr-checks.yml",
+   "status": "A"
+  },
+  {
+   "path": ".github/workflows/promote.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/rollback.yml",
+   "status": "M"
+  },
+  {
+   "path": "CLAUDE.md",
+   "status": "M"
+  },
+  {
+   "path": "index.html",
+   "status": "M"
+  },
+  {
+   "path": "ops/MAINTENANCE.md",
+   "status": "A"
+  },
+  {
+   "path": "ops/maintenance.py",
+   "status": "A"
+  },
+  {
+   "path": "ops/test_maintenance.py",
+   "status": "A"
+  },
+  {
+   "path": "pipeline/requirements.txt",
+   "status": "A"
+  },
+  {
+   "path": "site/app.js",
+   "status": "M"
+  },
+  {
+   "path": "site/test_site.py",
+   "status": "M"
+  }
+ ],
+ "review": {
+  "verdict": "not_run",
+  "summary": "The automatic review could not run: Unterminated string starting at: line 1 column 2386 (char 2385)",
+  "findings": [],
+  "model": "claude-opus-5-5",
+  "at": "2026-12-10T17:59:14Z"
+ },
+ "notes": {
+  "technical": "- **New check, `ops/maintenance.py` + `maintenance.yml`:** runs at 04:17 and 16:17 UTC, on manual start, and on pushes to main that touch dependencies. It covers Python packages (OSV, PyPI), Action versions, runtime end-of-support (endoflife.date with a fallback table), a Trivy scan of the `server/Dockerfile` image, CodeQL alert counts and open Dependabot PRs. It writes `data/maintenance.json` and commits it straight to `main` (5 retries). Risk: this needs `main` to accept pushes from the workflow token, and the file is shown publicly. The script file was cut off in the diff, so its last part is unreviewed.\n- **Automatic merging into dev:** minor and patch Dependabot PRs for pip and Actions are squash-merged into `dev` only when the `tests` check from `pr-checks.yml` ran and everything passed. Major updates and Docker base images wait for a person. Actions PRs change workflow files, so they need the release app (`RELEASE_APP_ID` / `RELEASE_APP_KEY`). Without it they stay waiting. Nothing reaches production except through the release page.\n- **`dependabot.yml`:** all proposals target `dev`. Packages in `/pipeline` and `/server` are checked daily, Actions and the server Docker image weekly. Dependabot security updates are deliberately left off.\n- **`pr-checks.yml` (new):** read-only, no secrets. On every PR to dev, staging or main it runs the pipeline and ops tests, the site build and test, the DB load and checks (Postgres 16 service), the server tests, and `maintenance.py --gate .`. The gate fails on serious fixable vulnerabilities and only warns if OSV cannot be reached. Uses Node 24. Follow-up: make `tests` a required check in branch protection, otherwise the merge logic relies on it alone.\n- **`codeql.yml` (new):** scans Python, JS/TS and workflows with security-extended queries, on pushes to dev and staging, on PRs, and weekly. Only counts reach the report, not the findings.\n- **`pipeline/requirements.txt` is now the one place for package versions.** `collect.yml`, `promote.yml` and `rollback.yml` install from it, and the separate psycopg install in collect.yml is removed. Check that the file (not visible in this diff) really pins both pypdf and psycopg. If psycopg is missing, the `db/load.py` step in collect.yml breaks.\n- **Site:** `index.html` (mirrored in `site/app.js`) fetches `data/maintenance.json` and shows a \"Software and security\" row on `#status` in en/nl/fr. A missing or malformed file just hides the row. `site/test_site.py` was adjusted to match.\n- **`staging.yml` is not part of this release.** The new workflow starts it with `gh workflow run staging.yml --ref main` after a merge, and `ops/MAINTENANCE.md` says the dev and staging builds run the \"security\" gate. Until the staging work lands, that dispatch step may fail or do nothing. The ops-page signal step is skipped when `ops/report_signal.py` is absent. Docs are in `ops/MAINTENANCE.md` and `CLAUDE.md`.",
+  "customer": {
+   "en": "- The Status page has a new section, \"Software and security\", with one line and a traffic light.\n- It says in plain language whether the software behind Sertius Legal Update is up to date and free of known security problems.\n- The line shows when the last check took place. The check runs twice a day.\n- If no check has happened for more than two days, the line says so and turns amber.",
+   "nl": "- De statuspagina heeft een nieuw onderdeel, \"Software en beveiliging\", met één regel en een stoplicht.\n- Het zegt in gewone taal of de software achter Sertius Legal Update bijgewerkt is en vrij van gekende beveiligingsproblemen.\n- De regel toont wanneer de laatste controle plaatsvond. De controle loopt twee keer per dag.\n- Is er langer dan twee dagen niet gecontroleerd, dan staat dat er en wordt de regel oranje.",
+   "fr": "- La page d'état a une nouvelle section, « Logiciels et sécurité », avec une ligne et un feu tricolore.\n- Elle indique en langage clair si les logiciels derrière Sertius Legal Update sont à jour et sans problème de sécurité connu.\n- La ligne montre la date du dernier contrôle. Le contrôle a lieu deux fois par jour.\n- Si aucun contrôle n'a eu lieu depuis plus de deux jours, la ligne le signale et passe à l'orange."
+  },
+  "model": "claude-sonnet-5-5"
+ }
 }
