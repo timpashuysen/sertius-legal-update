@@ -114,6 +114,16 @@ def counts(url=None, con=None):
     return {t: con.execute(sql.SQL("select count(*) from {}").format(sql.Identifier(t))).fetchone()[0] for t in tables}
 
 
+def libpq(url):
+    """Connection string without the password, and an environment carrying it, for pg_dump and pg_restore:
+    a password on the command line can be read by every process on the machine."""
+    info = psycopg.conninfo.conninfo_to_dict(url)
+    env = dict(os.environ)
+    if info.get("password"):
+        env["PGPASSWORD"] = str(info.pop("password"))
+    return psycopg.conninfo.make_conninfo(**info), env
+
+
 def sha256(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -161,13 +171,15 @@ def backup():
         local = pathlib.Path(tmp) / name
         try:
             # counts and dump see the same moment: the dump uses this transaction's snapshot
-            with psycopg.connect(url) as con:
+            # (autocommit, so this BEGIN is the transaction's own and its isolation level holds)
+            with psycopg.connect(url, autocommit=True) as con:
                 con.execute("begin isolation level repeatable read read only")
                 snap = con.execute("select pg_export_snapshot()").fetchone()[0]
                 entry["counts"] = counts(con=con)
+                dsn, env = libpq(url)
                 subprocess.run(["pg_dump", "--format=custom", "--no-owner", "--no-acl", "--snapshot", snap, "--file", str(local),
-                                "--dbname", url], check=True, capture_output=True, text=True)
-                con.rollback()
+                                "--dbname", dsn], check=True, capture_output=True, text=True, env=env)
+                con.execute("rollback")
             entry.update(bytes=local.stat().st_size, sha256=sha256(local))
             st.put(local, name)
             entry["ok"] = True
@@ -205,8 +217,9 @@ def restore_test():
                 with psycopg.connect(target, autocommit=True) as admin:
                     admin.execute(sql.SQL("create database {}").format(sql.Identifier(scratch)))
                 try:
-                    subprocess.run(["pg_restore", "--no-owner", "--no-acl", "--exit-on-error", "--dbname", scratch_url, str(local)],
-                                   check=True, capture_output=True, text=True)
+                    dsn, env = libpq(scratch_url)
+                    subprocess.run(["pg_restore", "--no-owner", "--no-acl", "--exit-on-error", "--dbname", dsn, str(local)],
+                                   check=True, capture_output=True, text=True, env=env)
                     got = counts(scratch_url)
                     diff = {t: (n, got.get(t)) for t, n in b["counts"].items() if got.get(t) != n}
                     with psycopg.connect(scratch_url) as con:
