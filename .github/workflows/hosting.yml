@@ -52,8 +52,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
@@ -100,12 +100,12 @@ jobs:
       ENV_NAME: ${{ matrix.env }}
       FROM_CHECKS: ${{ github.event.workflow_run.name == 'Dev and staging checks and preview' && 'yes' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Which commit of the stage passed its checks
@@ -163,17 +163,17 @@ jobs:
         if: env.HAS_KEY != 'true'
         run: echo "No Scaleway key yet (environment 'scaleway', secrets SCW_ACCESS_KEY, SCW_SECRET_KEY, SCW_PROJECT_ID). See ops/HOSTING.md."
       # main's own code only: the stage's code arrives as an image, which is loaded and pushed, never run here
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.HAS_KEY == 'true'
         with:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: env.HAS_KEY == 'true'
         with:
           python-version: "3.12"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         id: image
         if: env.HAS_KEY == 'true' && env.ACTION == 'deploy'
         continue-on-error: true       # no image: the build stood down (stage moved on, checks not passed) or failed
