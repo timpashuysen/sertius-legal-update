@@ -6,7 +6,7 @@ terraform {
   required_providers {
     scaleway = {
       source  = "scaleway/scaleway"
-      version = "~> 2.94"
+      version = "~> 2.94.1" # 2.94.x only: the next release renames the database endpoint (public_exposition)
     }
     random = {
       source  = "hashicorp/random"

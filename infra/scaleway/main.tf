@@ -80,7 +80,11 @@ resource "scaleway_rdb_instance" "db" {
     pn_id       = scaleway_vpc_private_network.main.id
     enable_ipam = true
   }
-  public_exposition = var.db_public
+  # a public endpoint only when db_public is on (provider 2.94 calls it a load balancer endpoint)
+  dynamic "load_balancer" {
+    for_each = var.db_public ? [1] : []
+    content {}
+  }
 
   lifecycle {
     prevent_destroy = true
@@ -122,7 +126,7 @@ resource "scaleway_rdb_privilege" "app" {
 
 locals {
   db_private = one(scaleway_rdb_instance.db.private_network)
-  db_public  = one(scaleway_rdb_instance.db.public_endpoint[*])
+  db_public  = one(scaleway_rdb_instance.db.load_balancer)
   db_cred    = "${scaleway_rdb_user.app.name}:${urlencode(random_password.db_app.result)}"
   # sslmode=require: the connection is encrypted; the private one never leaves Scaleway's network either way.
   database_url_private = "postgresql://${local.db_cred}@${local.db_private.ip}:${local.db_private.port}/${scaleway_rdb_database.sertius.name}?sslmode=require"
