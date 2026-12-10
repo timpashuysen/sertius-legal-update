@@ -157,9 +157,11 @@ def create_app(settings=None, store=None, http=None):
             raise HTTPException(404)
         return FileResponse(path, media_type="text/html", headers={"Cache-Control": "no-store"})
 
+    from . import ops as ops_module   # the operations page's script and its health.json (read_operations)
+
     routes = auth.routes() + [Route("/healthz", health), Route("/staff/", staff_home),
                               Route("/api/me/links", my_links), Route("/staff/links.js", links_js),
-                              Route("/staff/ops/", ops_page)]
+                              Route("/staff/ops/", ops_page)] + ops_module.routes(site_root)
     if isinstance(store, PgStore):
         from .admin import Admin
         routes += Admin(store).routes()
