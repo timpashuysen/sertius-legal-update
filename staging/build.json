@@ -1,9 +1,9 @@
 {
  "stage": "staging",
  "next": "production",
- "sha": "5116881547a22dc00d81cb3b13324c4c4724f6bc",
- "short": "5116881",
- "built_at": "2026-12-10T19:39:26Z",
+ "sha": "1c7efb0023674b40ce59484dbcf7f704afb55c5d",
+ "short": "1c7efb0",
+ "built_at": "2026-12-10T19:45:34Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
@@ -11,9 +11,9 @@
   "database": "passed",
   "security": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48629320212",
- "base": "5116881547a22dc00d81cb3b13324c4c4724f6bc",
- "merge_base": "5116881547a22dc00d81cb3b13324c4c4724f6bc",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48631318573",
+ "base": "1c7efb0023674b40ce59484dbcf7f704afb55c5d",
+ "merge_base": "1c7efb0023674b40ce59484dbcf7f704afb55c5d",
  "commits": [],
  "files": [],
  "review": null,
