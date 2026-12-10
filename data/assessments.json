@@ -91522,14 +91522,14 @@
 "relevant": 669,
 "not_relevant": 7309,
 "excluded_by_rule": 993,
-"this_run": 1,
+"this_run": 0,
 "last_run": {
 "codex": {
 "assessed": 0,
 "relevant": 0
 },
 "eurlex": {
-"assessed": 1,
+"assessed": 0,
 "relevant": 0
 },
 "council": {
@@ -91713,6 +91713,10 @@
 "relevant": 0
 }
 }
+},
+{
+"at": "2026-12-10T13:26:28+00:00",
+"by": {}
 }
 ],
 "api": {
@@ -91726,15 +91730,15 @@
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 1,
+"this_run": 0,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
 "waiting": 2,
 "api": {
-"calls": 1,
-"input_tokens": 3396,
-"output_tokens": 3084,
-"usd": 0.0376
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0
 },
 "updated": "2026-12-10"
 },
