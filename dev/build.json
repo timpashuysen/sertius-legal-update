@@ -1,179 +1,21 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "54f0c1e8368c2433c7055a8cb813ae5a11bcb4e9",
- "short": "54f0c1e",
- "built_at": "2026-12-10T22:11:27Z",
+ "sha": "367d21ffedc1087ac313cffa25149c92d5562800",
+ "short": "367d21f",
+ "built_at": "2026-12-10T22:19:08Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed",
-  "review": "passed"
+  "security": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48659349468",
- "base": "5135848b3e06ff5ae2cea1fde194859e51b4aef2",
- "merge_base": "2250908faaea191e7dcf5c2ab22b0f1c0df556d4",
- "commits": [
-  {
-   "sha": "d57229cce918fc77917dca69e014eede8985c458",
-   "short": "d57229c",
-   "message": "Update actions/setup-python from 5 to 7 (replaces Dependabot PR 29, which conflicted)",
-   "author": "Claude",
-   "date": "2026-12-10T22:05:50Z"
-  },
-  {
-   "sha": "642ab7cfbda7e483a43959b7300d66350a1d647c",
-   "short": "642ab7c",
-   "message": "Merge major updates of GitHub's own actions into dev once tests pass (Tim, 10 Dec)",
-   "author": "Claude",
-   "date": "2026-12-10T21:59:45Z"
-  },
-  {
-   "sha": "2d65498900db1fdf64e3e5a382e84c2c9b272682",
-   "short": "2d65498",
-   "message": "Update: Bump actions/create-github-app-token from 1 to 3 (#33)",
-   "author": "dependabot[bot]",
-   "date": "2026-12-10T21:59:04Z"
-  },
-  {
-   "sha": "3d27b5f50776bdb53d4f949fb85829198f5b2bc6",
-   "short": "3d27b5f",
-   "message": "Update: Bump actions/download-artifact from 4 to 8 (#31)",
-   "author": "dependabot[bot]",
-   "date": "2026-12-10T21:58:58Z"
-  },
-  {
-   "sha": "0cefcce044d05b53e78121e6457879d903fddde0",
-   "short": "0cefcce",
-   "message": "Update: Bump actions/setup-node from 4 to 7 (#34)",
-   "author": "dependabot[bot]",
-   "date": "2026-12-10T21:58:50Z"
-  },
-  {
-   "sha": "cfda5de9987aa732d26a419e07b351fd71a2bfcd",
-   "short": "cfda5de",
-   "message": "Update: Bump actions/checkout from 4 to 7 (#32)",
-   "author": "dependabot[bot]",
-   "date": "2026-12-10T21:58:39Z"
-  },
-  {
-   "sha": "d0bef4051044ce584ee1b74586b15e6c4daa3f24",
-   "short": "d0bef40",
-   "message": "Hosting: production name legalupdate.sertius.be (waits for the CNAME); neutral test banner (#42)",
-   "author": "timpashuysen",
-   "date": "2026-12-10T22:52:09+01:00"
-  }
- ],
- "files": [
-  {
-   "path": ".github/workflows/add-source.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/backup.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/codeql.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/collect.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/hosting.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/maintenance.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/monitor.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/pr-checks.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/promote.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/rollback.yml",
-   "status": "M"
-  },
-  {
-   "path": ".github/workflows/staging.yml",
-   "status": "M"
-  },
-  {
-   "path": "infra/scaleway/environments.json",
-   "status": "M"
-  },
-  {
-   "path": "ops/MAINTENANCE.md",
-   "status": "M"
-  },
-  {
-   "path": "ops/maintenance.py",
-   "status": "M"
-  },
-  {
-   "path": "ops/test_maintenance.py",
-   "status": "M"
-  },
-  {
-   "path": "server/texts.py",
-   "status": "M"
-  }
- ],
- "review": {
-  "verdict": "concerns",
-  "summary": "This release mostly updates GitHub's own building blocks to newer major versions. It also lets future major updates of those blocks enter the test branch without a person approving them, records the planned production web address, and rewords the test banner. Nothing here is a security hole, but the promote and rollback jobs depend on two of the updated blocks, so try one promotion on staging before relying on them for production.",
-  "findings": [
-   {
-    "severity": "medium",
-    "file": ".github/workflows/promote.yml",
-    "text": "create-github-app-token jumps from v1 to v3, and promote, rollback and maintenance still pass the inputs `app-id` and `private-key`. If v3 renamed or dropped `app-id`, the token step fails. Because the step is guarded only by `vars.RELEASE_APP_ID != ''`, the job would then either stop or fall back to github.token, which by design cannot push workflow changes. Check the v3 release notes and run promote once on a harmless release."
-   },
-   {
-    "severity": "medium",
-    "file": ".github/workflows/hosting.yml",
-    "text": "download-artifact goes from v4 to v8, but no upload-artifact bump appears in this release. The deploy step has `continue-on-error: true`, so if v8 changed artifact paths, cross-run download behaviour, or compatibility with artifacts uploaded by an older version, the deploy would quietly find 'no image' and skip instead of failing. Confirm the image is actually found on the first deploy after promotion."
-   },
-   {
-    "severity": "medium",
-    "file": ".github/workflows/promote.yml",
-    "text": "actions/checkout moves three majors (v4 to v7) in jobs that push to main or stage branches: promote, rollback, collect, staging and add-source. Recent checkout majors changed where persisted credentials are stored. Check that `git push` with the app token still works in promote and rollback, not only in the read-only jobs that the PR checks exercise."
-   },
-   {
-    "severity": "low",
-    "file": "ops/maintenance.py",
-    "text": "Major updates of `actions/*` and `github/*` now merge into dev automatically. These actions are referenced by mutable tags (e.g. @v7) rather than pinned commits, unlike opentofu, which is pinned by SHA. The trust boundary is reasonable (GitHub-owned), and the regex correctly rejects mixed titles, as the test shows. Still, this widens what reaches dev without a person, so keep watching for these merges on the release page."
-   },
-   {
-    "severity": "low",
-    "file": "server/texts.py",
-    "text": "Only one line of the banner text changed ('Staging environment' to 'Test environment'), apparently the English one. The site is trilingual. Check that the Dutch and French 'staging' strings are also neutral, so the banner does not differ between languages."
-   },
-   {
-    "severity": "low",
-    "file": "infra/scaleway/environments.json",
-    "text": "The production hostname is set to legalupdate.sertius.be with dns_ready false, as intended. Remember to flip dns_ready only after the CNAME at Telenet exists. Also check that single sign-on redirect URIs at Microsoft, Apple and other providers are registered for this hostname before switching."
-   }
-  ],
-  "parts": 1,
-  "model": "claude-opus-5-5",
-  "at": "2026-12-10T22:11:23Z"
- },
- "notes": {
-  "technical": "- Workflows: bumped GitHub's own actions across all workflow files: checkout 4→7, setup-python 5→7, setup-node 4→7, download-artifact 4→8, create-github-app-token 1→3. Risk: major jumps; the PR checks passed, but collect, backup, hosting, promote and rollback only run on schedule or on demand, so watch their first runs.\n- Maintenance (ops/maintenance.py): major updates of actions/* and github/* are now auto-merged into dev once checks pass, via a new own_action() check. Other majors, including third-party actions and pip packages, still wait for a person. A test covers this, and ops/MAINTENANCE.md records Tim's decision of 10 December.\n- Merging workflow-file updates still needs the release app (RELEASE_APP_ID / RELEASE_APP_KEY); without it they wait.\n- Hosting (infra/scaleway/environments.json): production hostname set to legalupdate.sertius.be. dns_ready stays false, so nothing changes until the CNAME exists. Follow-up: create the CNAME, then set dns_ready to true.\n- Site (server/texts.py): the banner on the staging environment now reads 'Test environment' instead of 'Staging environment'. It only affects the staging view, not production.",
-  "customer": null,
-  "model": "claude-sonnet-5-5"
- }
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48660848129",
+ "base": "367d21ffedc1087ac313cffa25149c92d5562800",
+ "merge_base": "367d21ffedc1087ac313cffa25149c92d5562800",
+ "commits": [],
+ "files": [],
+ "review": null,
+ "notes": null
 }
