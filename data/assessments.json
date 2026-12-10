@@ -91147,27 +91147,139 @@
 "reason": "GDPR urgent binding decision on Meta data processing; not environmental.",
 "confidence": "high",
 "at": "2026-12-09"
+},
+"codex:1042540": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Social profit employment premiums; no environmental compliance content.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"codex:1042553": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"energy-climate"
+],
+"reason": "Sets 2026 funds for energy efficiency action-obligation compensation under the Energiebesluit.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"codex:1042552": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"energy-climate"
+],
+"reason": "Sets 2026 funds for green and CHP certificate purchases by grid operators under the Energiebesluit.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"codex:1042551": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Reportable infections list is a public health matter, not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"codex:1042550": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Budget reallocation of Flemish credits; no environmental rule.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"codex:1042549": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Budget reallocation of Flemish credits; no environmental rule.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"codex:1042548": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Budget reallocation of Flemish credits; no environmental rule.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"codex:1042547": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Budget reallocation from a provisional credit; no environmental rule.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"codex:1042546": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Budget reallocation of Flemish credits; no environmental rule.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"codex:1042545": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Budget reallocation from a provisional credit; no environmental rule.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"codex:1042543": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Service voucher prices and validity; no environmental purpose.",
+"confidence": "high",
+"at": "2026-12-10"
+},
+"codex:1042541": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Work and care pathways for employment; not environmental.",
+"confidence": "high",
+"at": "2026-12-10"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8931,
-"assessed": 8931,
+"in_scope": 8943,
+"assessed": 8943,
 "waiting": 0,
-"relevant": 666,
-"not_relevant": 7274,
+"relevant": 668,
+"not_relevant": 7284,
 "excluded_by_rule": 991,
-"this_run": 0,
+"this_run": 12,
 "last_run": {
+"codex": {
+"assessed": 12,
+"relevant": 2
+},
 "eurlex": {
 "assessed": 0,
 "relevant": 0
 },
 "council": {
-"assessed": 0,
-"relevant": 0
-},
-"codex": {
 "assessed": 0,
 "relevant": 0
 },
@@ -91197,15 +91309,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-09T00:12:39+00:00",
-"by": {
-"codex": {
-"assessed": 7,
-"relevant": 2
-}
-}
-},
 {
 "at": "2026-12-09T00:31:30+00:00",
 "by": {}
@@ -91347,13 +91450,22 @@
 {
 "at": "2026-12-10T00:09:14+00:00",
 "by": {}
+},
+{
+"at": "2026-12-10T00:28:35+00:00",
+"by": {
+"codex": {
+"assessed": 12,
+"relevant": 2
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 2126,
+"output_tokens": 989,
+"usd": 0.0007
 },
 "key_present": true,
 "updated": "2026-12-10",
@@ -91363,7 +91475,7 @@
 "this_run": 0,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 2,
+"waiting": 4,
 "api": {
 "calls": 0,
 "input_tokens": 0,

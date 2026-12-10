@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-09T23:58:14+00:00",
+ "ran": "2026-12-10T00:18:36+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
    "matched": 630,
    "backfilled_to": "2026-12-01",
-   "seconds": 14.6
+   "seconds": 27.4
   },
   "gwh": {
    "ok": true,
@@ -16,26 +16,26 @@
     "2025": 178,
     "2026": 145
    },
-   "seconds": 9.1
+   "seconds": 8.2
   },
   "codex": {
    "ok": true,
-   "total_in_codex": 39997,
+   "total_in_codex": 40010,
    "read": 4000,
-   "matched": 2705,
+   "matched": 2717,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 36.3
+   "seconds": 50.0
   },
   "wallex": {
    "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 63,
+   "errors": 49,
    "next_new_id": 143574,
    "known_ids_left": 0,
-   "seconds": 375.0,
+   "seconds": 288.3,
    "failing_since": "2026-12-09T23:58:14+00:00",
-   "failed_runs": 1
+   "failed_runs": 2
   },
   "staatsblad": {
    "ok": false,
@@ -45,14 +45,14 @@
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
    "error": "backfill 2026-12-09: URLError(TimeoutError('timed out'))",
-   "seconds": 201.5,
+   "seconds": 202.5,
    "failing_since": "2026-12-09T21:57:24+00:00",
-   "failed_runs": 7
+   "failed_runs": 8
   },
   "council": {
    "ok": true,
    "matched": 2,
-   "seconds": 0.2
+   "seconds": 0.4
   },
   "rvvb": {
    "ok": true,
@@ -73,14 +73,14 @@
    "new": 0,
    "kept": 2296,
    "summary": {
-    "next": 268487,
+    "next": 268507,
     "read": 2755,
     "kept": 2296,
     "caught_up": true,
     "blocked": false,
-    "skipped": 1,
-    "last_error": "<urlopen error timed out> at 268487",
-    "updated": "2026-12-09T23:58:14Z"
+    "skipped": 0,
+    "last_error": "<urlopen error timed out> at 268506",
+    "updated": "2026-12-10T00:18:36Z"
    },
    "seconds": 1.1
   },
@@ -88,7 +88,7 @@
    "ok": true,
    "listed": 147,
    "new": 0,
-   "seconds": 1.4
+   "seconds": 0.8
   },
   "editorial": {
    "ok": true,
@@ -96,7 +96,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 20.5
+   "seconds": 15.7
   }
  },
  "not_collected": {
@@ -132,12 +132,12 @@
  },
  "texts_on_file": 5859,
  "backlog": false,
- "items_total": 12626,
- "items_new": 0,
+ "items_total": 12638,
+ "items_new": 12,
  "items_by_source": {
+  "codex": 2717,
   "eurlex": 4805,
   "council": 5,
-  "codex": 2705,
   "cass": 136,
   "wallex": 705,
   "gwh": 480,
@@ -146,9 +146,9 @@
   "rvvb": 883
  },
  "new_by_source": {
+  "codex": 12,
   "eurlex": 0,
   "council": 0,
-  "codex": 0,
   "cass": 0,
   "wallex": 0,
   "gwh": 0,
@@ -157,10 +157,6 @@
   "rvvb": 0
  },
  "recent": [
-  {
-   "ran": "2026-12-09T00:23:31+00:00",
-   "new": {}
-  },
   {
    "ran": "2026-12-09T00:39:35+00:00",
    "new": {}
@@ -289,12 +285,18 @@
   {
    "ran": "2026-12-09T23:58:14+00:00",
    "new": {}
+  },
+  {
+   "ran": "2026-12-10T00:18:36+00:00",
+   "new": {
+    "codex": 12
+   }
   }
  ],
  "newest": {
+  "codex": "2026-12-11",
   "eurlex": "2026-12-09",
   "council": "2026-12-09",
-  "codex": "2026-12-07",
   "cass": "2026-12-02",
   "wallex": "2026-11-26",
   "gwh": "2026-11-26",
@@ -303,9 +305,9 @@
   "rvvb": "2026-11-05"
  },
  "in_scope": {
+  "codex": 737,
   "eurlex": 4229,
   "council": 5,
-  "codex": 725,
   "cass": 52,
   "wallex": 169,
   "gwh": 144,
