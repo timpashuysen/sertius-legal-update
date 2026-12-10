@@ -1,21 +1,87 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "002b6fd02e2b78cc8adf2069d519bce010f8329d",
- "short": "002b6fd",
- "built_at": "2026-12-10T20:14:33Z",
+ "sha": "1ba60846aac5f8bac709c98ed77967ef90c1b29f",
+ "short": "1ba6084",
+ "built_at": "2026-12-10T20:20:55Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed"
+  "security": "passed",
+  "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48637341808",
- "base": "002b6fd02e2b78cc8adf2069d519bce010f8329d",
- "merge_base": "002b6fd02e2b78cc8adf2069d519bce010f8329d",
- "commits": [],
- "files": [],
- "review": null,
- "notes": null
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48638559398",
+ "base": "aac9be017d89891e9088dd42f9ff8beba4d35375",
+ "merge_base": "8703ca50affa815741ae25d3de4c68a329f76413",
+ "commits": [
+  {
+   "sha": "b2da2b8677d09d3cc0be1ed378b147ff17d8b276",
+   "short": "b2da2b8",
+   "message": "Public status page: software light and a general line only; server image takes OS security fixes",
+   "author": "Claude",
+   "date": "2026-12-10T20:15:28Z"
+  }
+ ],
+ "files": [
+  {
+   "path": "index.html",
+   "status": "M"
+  },
+  {
+   "path": "ops/MAINTENANCE.md",
+   "status": "M"
+  },
+  {
+   "path": "server/Dockerfile",
+   "status": "M"
+  },
+  {
+   "path": "site/app.js",
+   "status": "M"
+  },
+  {
+   "path": "site/test_site.py",
+   "status": "M"
+  }
+ ],
+ "review": {
+  "verdict": "concerns",
+  "summary": "This change makes the public status page show only a coloured light and a general sentence about software updates, in all three languages, and makes the server image install the operating system's security fixes when it is built. Nothing here breaks the site or the pipeline, and it is safe to promote. However, the package details the change aims to hide are probably still published in a data file the public page downloads, so the privacy gain may be mostly cosmetic.",
+  "findings": [
+   {
+    "severity": "medium",
+    "file": "ops/MAINTENANCE.md",
+    "text": "The goal is that the public page never advertises an open hole, yet the detail stays in data/maintenance.json. If the browser loads that file for the status page (MAINT), or it is committed to the public repository, anyone can still read the affected package names and counts. Consider serving a trimmed public file that holds only the light and date, and keeping the full detail behind single sign-on or out of the public repo."
+   },
+   {
+    "severity": "low",
+    "file": "server/Dockerfile",
+    "text": "The new 'apt-get update && apt-get upgrade' step is cached by Docker like any other step. If ops/hosting.py or the build host reuses the layer cache, later builds keep the old packages and do not pick up new fixes. Building with --pull and --no-cache, or using a periodic cache-busting argument, makes 'take the fixes now' actually hold."
+   },
+   {
+    "severity": "low",
+    "file": "site/test_site.py",
+    "text": "The leak check uses /pypdf|vulnerab|kwetsba/i, which does not match the French accented 'vulnérab'. A French leak would pass unnoticed. It also tests only the sample data, so it says little about what real maintenance.json content would show."
+   },
+   {
+    "severity": "low",
+    "file": "site/app.js",
+    "text": "The light check uses a plain object literal, {g:1,a:1,r:1}[sm.light], so built-in names such as 'toString' pass. The note would then read 'undefined'. The input comes from the project's own JSON, so the risk is minimal; a strict comparison (light === 'g' || light === 'a' || light === 'r') avoids it. The same code sits in index.html."
+   }
+  ],
+  "parts": 1,
+  "model": "claude-opus-5-5",
+  "at": "2026-12-10T20:20:47Z"
+ },
+ "notes": {
+  "technical": "- Public status page (site/app.js, mirrored in the built index.html): the Software and security row now shows only the traffic light (g/a/r) and one fixed general sentence per language. The per-language text from data/maintenance.json (package names, counts) is no longer read by the page. Light values other than g/a/r hide the row.\n- Staleness logic is unchanged: if the last check is more than 2 days old the light goes at least amber and a 'not checked for N days' prefix is added.\n- Row label changed from 'Updates and known vulnerabilities' to 'Software updates' in EN/NL/FR, so the public page no longer hints at open vulnerabilities.\n- site/test_site.py: new check that fails if the rendered software section contains 'pypdf', 'vulnerab' or 'kwetsba'. Risk: it is a keyword check, not a guarantee, so a new package name would not be caught.\n- ops/MAINTENANCE.md updated to describe the public light-only view; detail stays in data/maintenance.json and on the operations page. Follow-up: the code comment says staff see the details on the operations page, so confirm that page really shows them.\n- server/Dockerfile: the image now runs apt-get update and upgrade after the base image, so OS security fixes are picked up at build time without waiting for a new python:3.12-slim. Risk: builds are no longer fully reproducible and add a little build time and image size; a failed apt mirror fails the build.\n- Needs a server image rebuild and redeploy (ops/hosting.py) for the OS fixes to take effect; the site change is live once the site is published.",
+  "customer": {
+   "en": "- The \"Software and security\" line on the status page is now simpler: a coloured light plus a short general message (all up to date, routine maintenance, or a security update being prepared).\n- The line is now called \"Software updates\". Technical details about individual components are no longer shown on the public page.\n- Behind the scenes, the server also receives operating system security fixes sooner.",
+   "nl": "- De regel \"Software en beveiliging\" op de statuspagina is eenvoudiger: een gekleurd lampje met een korte, algemene boodschap (alles bijgewerkt, gewoon onderhoud of een beveiligingsupdate in voorbereiding).\n- De regel heet nu \"Software-updates\". Technische details over afzonderlijke onderdelen worden niet meer op de openbare pagina getoond.\n- Achter de schermen krijgt de server ook sneller beveiligingsupdates van het besturingssysteem.",
+   "fr": "- La ligne « Logiciels et sécurité » de la page d'état est plus simple : un voyant coloré et un court message général (tout est à jour, maintenance de routine ou mise à jour de sécurité en préparation).\n- La ligne s'intitule désormais « Mises à jour logicielles ». Les détails techniques sur chaque composant ne sont plus affichés sur la page publique.\n- En coulisses, le serveur reçoit aussi plus rapidement les correctifs de sécurité du système d'exploitation."
+  },
+  "model": "claude-sonnet-5-5"
+ }
 }
