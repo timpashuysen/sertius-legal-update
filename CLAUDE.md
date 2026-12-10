@@ -92,7 +92,7 @@ The schema already has customer > site > activity with descriptions, a per-site 
 ## Scheduled Claude tasks (in the owner's Claude account, not in this repository)
 
 - **"Sertius RvVb backfill"**: hourly, cheapest model. Runs `pipeline/rvvb_fetch.py` when `data/rvvb-index.json` says there is work, and commits. The collector marks the tribunal's list for another walk about once a day. This task must stay on until its replacement, the Scaleway job `sertius-production-rvvb` (`server/rvvb_job.py`, every three hours, commits as the release app), has run successfully and the owner retires the task. Never run both for long: they would walk the list twice. The backfill itself finished on 10 December 2026 (3,570 names read, 883 kept); what remains is the daily pickup of new rulings. Its name and hourly schedule are historical.
-- **dbrc.be terms**: robots.txt allows the list and the PDFs at one request per 10 s. The disclaimer ("Hergebruik van arresten") says rulings are for consultation only and commercial reuse, reproduction or publication needs the DBRC's prior written permission. Permission for Sertius' service is not yet asked (10 December 2026).
+- **dbrc.be terms**: robots.txt allows the list and the PDFs at one request per 10 s. The disclaimer ("Hergebruik van arresten") says rulings are for consultation only and commercial reuse, reproduction or publication needs the DBRC's prior written permission. The owner chose on 10 December 2026 to carry on without asking for now (preview treated as non-commercial); revisit before paying customers see tribunal rulings.
 - **"Sertius legal digest"**: paused since 22 November, superseded by the API steps. Can be deleted.
 
 ## Sources and their quirks
