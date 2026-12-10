@@ -91422,7 +91422,8 @@
 ],
 "reason": "Extends CoDT planning procedure deadlines affected by the Namur fire.",
 "confidence": "medium",
-"at": "2026-12-10"
+"at": "2026-12-10",
+"written": "d-wallex-143610"
 },
 "eu:32026D06518": {
 "v": 4,
@@ -91504,24 +91505,31 @@
 "reason": "Decree on employment pathways; employment policy, not environmental.",
 "confidence": "high",
 "at": "2026-12-10"
+},
+"eu:62025CJ0227_RES": {
+"v": 4,
+"verdict": "excluded",
+"by": "rule",
+"reason": "summary of a judgment that is listed itself",
+"at": "2026-12-10"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8970,
-"assessed": 8970,
+"in_scope": 8971,
+"assessed": 8971,
 "waiting": 0,
 "relevant": 669,
 "not_relevant": 7309,
-"excluded_by_rule": 992,
-"this_run": 26,
+"excluded_by_rule": 993,
+"this_run": 1,
 "last_run": {
 "codex": {
 "assessed": 0,
 "relevant": 0
 },
 "eurlex": {
-"assessed": 21,
+"assessed": 1,
 "relevant": 0
 },
 "council": {
@@ -91529,8 +91537,8 @@
 "relevant": 0
 },
 "wallex": {
-"assessed": 5,
-"relevant": 1
+"assessed": 0,
+"relevant": 0
 },
 "cass": {
 "assessed": 0,
@@ -91554,19 +91562,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-09T11:29:29+00:00",
-"by": {
-"eurlex": {
-"assessed": 22,
-"relevant": 0
-}
-}
-},
-{
-"at": "2026-12-09T13:12:39+00:00",
-"by": {}
-},
 {
 "at": "2026-12-09T14:57:26+00:00",
 "by": {}
@@ -91709,28 +91704,37 @@
 "relevant": 1
 }
 }
+},
+{
+"at": "2026-12-10T13:12:46+00:00",
+"by": {
+"eurlex": {
+"assessed": 1,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
-"calls": 2,
-"input_tokens": 5222,
-"output_tokens": 2510,
-"usd": 0.0018
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0
 },
 "key_present": true,
 "updated": "2026-12-10",
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 0,
+"this_run": 1,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 3,
+"waiting": 2,
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0
+"calls": 1,
+"input_tokens": 3396,
+"output_tokens": 3084,
+"usd": 0.0376
 },
 "updated": "2026-12-10"
 },
