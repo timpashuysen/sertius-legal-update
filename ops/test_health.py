@@ -147,6 +147,51 @@ class Lights(unittest.TestCase):
         self.assertEqual(by_id(evaluate({"signals": {"updates": s}, "maintenance": {"summary": {"light": "r"}}}))["updates"]["light"], "amber")
 
 
+class Keys(unittest.TestCase):
+    def reg(self, **k):
+        base = {"id": "k1", "name": "Deploy key", "where": "GitHub", "expires": None,
+                "renew": {"en": "Make a new one", "nl": "Maak een nieuwe", "fr": "Créez-en une"}}
+        base.update(k)
+        return {"warn_days": 30, "red_days": 14, "keys": [base]}
+
+    def light(self, **k):
+        return by_id(evaluate({"keys": self.reg(**k)}))["keys"]
+
+    def test_registry_file(self):
+        reg = json.loads((ROOT / "ops/keys.json").read_text())
+        for k in reg["keys"]:
+            for part in ("what", "renew"):
+                self.assertEqual(set(k[part]), set(health.LANGS), k["id"])
+            self.assertNotIn("value", k)
+        x = by_id(evaluate({"keys": reg}))["keys"]
+        self.assertIn(x["light"], ("green", "amber", "red"))
+
+    def test_expiry(self):
+        self.assertEqual(self.light(expires="2027-06-01")["light"], "green")
+        x = self.light(expires="2027-01-05")       # 26 days ahead
+        self.assertEqual((x["light"], x["action"]["en"]), ("amber", "Make a new one"))
+        self.assertIn("26 days", x["text"]["en"])
+        self.assertEqual(self.light(expires="2026-12-20")["light"], "red")
+        x = self.light(expires="2026-12-01")
+        self.assertEqual(x["light"], "red")
+        self.assertIn("expired", x["text"]["en"])
+        self.assertEqual(self.light(expires="2027-01-25", warn_days=60)["light"], "amber")
+
+    def test_rotation_and_no_expiry(self):
+        self.assertEqual(self.light(rotate_every_days=90, created="2026-10-01")["light"], "amber")
+        self.assertEqual(self.light(rotate_by="2026-12-15")["light"], "red")
+        x = self.light()
+        self.assertEqual(x["light"], "green")
+        self.assertIn("none of them expires", x["text"]["en"])
+        self.assertEqual(self.light(status="planned", expires="2026-12-11")["light"], "grey")
+
+    def test_alert_per_key(self):
+        h = evaluate({"keys": self.reg(expires="2026-12-12")})
+        acts, _ = health.plan_alerts(h, {}, CFG, NOW)
+        self.assertEqual([a[1] for a in acts], ["key k1"])
+        self.assertIn("Make a new one", health.message("open", acts[0][2], None, CFG, "en")[1])
+
+
 class Costs(unittest.TestCase):
     def proc(self, at, a, w):
         return {"assessment": {"recent": [{"at": at}], "api": {"usd": a}}, "writer": {"api": {"usd": w}}}

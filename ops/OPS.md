@@ -12,6 +12,7 @@ line on what to do. Every red light also sends an alert. Written for someone wit
 | Releases | nothing waiting (blue: a passed release waits for you) | staging checks failed | the last release was rolled back by the automatic check |
 | Updates and security | signal `updates` (or `data/maintenance.json`) | as the signal says | as the signal says |
 | Backups | signal `backups` | as the signal says (amber until the backup thread's signal exists) | as the signal says |
+| Keys and passwords | nothing expires within 30 days | a key expires or is due for replacement within 30 days (per key `warn_days`) | 14 days or less, or expired (one alert per key) |
 
 Any signal older than 48 hours turns red ("the check itself has stopped"). The page itself warns when
 `health.json` is older than 3 hours. Limits, probes and the known Staatsblad problem live in `ops/monitor.json`.
@@ -26,6 +27,15 @@ Any signal older than 48 hours turns red ("the check itself has stopped"). The p
   GitHub). Under `/staff/` on the app server it reads `health.json` next to itself instead.
 - `costs.json` keeps the Claude API cost of each run (from `data/processing.json` and `data/ruling-groups.json`)
   until the database keeps run costs (table `pipeline_run`).
+
+## Keys and passwords
+
+`ops/keys.json` lists every key and secret: name, where it is stored, what it is for, who renews it, the expiry
+date (`expires`), or for keys that do not expire a replacement date (`rotate_by`, or `created` plus
+`rotate_every_days`), and the renewal steps in three languages. **Names, places and dates only, never a value or
+a key id.** `status: planned` means not created yet (grey, no alerts): set the date when the key is made. After
+renewing a key, update its date here through dev. The list is visible on the public page while the operations
+page is public; it moves behind sign-in with the page (`/staff/ops/`).
 
 ## Signals from other jobs
 
