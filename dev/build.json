@@ -1,9 +1,9 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "d0bef4051044ce584ee1b74586b15e6c4daa3f24",
- "short": "d0bef40",
- "built_at": "2026-12-10T21:53:33Z",
+ "sha": "2d65498900db1fdf64e3e5a382e84c2c9b272682",
+ "short": "2d65498",
+ "built_at": "2026-12-10T22:01:13Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
@@ -12,10 +12,38 @@
   "security": "passed",
   "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48656158815",
- "base": "137f160cb2aa2fdb15d01e55e8de74d58e7cb221",
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48657407752",
+ "base": "58aab04166b7b48a409bc70dbf05e2c4b2917b85",
  "merge_base": "2250908faaea191e7dcf5c2ab22b0f1c0df556d4",
  "commits": [
+  {
+   "sha": "2d65498900db1fdf64e3e5a382e84c2c9b272682",
+   "short": "2d65498",
+   "message": "Update: Bump actions/create-github-app-token from 1 to 3 (#33)",
+   "author": "dependabot[bot]",
+   "date": "2026-12-10T21:59:04Z"
+  },
+  {
+   "sha": "3d27b5f50776bdb53d4f949fb85829198f5b2bc6",
+   "short": "3d27b5f",
+   "message": "Update: Bump actions/download-artifact from 4 to 8 (#31)",
+   "author": "dependabot[bot]",
+   "date": "2026-12-10T21:58:58Z"
+  },
+  {
+   "sha": "0cefcce044d05b53e78121e6457879d903fddde0",
+   "short": "0cefcce",
+   "message": "Update: Bump actions/setup-node from 4 to 7 (#34)",
+   "author": "dependabot[bot]",
+   "date": "2026-12-10T21:58:50Z"
+  },
+  {
+   "sha": "cfda5de9987aa732d26a419e07b351fd71a2bfcd",
+   "short": "cfda5de",
+   "message": "Update: Bump actions/checkout from 4 to 7 (#32)",
+   "author": "dependabot[bot]",
+   "date": "2026-12-10T21:58:39Z"
+  },
   {
    "sha": "d0bef4051044ce584ee1b74586b15e6c4daa3f24",
    "short": "d0bef40",
@@ -26,6 +54,50 @@
  ],
  "files": [
   {
+   "path": ".github/workflows/add-source.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/backup.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/codeql.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/collect.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/hosting.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/maintenance.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/monitor.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/pr-checks.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/promote.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/rollback.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/staging.yml",
+   "status": "M"
+  },
+  {
    "path": "infra/scaleway/environments.json",
    "status": "M"
   },
@@ -35,27 +107,51 @@
   }
  ],
  "review": {
-  "verdict": "pass",
-  "summary": "This release sets the future public address for production (legalupdate.sertius.be) but leaves it switched off until the DNS record exists, and it rewords the English test-environment banner. Nothing here touches secrets, the database, the Claude API or sign-in rules, so it is safe to promote.",
+  "verdict": "concerns",
+  "summary": "This release mostly upgrades the standard GitHub building blocks that run the automated jobs, by several major versions at once. It also sets the future production web address and softens the test banner wording. No security hole or data loss is visible, but the big jumps in the release and deploy tools should be watched on the first run, because one failure in the deploy step would be hidden.",
   "findings": [
+   {
+    "severity": "medium",
+    "file": ".github/workflows/hosting.yml",
+    "text": "download-artifact jumps from v4 to v8, across several major versions whose download and output-path behaviour changed. The step has continue-on-error: true, so if v8 cannot fetch the image from the other workflow run (inputs such as run-id or github-token, or a changed path layout), the deploy silently treats it as 'no image' and stands down instead of failing. Check that the first deploy after promotion actually pushes an image."
+   },
+   {
+    "severity": "medium",
+    "file": ".github/workflows/promote.yml",
+    "text": "create-github-app-token jumps from v1 to v3, and promote.yml and rollback.yml depend on it to push releases that change workflows. If the action's inputs or behaviour changed (for example app-id or private-key handling), the token is empty and the job falls back to github.token, so workflow-changing releases and rollbacks would be refused. Do a dry run of promote and rollback after merging."
+   },
+   {
+    "severity": "low",
+    "file": ".github/workflows/checkout",
+    "text": "checkout v4→v7 and setup-node v4→v7 are large jumps. Newer checkout versions store persisted credentials outside .git/config, and newer setup-node can enable package caching automatically. Workflows that later run git push with the checkout token (staging, maintenance, promote) should be confirmed to still push."
+   },
+   {
+    "severity": "low",
+    "file": ".github/workflows/maintenance.yml",
+    "text": "Third-party actions that handle secrets (RELEASE_APP_KEY, the backup S3 keys) are referenced by mutable major tags. Only opentofu is pinned to a commit SHA. This pattern predates the release, but it is worth pinning since the repository is public and these jobs hold powerful tokens."
+   },
    {
     "severity": "low",
     "file": "server/texts.py",
-    "text": "Only the English banner text changed (\"Staging\" to \"Test\"). If the Dutch and French versions still use the word for staging, the three languages now say slightly different things. This is worth a quick check but does not break anything."
+    "text": "Only the English 'staging' banner text was changed to the neutral 'Test environment'. The texts.py change is one line, so the Dutch and French versions of this string were not touched and may still say 'staging'. Check that all three languages match the intended neutral wording."
    },
    {
     "severity": "low",
     "file": "infra/scaleway/environments.json",
-    "text": "The production hostname is now filled in while dns_ready stays false, which matches the documented procedure. Remember to switch dns_ready to true only after the CNAME at Telenet points to the dns_target the deploy prints."
+    "text": "The production hostname is now legalupdate.sertius.be with dns_ready false. Confirm that ops/hosting.py does not try to bind or certify the custom domain before dns_ready is true, so a deploy does not fail or loop while the Telenet CNAME is missing."
    }
   ],
   "parts": 1,
   "model": "claude-opus-5-5",
-  "at": "2026-12-10T21:53:30Z"
+  "at": "2026-12-10T22:01:09Z"
  },
  "notes": {
-  "technical": "- Infra (infra/scaleway/environments.json): production hostname set to legalupdate.sertius.be. dns_ready stays false, so the name is not served until the CNAME exists. Follow-up: create the CNAME, then set dns_ready to true and redeploy.\n- Site (server/texts.py): the English banner text for the non-production environment changed from \"Staging environment\" to \"Test environment\". Only the English string changed; check that the nl/fr banners are consistent if they exist.\n- No database, pipeline or workflow changes. Low risk.",
-  "customer": null,
+  "technical": "- CI workflows (.github/workflows/*): bumped GitHub Actions to checkout v7, setup-node v7, download-artifact v8 and create-github-app-token v3 (dependabot PRs #31-#34). Affects collect, backup, monitor, maintenance, promote, rollback, staging, hosting, pr-checks, codeql and add-source. Risk: major version jumps, so watch the next runs of each workflow, especially promote/rollback (app token) and hosting (artifact download).\n- Hosting config (infra/scaleway/environments.json): production hostname set to legalupdate.sertius.be. dns_ready stays false, so nothing is switched on until the CNAME exists. Follow-up: create the CNAME, then set dns_ready to true.\n- Site (server/texts.py): the banner on the non-production site now says \"Test environment\" instead of \"Staging environment\". English text only; check whether the Dutch and French banner texts need the same neutral wording.\n- No pipeline, database or data changes.",
+  "customer": {
+   "en": "- The banner on the test version of the site now reads \"Test environment: for testing, not the published version.\" The published site is unchanged.",
+   "nl": "- De banner op de testversie van de site luidt nu \"Test environment: for testing, not the published version.\" De gepubliceerde site blijft ongewijzigd.",
+   "fr": "- Le bandeau de la version de test du site indique désormais \"Test environment: for testing, not the published version.\" Le site publié reste inchangé."
+  },
   "model": "claude-sonnet-5-5"
  }
 }
