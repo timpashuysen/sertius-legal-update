@@ -11,8 +11,6 @@ figures exist only on the app server, behind sign-in, never in this public repos
 
 Credentials (environment; on the app server from Scaleway Secret Manager, production only):
 
-    SX_ANTHROPIC_ADMIN_KEY      Anthropic Admin API key; reads the cost report (Claude API, billed)
-    SX_ANTHROPIC_WORKSPACE_ID   optional: count only this workspace (default: the whole organisation)
     SX_SCW_BILLING_SECRET_KEY   secret key of a Scaleway API key whose policy has only BillingReadOnly
     SX_SCW_ORGANIZATION_ID      the Scaleway organisation
     SX_AWS_BILLING_KEY_ID       access key of an IAM user that may only call ce:GetCostAndUsage
@@ -102,34 +100,11 @@ def platform(id, **kw):
 # ---------------------------------------------------------------- Claude API (Anthropic)
 
 def claude(env, client, window, now, costs_reader):
-    """Billed figures from Anthropic's cost report when an Admin API key is set; otherwise the estimate the
-    pipeline keeps per run (only the collection runs: the release review's Claude calls are not counted)."""
-    key = env.get("SX_ANTHROPIC_ADMIN_KEY")
+    """Our own estimate: the Claude cost the pipeline counts per run, at list price (only the collection runs:
+    the release review's Claude calls are not counted). Billed Claude figures come through AWS once the EU
+    route (Bedrock) is on. Anthropic's own cost report needs an Admin API key, which can manage the whole
+    organisation; such a key does not belong on a public-facing web server, so it is not read here."""
     months = {m: 0.0 for m in window}
-    if key:
-        ws = env.get("SX_ANTHROPIC_WORKSPACE_ID") or None
-        start = month_start(window[0])
-        end = now.astimezone(dt.timezone.utc).date()            # the report is daily, up to the last UTC midnight
-        params = {"starting_at": start.isoformat() + "T00:00:00Z", "ending_at": end.isoformat() + "T00:00:00Z",
-                  "bucket_width": "1d", "limit": 31}
-        if ws:
-            params["group_by[]"] = "workspace_id"
-        headers = {"x-api-key": key, "anthropic-version": "2023-06-01", "User-Agent": UA}
-        through = None
-        for _ in range(40):                                     # 12 months of days is 12 pages
-            j = get(client, "https://api.anthropic.com/v1/organizations/cost_report", "Anthropic", params=params, headers=headers)
-            for b in j.get("data") or []:
-                ym = str(b.get("starting_at", ""))[:7]
-                for r in b.get("results") or []:
-                    if ws and r.get("workspace_id") != ws:
-                        continue
-                    add(months, ym, float(r.get("amount") or 0) / 100.0)   # cents, as a decimal string
-                through = max(through or "", str(b.get("ending_at") or ""))
-            if not j.get("has_more") or not j.get("next_page"):
-                break
-            params = dict(params, page=j["next_page"])
-        return platform("claude", basis="billed", months=months, through=through or None,
-                        extra={"workspace": bool(ws)})
     runs = costs_reader()
     if runs is None:
         return platform("claude", state="not_connected", basis="estimated", months=months)
@@ -395,11 +370,18 @@ def collect(env=None, cfg=None, now=None, transport=None, log=None):
 
 
 def summarise(plats, window, fx, now, cfg):
+    """Totals in euros. Our Claude estimate counts every call, whichever route it took; in a month where AWS
+    bills Claude (the EU route), the estimate would count the same calls twice, so it is left out of that
+    month's total (listed in the Claude line's extra.not_in_total)."""
     totals, complete = {}, True
+    aws_claude = next((p["extra"].get("claude") or {} for p in plats if p["id"] == "aws" and p["state"] == "ok"), {})
+    for p in plats:
+        if p["id"] == "claude" and p["basis"] == "estimated" and p["state"] == "ok":
+            p["extra"]["not_in_total"] = [m for m in window if aws_claude.get(m, 0) > 0]
     for m in window:
         s = 0.0
         for p in plats:
-            if p["state"] != "ok":
+            if p["state"] != "ok" or m in p["extra"].get("not_in_total", ()):
                 continue
             e = to_eur(p["months"].get(m, 0.0), p["currency"], fx)
             if e is None:
@@ -436,10 +418,10 @@ def demo(now=None):
         vals = [0.0] * (len(window) - len(vals)) + vals
         return dict(zip(window, vals))
     plats = [
-        platform("claude", basis="billed", months=series([0, 0, 0, 0, 0, 0, 0, 0, 3.10, 41.85, 62.40, 18.72]),
-                 through=now.isoformat(), extra={"workspace": True}),
-        platform("aws", basis="billed", months=series([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4.18]), through=now.isoformat(),
-                 extra={"claude": series([0] * 11 + [3.95])}),
+        platform("claude", basis="estimated", months=series([0, 0, 0, 0, 0, 0, 0, 0, 3.10, 41.85, 62.40, 14.77]),
+                 through=now.isoformat(), extra={"since": "2026-09-14"}),
+        platform("aws", basis="billed", months=series([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), through=now.isoformat(),
+                 extra={"claude": series([0] * 12)}),
         platform("scaleway", basis="billed", currency="EUR", months=series([0] * 11 + [11.36]), through=now.isoformat(),
                  extra={"invoiced": []}),
         platform("github", basis="billed", months=series([0] * 12), through=now.isoformat(),

@@ -43,6 +43,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def variants():
     full = billing.demo()
+    fx = {"date": full["fx"]["date"], "USD": full["fx"]["usd_per_eur"]}
+    now = billing.dt.datetime.now(billing.dt.timezone.utc)
+    cur = full["month"]
+    for p in full["platforms"]:        # the EU route is on this month: AWS bills Claude
+        if p["id"] == "aws":
+            p["months"][cur] = 4.18
+            p["extra"]["claude"][cur] = 3.95
+    full = billing.summarise(full["platforms"], full["months"], fx, now, billing.load_config())
     mixed = copy.deepcopy(full)
     for p in mixed["platforms"]:
         if p["id"] == "claude":
@@ -53,8 +61,7 @@ def variants():
             p.update(state="error", error="auth")
         if p["id"] == "github":
             p.update(state="not_connected", basis="plan", extra={})
-    fx = {"date": full["fx"]["date"], "USD": full["fx"]["usd_per_eur"]}
-    mixed = billing.summarise(mixed["platforms"], mixed["months"], fx, billing.dt.datetime.now(billing.dt.timezone.utc), billing.load_config())
+    mixed = billing.summarise(mixed["platforms"], mixed["months"], fx, now, billing.load_config())
     nofx = copy.deepcopy(mixed)
     nofx["fx"], nofx["totals_eur"] = None, None
     return {"full": full, "mixed": mixed, "nofx": nofx}
@@ -97,7 +104,8 @@ def main(argv):
                 check(pg.locator("tbody tr").count() == 12, tag + ": twelve months")
                 badges = pg.locator(".v").all_inner_texts()
                 if name == "full":
-                    check(len(set(badges)) == 1, tag + ": all billed")
+                    check(len(set(badges)) == 2, tag + ": Claude our estimate, the rest billed")
+                    check(pg.locator("ul.plats > li").first.locator(".pl").count() == 3, tag + ": Claude not counted twice line")
                     check("€" in pg.inner_text(".sum"), tag + ": euro totals")
                     check(pg.locator(".meter").count() == 1, tag + ": Claude limit meter")
                     check(pg.locator("th.tot").count() == 1, tag + ": total column")

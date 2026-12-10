@@ -19,11 +19,10 @@ var L = {
            scaleway:"Hosting of the app, the database and backups (dev, staging and production).",
            github:"Code, automatic runs and the public preview site."},
      note:{
-       claude_billed:"From Anthropic's own cost report, up to the end of yesterday (UTC).",
-       claude_billed_ws:"From Anthropic's own cost report for this project's workspace, up to the end of yesterday (UTC).",
-       claude_est:"Counted by our own runs since {s}, at list price. The Claude calls of the code review are not in it. Billed figures appear once Anthropic's cost report is connected.",
-       claude_est0:"Counted by our own runs, at list price. The Claude calls of the code review are not in it. Billed figures appear once Anthropic's cost report is connected.",
-       claude_nc:"Not connected yet: the operations checks have not counted any run yet, and Anthropic's cost report is not connected.",
+       claude_est:"Counted by our own runs since {s}, at list price. The Claude calls of the code review are not in it. Billed Claude figures appear under Amazon Web Services once the European route is on.",
+       claude_est0:"Counted by our own runs, at list price. The Claude calls of the code review are not in it. Billed Claude figures appear under Amazon Web Services once the European route is on.",
+       claude_nc:"No figures yet: the operations checks have not counted any run yet.",
+       claude_out:"Not in the total for {m}: Amazon Web Services already bills these calls.",
        aws_billed:"From AWS Cost Explorer, this month's figure is a running total.",
        aws_claude:"Of which Claude via the European route this month: {a}.",
        aws_nc:"Not connected yet. Needs a read-only AWS key for the cost overview.",
@@ -54,11 +53,10 @@ var L = {
            scaleway:"Hosting van de app, de databank en de back-ups (dev, staging en productie).",
            github:"Code, automatische runs en de openbare voorvertoningssite."},
      note:{
-       claude_billed:"Uit het kostenoverzicht van Anthropic zelf, tot het einde van gisteren (UTC).",
-       claude_billed_ws:"Uit het kostenoverzicht van Anthropic zelf, voor de werkruimte van dit project, tot het einde van gisteren (UTC).",
-       claude_est:"Geteld door onze eigen runs sinds {s}, tegen catalogusprijs. De Claude-oproepen van het codenazicht zitten er niet in. Gefactureerde bedragen verschijnen zodra het kostenoverzicht van Anthropic gekoppeld is.",
-       claude_est0:"Geteld door onze eigen runs, tegen catalogusprijs. De Claude-oproepen van het codenazicht zitten er niet in. Gefactureerde bedragen verschijnen zodra het kostenoverzicht van Anthropic gekoppeld is.",
-       claude_nc:"Nog niet gekoppeld: de beheercontroles hebben nog geen run geteld en het kostenoverzicht van Anthropic is niet gekoppeld.",
+       claude_est:"Geteld door onze eigen runs sinds {s}, tegen catalogusprijs. De Claude-oproepen van het codenazicht zitten er niet in. Gefactureerde Claude-bedragen verschijnen onder Amazon Web Services zodra de Europese route aanstaat.",
+       claude_est0:"Geteld door onze eigen runs, tegen catalogusprijs. De Claude-oproepen van het codenazicht zitten er niet in. Gefactureerde Claude-bedragen verschijnen onder Amazon Web Services zodra de Europese route aanstaat.",
+       claude_nc:"Nog geen bedragen: de beheercontroles hebben nog geen run geteld.",
+       claude_out:"Niet in het totaal voor {m}: Amazon Web Services factureert deze oproepen al.",
        aws_billed:"Uit AWS Cost Explorer; het bedrag van deze maand is een lopend totaal.",
        aws_claude:"Waarvan Claude via de Europese route deze maand: {a}.",
        aws_nc:"Nog niet gekoppeld. Vraagt een AWS-sleutel die enkel het kostenoverzicht mag lezen.",
@@ -89,11 +87,10 @@ var L = {
            scaleway:"Hébergement de l'application, de la base de données et des sauvegardes (dev, staging et production).",
            github:"Code, exécutions automatiques et site de prévisualisation public."},
      note:{
-       claude_billed:"D'après le relevé de coûts d'Anthropic, jusqu'à la fin d'hier (UTC).",
-       claude_billed_ws:"D'après le relevé de coûts d'Anthropic pour l'espace de travail de ce projet, jusqu'à la fin d'hier (UTC).",
-       claude_est:"Compté par nos propres exécutions depuis le {s}, au prix catalogue. Les appels à Claude de la revue de code n'y figurent pas. Les montants facturés apparaissent dès que le relevé de coûts d'Anthropic est connecté.",
-       claude_est0:"Compté par nos propres exécutions, au prix catalogue. Les appels à Claude de la revue de code n'y figurent pas. Les montants facturés apparaissent dès que le relevé de coûts d'Anthropic est connecté.",
-       claude_nc:"Pas encore connecté : les contrôles d'exploitation n'ont encore compté aucune exécution et le relevé de coûts d'Anthropic n'est pas connecté.",
+       claude_est:"Compté par nos propres exécutions depuis le {s}, au prix catalogue. Les appels à Claude de la revue de code n'y figurent pas. Les montants facturés pour Claude apparaissent sous Amazon Web Services dès que la voie européenne est activée.",
+       claude_est0:"Compté par nos propres exécutions, au prix catalogue. Les appels à Claude de la revue de code n'y figurent pas. Les montants facturés pour Claude apparaissent sous Amazon Web Services dès que la voie européenne est activée.",
+       claude_nc:"Pas encore de montants : les contrôles d'exploitation n'ont encore compté aucune exécution.",
+       claude_out:"Pas dans le total de {m} : Amazon Web Services facture déjà ces appels.",
        aws_billed:"D'après AWS Cost Explorer ; le montant de ce mois est un total en cours.",
        aws_claude:"Dont Claude par la voie européenne ce mois-ci : {a}.",
        aws_nc:"Pas encore connecté. Nécessite une clé AWS qui ne peut que lire l'aperçu des coûts.",
@@ -156,8 +153,8 @@ function note(p){
   if (p.state === "error") return [n.err[p.error] || n.err.answer];
   if (p.id === "claude"){
     if (p.state === "not_connected") return [n.claude_nc];
-    if (p.basis === "billed") out.push(x.workspace ? n.claude_billed_ws : n.claude_billed);
-    else out.push(x.since ? f(n.claude_est, {s:dmy(x.since)}) : n.claude_est0);
+    out.push(x.since ? f(n.claude_est, {s:dmy(x.since)}) : n.claude_est0);
+    if ((x.not_in_total || []).length) out.push(f(n.claude_out, {m:x.not_in_total.map(function(m){ return monthName(m, true); }).join(", ")}));
     var lim = state.d.claude_limit_usd && state.d.claude_limit_usd.month;
     if (lim) out.push(f(n.limit, {l:money(lim, "USD"), p:Math.round(100 * (p.months[cur] || 0) / lim)}));
   } else if (p.id === "aws"){
