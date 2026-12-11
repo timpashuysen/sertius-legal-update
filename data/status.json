@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-11T16:39:49+00:00",
+ "ran": "2026-12-11T18:11:47+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
    "matched": 697,
    "backfilled_to": "2026-12-01",
-   "seconds": 19.0
+   "seconds": 13.5
   },
   "gwh": {
    "ok": true,
@@ -16,7 +16,7 @@
     "2025": 178,
     "2026": 147
    },
-   "seconds": 8.9
+   "seconds": 8.1
   },
   "codex": {
    "ok": true,
@@ -24,16 +24,16 @@
    "read": 4000,
    "matched": 2721,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 29.2
+   "seconds": 33.7
   },
   "wallex": {
    "ok": true,
    "probed": 180,
    "matched": 1,
-   "errors": 39,
+   "errors": 65,
    "next_new_id": 143659,
    "known_ids_left": 0,
-   "seconds": 219.8
+   "seconds": 363.8
   },
   "staatsblad": {
    "ok": true,
@@ -47,7 +47,7 @@
   "council": {
    "ok": true,
    "matched": 2,
-   "seconds": 1.0
+   "seconds": 0.8
   },
   "rvvb": {
    "ok": true,
@@ -77,7 +77,7 @@
     "last_error": "<urlopen error timed out> at 268512",
     "updated": "2026-12-11T03:55:51Z"
    },
-   "seconds": 1.1
+   "seconds": 1.2
   },
   "cass": {
    "ok": true,
@@ -91,7 +91,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 19.7
+   "seconds": 18.9
   }
  },
  "not_collected": {
@@ -109,7 +109,8 @@
   },
   "wallex": {
    "saved": 0,
-   "failed": 0
+   "failed": 1,
+   "last_error": "URLError(TimeoutError('timed out'))"
   },
   "gwh": {
    "saved": 0,
@@ -128,7 +129,7 @@
  "texts_on_file": 5865,
  "backlog": false,
  "items_total": 12696,
- "items_new": 1,
+ "items_new": 0,
  "items_by_source": {
   "council": 7,
   "codex": 2721,
@@ -145,21 +146,13 @@
   "codex": 0,
   "gwh": 0,
   "eurlex": 0,
-  "wallex": 1,
+  "wallex": 0,
   "cass": 0,
   "rvs": 0,
   "staatsblad": 0,
   "rvvb": 0
  },
  "recent": [
-  {
-   "ran": "2026-12-10T17:47:37+00:00",
-   "new": {}
-  },
-  {
-   "ran": "2026-12-10T18:16:14+00:00",
-   "new": {}
-  },
   {
    "ran": "2026-12-10T19:09:23+00:00",
    "new": {}
@@ -313,6 +306,10 @@
    "new": {
     "wallex": 1
    }
+  },
+  {
+   "ran": "2026-12-11T18:11:47+00:00",
+   "new": {}
   }
  ],
  "newest": {
