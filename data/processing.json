@@ -7,10 +7,10 @@
   "relevant": 669,
   "not_relevant": 7318,
   "excluded_by_rule": 993,
-  "this_run": 4,
+  "this_run": 0,
   "last_run": {
    "codex": {
-    "assessed": 4,
+    "assessed": 0,
     "relevant": 0
    },
    "gwh": {
@@ -47,15 +47,6 @@
    }
   },
   "recent": [
-   {
-    "at": "2026-12-10T00:28:35+00:00",
-    "by": {
-     "codex": {
-      "assessed": 12,
-      "relevant": 2
-     }
-    }
-   },
    {
     "at": "2026-12-10T00:48:03+00:00",
     "by": {}
@@ -240,13 +231,17 @@
       "relevant": 0
      }
     }
+   },
+   {
+    "at": "2026-12-11T00:38:03+00:00",
+    "by": {}
    }
   ],
   "api": {
-   "calls": 1,
-   "input_tokens": 1335,
-   "output_tokens": 232,
-   "usd": 0.0002,
+   "calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usd": 0.0,
    "route": "anthropic"
   },
   "key_present": true,

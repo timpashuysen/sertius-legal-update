@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-11T00:13:53+00:00",
+ "ran": "2026-12-11T00:30:57+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
-   "matched": 642,
+   "matched": 654,
    "backfilled_to": "2026-12-01",
-   "seconds": 19.6
+   "seconds": 109.7
   },
   "gwh": {
    "ok": true,
@@ -16,7 +16,7 @@
     "2025": 178,
     "2026": 147
    },
-   "seconds": 10.6
+   "seconds": 7.2
   },
   "codex": {
    "ok": true,
@@ -24,18 +24,16 @@
    "read": 4000,
    "matched": 2721,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 41.5
+   "seconds": 36.3
   },
   "wallex": {
-   "ok": false,
+   "ok": true,
    "probed": 180,
    "matched": 0,
-   "errors": 53,
+   "errors": 0,
    "next_new_id": 143659,
    "known_ids_left": 0,
-   "seconds": 309.1,
-   "failing_since": "2026-12-10T23:53:32+00:00",
-   "failed_runs": 2
+   "seconds": 35.1
   },
   "staatsblad": {
    "ok": false,
@@ -45,14 +43,14 @@
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
    "error": "backfill 2026-12-09: URLError(TimeoutError('timed out'))",
-   "seconds": 217.5,
+   "seconds": 215.3,
    "failing_since": "2026-12-09T21:57:24+00:00",
-   "failed_runs": 46
+   "failed_runs": 47
   },
   "council": {
    "ok": true,
    "matched": 1,
-   "seconds": 0.6
+   "seconds": 0.1
   },
   "rvvb": {
    "ok": true,
@@ -73,22 +71,22 @@
    "new": 0,
    "kept": 2296,
    "summary": {
-    "next": 268574,
+    "next": 268477,
     "read": 2755,
     "kept": 2296,
     "caught_up": true,
     "blocked": false,
     "skipped": 0,
-    "last_error": "<urlopen error timed out> at 268573",
-    "updated": "2026-12-11T00:13:53Z"
+    "last_error": "",
+    "updated": "2026-12-11T00:30:57Z"
    },
-   "seconds": 0.9
+   "seconds": 0.8
   },
   "cass": {
    "ok": true,
    "listed": 147,
    "new": 0,
-   "seconds": 1.2
+   "seconds": 1.8
   },
   "editorial": {
    "ok": true,
@@ -96,7 +94,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 21.0
+   "seconds": 18.8
   }
  },
  "not_collected": {
@@ -133,7 +131,7 @@
  "texts_on_file": 5862,
  "backlog": false,
  "items_total": 12675,
- "items_new": 4,
+ "items_new": 0,
  "items_by_source": {
   "codex": 2721,
   "gwh": 482,
@@ -146,7 +144,7 @@
   "rvvb": 883
  },
  "new_by_source": {
-  "codex": 4,
+  "codex": 0,
   "gwh": 0,
   "eurlex": 0,
   "council": 0,
@@ -320,6 +318,10 @@
    "new": {
     "codex": 4
    }
+  },
+  {
+   "ran": "2026-12-11T00:30:57+00:00",
+   "new": {}
   }
  ],
  "newest": {
