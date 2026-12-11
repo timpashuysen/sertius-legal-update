@@ -1,0 +1,15 @@
+{
+ "id": "backups",
+ "checked_at": "2026-12-11T18:41:24Z",
+ "light": "amber",
+ "text": {
+  "en": "No database is hosted yet, so there is nothing to back up.",
+  "nl": "Er is nog geen databank in gebruik, dus er is nog niets te back-uppen.",
+  "fr": "Aucune base de données n'est encore hébergée ; il n'y a donc rien à sauvegarder."
+ },
+ "action": {
+  "en": "Nothing to do until the database is hosted.",
+  "nl": "Niets te doen tot de databank gehost is.",
+  "fr": "Rien à faire tant que la base de données n'est pas hébergée."
+ }
+}
