@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-11T22:42:34Z",
+ "checked_at": "2026-12-11T23:02:37Z",
  "overall": "red",
  "lights": [
   {
@@ -25,9 +25,9 @@
     "fr": "Collectes"
    },
    "text": {
-    "en": "Last run 11/12/26 23:38, finished without errors.",
-    "nl": "Laatste ronde 11/12/26 23:38, zonder fouten afgerond.",
-    "fr": "Dernière collecte 11/12/26 23:38, terminée sans erreur."
+    "en": "Last run 11/12/26 23:56, finished without errors.",
+    "nl": "Laatste ronde 11/12/26 23:56, zonder fouten afgerond.",
+    "fr": "Dernière collecte 11/12/26 23:56, terminée sans erreur."
    }
   },
   {
@@ -200,12 +200,12 @@
     "fr": "Coûts Claude"
    },
    "text": {
-    "en": "Today 0.05 dollars, this month 0.14 dollars. Limits: 25 a day, 150 a month.",
-    "nl": "Vandaag 0.05 dollar, deze maand 0.14 dollar. Grenzen: 25 per dag, 150 per maand.",
-    "fr": "Aujourd'hui 0.05 dollars, ce mois-ci 0.14 dollars. Limites : 25 par jour, 150 par mois."
+    "en": "Today 0.00 dollars, this month 0.14 dollars. Limits: 25 a day, 150 a month.",
+    "nl": "Vandaag 0.00 dollar, deze maand 0.14 dollar. Grenzen: 25 per dag, 150 per maand.",
+    "fr": "Aujourd'hui 0.00 dollars, ce mois-ci 0.14 dollars. Limites : 25 par jour, 150 par mois."
    },
    "facts": {
-    "today_usd": 0.05,
+    "today_usd": 0.0,
     "month_usd": 0.14
    }
   },
@@ -294,7 +294,7 @@
      "where": "GitHub environment scaleway: SCW_ACCESS_KEY, SCW_SECRET_KEY",
      "who": "Tim",
      "due": "2027-12-10",
-     "left": 364,
+     "left": 363,
      "text": {
       "en": "Scaleway deploy key (github-deploy): expires on 10/12/27.",
       "nl": "Scaleway deploy key (github-deploy): vervalt op 10/12/27.",
@@ -347,7 +347,7 @@
      "where": "GitHub repository secrets AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY",
      "who": "Tim",
      "due": "2027-03-10",
-     "left": 89,
+     "left": 88,
      "text": {
       "en": "AWS access key (github-bedrock): replace by 10/3/27.",
       "nl": "AWS access key (github-bedrock): vervangen tegen 10/3/27.",
