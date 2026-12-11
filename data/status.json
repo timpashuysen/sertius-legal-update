@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-11T16:26:38+00:00",
+ "ran": "2026-12-11T16:39:49+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
-   "matched": 684,
+   "matched": 697,
    "backfilled_to": "2026-12-01",
-   "seconds": 103.1
+   "seconds": 19.0
   },
   "gwh": {
    "ok": true,
@@ -16,7 +16,7 @@
     "2025": 178,
     "2026": 147
    },
-   "seconds": 13.5
+   "seconds": 8.9
   },
   "codex": {
    "ok": true,
@@ -24,16 +24,16 @@
    "read": 4000,
    "matched": 2721,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 41.5
+   "seconds": 29.2
   },
   "wallex": {
    "ok": true,
    "probed": 180,
-   "matched": 0,
-   "errors": 70,
+   "matched": 1,
+   "errors": 39,
    "next_new_id": 143659,
    "known_ids_left": 0,
-   "seconds": 399.6
+   "seconds": 219.8
   },
   "staatsblad": {
    "ok": true,
@@ -42,12 +42,12 @@
    "backfilled_to": "2026-12-11",
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
-   "seconds": 21.3
+   "seconds": 20.7
   },
   "council": {
    "ok": true,
    "matched": 2,
-   "seconds": 0.5
+   "seconds": 1.0
   },
   "rvvb": {
    "ok": true,
@@ -91,7 +91,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 19.8
+   "seconds": 19.7
   }
  },
  "not_collected": {
@@ -100,7 +100,7 @@
  },
  "texts": {
   "eurlex": {
-   "saved": 1,
+   "saved": 0,
    "failed": 0
   },
   "codex": {
@@ -127,25 +127,25 @@
  },
  "texts_on_file": 5865,
  "backlog": false,
- "items_total": 12695,
+ "items_total": 12696,
  "items_new": 1,
  "items_by_source": {
   "council": 7,
   "codex": 2721,
   "gwh": 482,
   "eurlex": 4849,
-  "wallex": 710,
+  "wallex": 711,
   "cass": 136,
   "rvs": 2296,
   "staatsblad": 611,
   "rvvb": 883
  },
  "new_by_source": {
-  "council": 1,
+  "council": 0,
   "codex": 0,
   "gwh": 0,
   "eurlex": 0,
-  "wallex": 0,
+  "wallex": 1,
   "cass": 0,
   "rvs": 0,
   "staatsblad": 0,
@@ -307,6 +307,12 @@
    "new": {
     "council": 1
    }
+  },
+  {
+   "ran": "2026-12-11T16:39:49+00:00",
+   "new": {
+    "wallex": 1
+   }
   }
  ],
  "newest": {
@@ -325,7 +331,7 @@
   "codex": 741,
   "gwh": 146,
   "eurlex": 4273,
-  "wallex": 174,
+  "wallex": 175,
   "cass": 52,
   "rvs": 2296,
   "staatsblad": 611,

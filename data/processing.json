@@ -1,16 +1,16 @@
 {
  "assessment": {
   "scope_from": "2026-01-01",
-  "in_scope": 9000,
-  "assessed": 9000,
+  "in_scope": 9001,
+  "assessed": 9001,
   "waiting": 0,
-  "relevant": 672,
+  "relevant": 673,
   "not_relevant": 7327,
   "excluded_by_rule": 1001,
   "this_run": 1,
   "last_run": {
    "council": {
-    "assessed": 1,
+    "assessed": 0,
     "relevant": 0
    },
    "codex": {
@@ -26,8 +26,8 @@
     "relevant": 0
    },
    "wallex": {
-    "assessed": 0,
-    "relevant": 0
+    "assessed": 1,
+    "relevant": 1
    },
    "cass": {
     "assessed": 0,
@@ -47,10 +47,6 @@
    }
   },
   "recent": [
-   {
-    "at": "2026-12-10T16:42:30+00:00",
-    "by": {}
-   },
    {
     "at": "2026-12-10T17:57:49+00:00",
     "by": {}
@@ -224,12 +220,21 @@
       "relevant": 0
      }
     }
+   },
+   {
+    "at": "2026-12-11T16:45:11+00:00",
+    "by": {
+     "wallex": {
+      "assessed": 1,
+      "relevant": 1
+     }
+    }
    }
   ],
   "api": {
    "calls": 1,
-   "input_tokens": 855,
-   "output_tokens": 69,
+   "input_tokens": 936,
+   "output_tokens": 76,
    "usd": 0.0001,
    "route": "anthropic"
   },
@@ -238,15 +243,15 @@
   "rulings_to_rescreen": 0
  },
  "writer": {
-  "this_run": 1,
+  "this_run": 0,
   "found_not_relevant_on_reading": 0,
   "failed": 0,
-  "waiting": 2,
+  "waiting": 3,
   "api": {
-   "calls": 1,
-   "input_tokens": 13807,
-   "output_tokens": 4037,
-   "usd": 0.068,
+   "calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usd": 0.0,
    "route": "anthropic"
   },
   "updated": "2026-12-11"
