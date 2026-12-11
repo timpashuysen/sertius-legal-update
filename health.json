@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-11T02:29:06Z",
+ "checked_at": "2026-12-11T02:49:20Z",
  "overall": "red",
  "lights": [
   {
@@ -25,9 +25,9 @@
     "fr": "Collectes"
    },
    "text": {
-    "en": "Last run 11/12/26 03:22, finished without errors.",
-    "nl": "Laatste ronde 11/12/26 03:22, zonder fouten afgerond.",
-    "fr": "Dernière collecte 11/12/26 03:22, terminée sans erreur."
+    "en": "Last run 11/12/26 03:45, finished without errors.",
+    "nl": "Laatste ronde 11/12/26 03:45, zonder fouten afgerond.",
+    "fr": "Dernière collecte 11/12/26 03:45, terminée sans erreur."
    }
   },
   {
@@ -39,9 +39,9 @@
     "fr": "Sources"
    },
    "text": {
-    "en": "2 of 9 sources need attention: Belgisch Staatsblad, Council of State.",
-    "nl": "2 van 9 bronnen vragen aandacht: Belgisch Staatsblad, Raad van State.",
-    "fr": "2 sources sur 9 demandent attention : Moniteur belge, Conseil d'État."
+    "en": "3 of 9 sources need attention: Belgisch Staatsblad, Council of State, Wallex.",
+    "nl": "3 van 9 bronnen vragen aandacht: Belgisch Staatsblad, Raad van State, Wallex.",
+    "fr": "3 sources sur 9 demandent attention : Moniteur belge, Conseil d'État, Wallex."
    },
    "action": {
     "en": "A source that stays silent needs a fix or a new route. The status page shows the details per source.",
@@ -161,16 +161,16 @@
     },
     {
      "id": "wallex",
-     "light": "green",
+     "light": "amber",
      "name": {
       "en": "Wallex",
       "nl": "Wallex",
       "fr": "Wallex"
      },
      "text": {
-      "en": "Wallex: up to date, newest publication 3/12/26.",
-      "nl": "Wallex: bijgewerkt, recentste publicatie 3/12/26.",
-      "fr": "Wallex : à jour, publication la plus récente le 3/12/26."
+      "en": "Wallex: failed in the last run; tried again on the next.",
+      "nl": "Wallex: mislukt in de laatste ronde; wordt opnieuw geprobeerd.",
+      "fr": "Wallex : échec lors de la dernière collecte ; nouvel essai à la suivante."
      },
      "action": null
     },
