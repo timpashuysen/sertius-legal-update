@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-11T18:11:34Z",
+ "checked_at": "2026-12-11T19:56:45Z",
  "overall": "red",
  "lights": [
   {
@@ -25,9 +25,9 @@
     "fr": "Collectes"
    },
    "text": {
-    "en": "Last run 11/12/26 17:45, finished without errors.",
-    "nl": "Laatste ronde 11/12/26 17:45, zonder fouten afgerond.",
-    "fr": "Dernière collecte 11/12/26 17:45, terminée sans erreur."
+    "en": "Last run 11/12/26 19:20, finished without errors.",
+    "nl": "Laatste ronde 11/12/26 19:20, zonder fouten afgerond.",
+    "fr": "Dernière collecte 11/12/26 19:20, terminée sans erreur."
    }
   },
   {
@@ -257,15 +257,16 @@
     "fr": "Sauvegardes"
    },
    "text": {
-    "en": "The database is copied with every run and kept 90 days, but there is no daily backup with a restore test yet.",
-    "nl": "De databank wordt bij elke ronde gekopieerd en 90 dagen bewaard, maar er is nog geen dagelijkse back-up met hersteltest.",
-    "fr": "La base de données est copiée à chaque collecte et gardée 90 jours, mais il n'y a pas encore de sauvegarde quotidienne avec test de restauration."
+    "en": "No database is hosted yet, so there is nothing to back up.",
+    "nl": "Er is nog geen databank in gebruik, dus er is nog niets te back-uppen.",
+    "fr": "Aucune base de données n'est encore hébergée ; il n'y a donc rien à sauvegarder."
    },
    "action": {
-    "en": "Nothing to do: the backup with a monthly restore test is being set up.",
-    "nl": "Niets te doen: de back-up met maandelijkse hersteltest wordt opgezet.",
-    "fr": "Rien à faire : la sauvegarde avec test de restauration mensuel est en cours de mise en place."
-   }
+    "en": "Nothing to do until the database is hosted.",
+    "nl": "Niets te doen tot de databank gehost is.",
+    "fr": "Rien à faire tant que la base de données n'est pas hébergée."
+   },
+   "checked_at": "2026-12-11T18:41:24Z"
   },
   {
    "id": "keys",
