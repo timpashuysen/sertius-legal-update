@@ -3,6 +3,7 @@ name: Hosting on Scaleway
 # - Pull requests that touch the hosting: offline checks (format, validity, tests). No key needed.
 # - After the dev and staging checks: each stage whose pipeline and site checks passed goes to its environment.
 # - After every collection run on main: production gets the new data (skipped when what it serves is unchanged).
+#   Runs started by the heartbeat do not trigger workflow_run, so collect.yml also starts this one by dispatch.
 # - By hand (Actions, "Run workflow"): deploy one environment, or show what OpenTofu would change.
 # - From promote.yml and rollback.yml (workflow_call): production after a release or a rollback.
 # - Once more after each production release or rollback (workflow_run), from main's new copy of this file: a
@@ -35,6 +36,10 @@ on:
         type: choice
         options: [plan, deploy]
         default: plan
+      skip_if_live:
+        description: do nothing when the environment already serves this content with these settings
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       env:

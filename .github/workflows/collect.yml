@@ -100,12 +100,14 @@ jobs:
           SX_ENV: production
         run: python db/load.py
       - name: Commit data
+        id: commit
         if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "sertius-collector"
           git config user.email "actions@users.noreply.github.com"
           git add data
-          git diff --cached --quiet || git commit -m "Nightly collection $(date -u +%F)"
+          changed=no
+          git diff --cached --quiet || { git commit -m "Nightly collection $(date -u +%F)"; changed=yes; }
           # if another run has pushed data in the meantime, drop this run's data: the next run redoes it
           if ! git pull --rebase -q origin main; then
             git rebase --abort || true
@@ -114,6 +116,14 @@ jobs:
             exit 0
           fi
           git push -q origin HEAD:main
+          echo "pushed=$changed" >> "$GITHUB_OUTPUT"
+      - name: New data to the production server on Scaleway
+        # A run started by the heartbeat (github.token) does not start hosting.yml through workflow_run, so start it
+        # here. It deploys main's code with this data and does nothing when production already serves it.
+        if: github.ref == 'refs/heads/main' && steps.commit.outputs.pushed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run hosting.yml --ref main -f env=production -f action=deploy -f skip_if_live=true || echo "::warning::could not start the Scaleway deploy"
       - name: Run again while there is a backlog
         if: github.ref == 'refs/heads/main'
         env:
