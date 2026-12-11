@@ -91778,17 +91778,44 @@
 "reason": "Changes Walloon green certificate quota for renewable electricity and cogeneration obligations.",
 "confidence": "high",
 "at": "2026-12-11"
+},
+"eu:32026R2730": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "DRC restrictive measures listing; sanctions, not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-11"
+},
+"eu:32026D2731": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "DRC sanctions decision amending restrictive measures; not environmental.",
+"confidence": "high",
+"at": "2026-12-11"
+},
+"eu:32026D2729": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "DRC implementing sanctions decision on named persons; not environmental.",
+"confidence": "high",
+"at": "2026-12-11"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 9001,
-"assessed": 9001,
+"in_scope": 9004,
+"assessed": 9004,
 "waiting": 0,
 "relevant": 673,
-"not_relevant": 7327,
+"not_relevant": 7330,
 "excluded_by_rule": 1001,
-"this_run": 0,
+"this_run": 3,
 "last_run": {
 "council": {
 "assessed": 0,
@@ -91803,7 +91830,7 @@
 "relevant": 0
 },
 "eurlex": {
-"assessed": 0,
+"assessed": 3,
 "relevant": 0
 },
 "wallex": {
@@ -91828,18 +91855,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-10T18:25:18+00:00",
-"by": {}
-},
-{
-"at": "2026-12-10T19:19:21+00:00",
-"by": {}
-},
-{
-"at": "2026-12-10T19:41:57+00:00",
-"by": {}
-},
 {
 "at": "2026-12-10T20:11:34+00:00",
 "by": {}
@@ -92010,13 +92025,22 @@
 {
 "at": "2026-12-11T18:20:10+00:00",
 "by": {}
+},
+{
+"at": "2026-12-11T20:02:33+00:00",
+"by": {
+"eurlex": {
+"assessed": 3,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0,
+"calls": 1,
+"input_tokens": 1203,
+"output_tokens": 209,
+"usd": 0.0002,
 "route": "anthropic"
 },
 "key_present": true,
