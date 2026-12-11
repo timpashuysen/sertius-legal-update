@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-11T21:41:58Z",
+ "checked_at": "2026-12-11T22:02:06Z",
  "overall": "red",
  "lights": [
   {
@@ -25,9 +25,9 @@
     "fr": "Collectes"
    },
    "text": {
-    "en": "Last run 11/12/26 21:03, finished without errors.",
-    "nl": "Laatste ronde 11/12/26 21:03, zonder fouten afgerond.",
-    "fr": "Dernière collecte 11/12/26 21:03, terminée sans erreur."
+    "en": "Last run 11/12/26 22:56, finished without errors.",
+    "nl": "Laatste ronde 11/12/26 22:56, zonder fouten afgerond.",
+    "fr": "Dernière collecte 11/12/26 22:56, terminée sans erreur."
    }
   },
   {
@@ -200,13 +200,13 @@
     "fr": "Coûts Claude"
    },
    "text": {
-    "en": "Today 0.03 dollars, this month 0.12 dollars. Limits: 25 a day, 150 a month.",
-    "nl": "Vandaag 0.03 dollar, deze maand 0.12 dollar. Grenzen: 25 per dag, 150 per maand.",
-    "fr": "Aujourd'hui 0.03 dollars, ce mois-ci 0.12 dollars. Limites : 25 par jour, 150 par mois."
+    "en": "Today 0.05 dollars, this month 0.14 dollars. Limits: 25 a day, 150 a month.",
+    "nl": "Vandaag 0.05 dollar, deze maand 0.14 dollar. Grenzen: 25 per dag, 150 per maand.",
+    "fr": "Aujourd'hui 0.05 dollars, ce mois-ci 0.14 dollars. Limites : 25 par jour, 150 par mois."
    },
    "facts": {
-    "today_usd": 0.03,
-    "month_usd": 0.12
+    "today_usd": 0.05,
+    "month_usd": 0.14
    }
   },
   {
