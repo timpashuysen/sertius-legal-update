@@ -1,11 +1,11 @@
 {
- "ran": "2026-12-11T00:54:10+00:00",
+ "ran": "2026-12-11T01:14:07+00:00",
  "sources": {
   "eurlex": {
    "ok": true,
-   "matched": 629,
+   "matched": 667,
    "backfilled_to": "2026-12-01",
-   "seconds": 35.2
+   "seconds": 13.5
   },
   "gwh": {
    "ok": true,
@@ -16,7 +16,7 @@
     "2025": 178,
     "2026": 147
    },
-   "seconds": 12.2
+   "seconds": 9.3
   },
   "codex": {
    "ok": true,
@@ -24,16 +24,18 @@
    "read": 4000,
    "matched": 2721,
    "oldest_date_seen": "2024-01-01",
-   "seconds": 34.4
+   "seconds": 35.1
   },
   "wallex": {
-   "ok": true,
+   "ok": false,
    "probed": 180,
    "matched": 0,
-   "errors": 50,
+   "errors": 63,
    "next_new_id": 143659,
    "known_ids_left": 0,
-   "seconds": 287.5
+   "seconds": 362.8,
+   "failing_since": "2026-12-11T01:14:07+00:00",
+   "failed_runs": 1
   },
   "staatsblad": {
    "ok": false,
@@ -43,14 +45,14 @@
    "newest_day_with_items": "2026-11-23",
    "index_stalled_since": "2026-11-23",
    "error": "backfill 2026-12-09: URLError(TimeoutError('timed out'))",
-   "seconds": 216.9,
+   "seconds": 216.8,
    "failing_since": "2026-12-09T21:57:24+00:00",
-   "failed_runs": 48
+   "failed_runs": 49
   },
   "council": {
    "ok": true,
    "matched": 1,
-   "seconds": 0.1
+   "seconds": 0.5
   },
   "rvvb": {
    "ok": true,
@@ -64,29 +66,29 @@
     "finished": true,
     "updated": "2026-12-10T11:03:14Z"
    },
-   "seconds": 0.2
+   "seconds": 0.1
   },
   "rvs": {
    "ok": true,
    "new": 0,
    "kept": 2296,
    "summary": {
-    "next": 268496,
+    "next": 268509,
     "read": 2755,
     "kept": 2296,
     "caught_up": true,
     "blocked": false,
     "skipped": 0,
-    "last_error": "<urlopen error timed out> at 268491",
-    "updated": "2026-12-11T00:54:10Z"
+    "last_error": "<urlopen error timed out> at 268504",
+    "updated": "2026-12-11T01:14:07Z"
    },
-   "seconds": 1.1
+   "seconds": 0.9
   },
   "cass": {
    "ok": true,
    "listed": 147,
    "new": 0,
-   "seconds": 1.4
+   "seconds": 0.9
   },
   "editorial": {
    "ok": true,
@@ -94,7 +96,7 @@
    "reachable": 7,
    "articles": 4,
    "new": 0,
-   "seconds": 21.6
+   "seconds": 18.0
   }
  },
  "not_collected": {
@@ -155,10 +157,6 @@
   "rvvb": 0
  },
  "recent": [
-  {
-   "ran": "2026-12-10T01:13:20+00:00",
-   "new": {}
-  },
   {
    "ran": "2026-12-10T01:28:52+00:00",
    "new": {}
@@ -317,6 +315,10 @@
   },
   {
    "ran": "2026-12-11T00:54:10+00:00",
+   "new": {}
+  },
+  {
+   "ran": "2026-12-11T01:14:07+00:00",
    "new": {}
   }
  ],
