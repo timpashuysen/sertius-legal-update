@@ -36,15 +36,15 @@
 "https://www.jubel.be/feed/": {
 "checked": "2026-12-11",
 "ok": true,
-"listed": 0,
+"listed": 12,
 "matched": 0,
-"how": "page",
+"how": "feed",
 "last_ok": "2026-12-11"
 },
 "https://www.lexgo.be": {
 "checked": "2026-12-11",
 "ok": true,
-"listed": 49,
+"listed": 48,
 "matched": 0,
 "how": "feed",
 "last_ok": "2026-12-11"
@@ -52,7 +52,7 @@
 "https://www.uvcw.be": {
 "checked": "2026-12-11",
 "ok": true,
-"listed": 2485,
+"listed": 2486,
 "matched": 2,
 "how": "feed",
 "last_ok": "2026-12-11"
