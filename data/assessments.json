@@ -91557,20 +91557,56 @@
 "reason": "Vehicle type-approval amendment for economic security, not environmental compliance.",
 "confidence": "high",
 "at": "2026-12-10"
+},
+"codex:1042559": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Public service transport obligations for disabled passengers; not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-11"
+},
+"codex:1042554": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Municipal administrative fines for parking offences; traffic rules, not environmental.",
+"confidence": "high",
+"at": "2026-12-11"
+},
+"codex:1042555": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Budget account decree for the Flemish Community; no environmental rules.",
+"confidence": "high",
+"at": "2026-12-11"
+},
+"codex:1042558": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Municipal parking fines and traffic sign enforcement; not environmental.",
+"confidence": "high",
+"at": "2026-12-11"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8976,
-"assessed": 8976,
+"in_scope": 8980,
+"assessed": 8980,
 "waiting": 0,
 "relevant": 669,
-"not_relevant": 7314,
+"not_relevant": 7318,
 "excluded_by_rule": 993,
-"this_run": 0,
+"this_run": 4,
 "last_run": {
 "codex": {
-"assessed": 0,
+"assessed": 4,
 "relevant": 0
 },
 "gwh": {
@@ -91607,10 +91643,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-10T00:09:14+00:00",
-"by": {}
-},
 {
 "at": "2026-12-10T00:28:35+00:00",
 "by": {
@@ -91795,13 +91827,22 @@
 {
 "at": "2026-12-11T00:03:14+00:00",
 "by": {}
+},
+{
+"at": "2026-12-11T00:24:17+00:00",
+"by": {
+"codex": {
+"assessed": 4,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0,
+"calls": 1,
+"input_tokens": 1335,
+"output_tokens": 232,
+"usd": 0.0002,
 "route": "anthropic"
 },
 "key_present": true,

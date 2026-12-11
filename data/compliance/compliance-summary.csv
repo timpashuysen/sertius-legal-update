@@ -2,13 +2,13 @@ month,topic,relevant,not_relevant,excluded
 2026-12-01,circular-products,1,0,0
 2026-12-01,energy-climate,6,0,0
 2026-12-01,environmental-law,1,0,0
-2026-12-01,(none),1,124,9
+2026-12-01,(none),1,126,9
 2026-12-01,permitting,2,0,0
 2026-11-01,circular-products,4,0,0
 2026-11-01,energy-climate,26,11,0
 2026-11-01,environmental-law,13,1,0
 2026-11-01,environmental-safety,9,1,0
-2026-11-01,(none),14,496,145
+2026-11-01,(none),14,497,145
 2026-11-01,permitting,14,14,0
 2026-10-01,circular-products,9,2,0
 2026-10-01,energy-climate,14,0,0
@@ -77,6 +77,6 @@ month,topic,relevant,not_relevant,excluded
 2026-01-01,energy-climate,12,1,0
 2026-01-01,environmental-law,18,1,0
 2026-01-01,environmental-safety,6,0,0
-2026-01-01,(none),1,615,71
+2026-01-01,(none),1,616,71
 2026-01-01,permitting,27,25,0
 2026-01-01,soil,1,1,0
