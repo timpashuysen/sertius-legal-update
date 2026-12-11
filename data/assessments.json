@@ -91614,17 +91614,101 @@
 "by": "rule",
 "reason": "summary of a judgment that is listed itself",
 "at": "2026-12-11"
+},
+"eu:32026R2779": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Third-country entry lists for poultry and meat imports; animal health and food rules.",
+"confidence": "high",
+"at": "2026-12-11"
+},
+"eu:32026R2740": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Mali restrictive measures implementation; sanctions, not environmental.",
+"confidence": "high",
+"at": "2026-12-11"
+},
+"eu:32026R2739": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Farm sustainability data network rules; agricultural data collection, not a listed environmental topic.",
+"confidence": "medium",
+"at": "2026-12-11"
+},
+"eu:32026R2706": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Amends accounting standards endorsement; financial reporting.",
+"confidence": "high",
+"at": "2026-12-11"
+},
+"eu:32026R2703": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Amends a repository implementing regulation; subject unclear from title, needs checking.",
+"confidence": "low",
+"at": "2026-12-11"
+},
+"eu:32026D2734": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Mali CFSP restrictive measures amendment; sanctions, not environmental.",
+"confidence": "high",
+"at": "2026-12-11"
+},
+"eu:32026D2702": {
+"v": 4,
+"verdict": "relevant",
+"by": "claude-haiku-5-5",
+"topics": [
+"energy-climate",
+"environmental-safety"
+],
+"reason": "Authorises export of fluorinated-gas heat pump stocks under the F-gas Regulation.",
+"confidence": "medium",
+"at": "2026-12-11"
+},
+"eu:32026R2724": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Duty-free trade access for Norwegian goods; trade measure.",
+"confidence": "high",
+"at": "2026-12-11"
+},
+"eu:32026D2728": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "German VAT derogation; tax.",
+"confidence": "high",
+"at": "2026-12-11"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8983,
-"assessed": 8983,
+"in_scope": 8992,
+"assessed": 8992,
 "waiting": 0,
-"relevant": 669,
-"not_relevant": 7318,
+"relevant": 671,
+"not_relevant": 7325,
 "excluded_by_rule": 996,
-"this_run": 3,
+"this_run": 9,
 "last_run": {
 "codex": {
 "assessed": 0,
@@ -91635,8 +91719,8 @@
 "relevant": 0
 },
 "eurlex": {
-"assessed": 3,
-"relevant": 0
+"assessed": 9,
+"relevant": 2
 },
 "council": {
 "assessed": 0,
@@ -91664,19 +91748,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-10T09:39:48+00:00",
-"by": {}
-},
-{
-"at": "2026-12-10T10:42:00+00:00",
-"by": {
-"council": {
-"assessed": 1,
-"relevant": 0
-}
-}
-},
 {
 "at": "2026-12-10T11:24:13+00:00",
 "by": {
@@ -91857,13 +91928,22 @@
 "relevant": 0
 }
 }
+},
+{
+"at": "2026-12-11T11:22:46+00:00",
+"by": {
+"eurlex": {
+"assessed": 9,
+"relevant": 2
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0,
+"calls": 1,
+"input_tokens": 1835,
+"output_tokens": 1243,
+"usd": 0.0008,
 "route": "anthropic"
 },
 "key_present": true,
@@ -91874,7 +91954,7 @@
 "this_run": 0,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 2,
+"waiting": 4,
 "api": {
 "calls": 0,
 "input_tokens": 0,
