@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T20:02:33Z",
+ "updated": "2026-12-11T21:54:18Z",
  "items": [
   {
    "id": "d-eu-32026r1703",
@@ -46527,6 +46527,48 @@
    ],
    "inbox": [
     "eu:52026PC1184"
+   ],
+   "by": "claude-sonnet-5-5",
+   "written": "2026-12-11"
+  },
+  {
+   "id": "d-wallex-143738",
+   "d": "2026-11-19",
+   "j": [
+    "WAL"
+   ],
+   "t": "law",
+   "s": "Adopted",
+   "k": [
+    "energy-climate"
+   ],
+   "h": "Wallonia sets green certificate quota at 31.80% for 2027 and 33.90% for 2028",
+   "a": "A ministerial order amends the Walloon Government Decree of 30 November 2006 to set the green certificate quota at 31.80% for 2027 and 33.90% for 2028. It takes effect on 1 January 2027.",
+   "b": "The order concerns the green certificate quota under the Walloon rules promoting electricity from renewable sources or cogeneration. It replaces points 25° and 26° of Article 25, § 3 of the Government Decree of 30 November 2006. The quota becomes 31.80% from 1 January to 31 December 2027 and 33.90% from 1 January to 31 December 2028. The Minister acts on the Administration's market report of 18 September 2026, which notes an imbalance between supply and demand and a falling stock of certificates (about 4,413,000 at the end of 2025, against 4,987,976 at the end of 2024). The adjustment is meant to restore balance on the green certificate market. The order enters into force on 1 January 2027 and was published in the Moniteur belge on 11 December 2026.",
+   "nl": [
+    "Wallonië legt het quotum groenestroomcertificaten vast op 31,80% voor 2027 en 33,90% voor 2028",
+    "Een ministerieel besluit wijzigt het besluit van de Waalse Regering van 30 november 2006 en legt het quotum groenestroomcertificaten vast op 31,80% voor 2027 en 33,90% voor 2028. Het treedt in werking op 1 januari 2027.",
+    "Het besluit heeft betrekking op het quotum groenestroomcertificaten in de Waalse regeling ter bevordering van elektriciteit uit hernieuwbare energiebronnen of warmtekrachtkoppeling. Het vervangt de punten 25° en 26° van artikel 25, § 3 van het besluit van de Waalse Regering van 30 november 2006. Het quotum bedraagt 31,80% van 1 januari tot 31 december 2027 en 33,90% van 1 januari tot 31 december 2028. De minister handelt op basis van het marktrapport van de administratie van 18 september 2026, dat een onevenwicht tussen vraag en aanbod en een dalende voorraad certificaten vaststelt (ongeveer 4.413.000 eind 2025, tegenover 4.987.976 eind 2024). De aanpassing moet het evenwicht op de markt van de groenestroomcertificaten herstellen. Het besluit treedt in werking op 1 januari 2027 en werd op 11 december 2026 in het Belgisch Staatsblad bekendgemaakt."
+   ],
+   "fr": [
+    "La Wallonie fixe le quota de certificats verts à 31,80 % pour 2027 et à 33,90 % pour 2028",
+    "Un arrêté ministériel modifie l'arrêté du Gouvernement wallon du 30 novembre 2006 et fixe le quota de certificats verts à 31,80 % pour 2027 et à 33,90 % pour 2028. Il entre en vigueur le 1er janvier 2027.",
+    "L'arrêté concerne le quota de certificats verts prévu par la réglementation wallonne relative à la promotion de l'électricité produite à partir de sources d'énergie renouvelables ou de cogénération. Il remplace les 25° et 26° de l'article 25, § 3, de l'arrêté du Gouvernement wallon du 30 novembre 2006. Le quota est de 31,80 % du 1er janvier au 31 décembre 2027 et de 33,90 % du 1er janvier au 31 décembre 2028. La Ministre agit sur la base du rapport de marché de l'Administration du 18 septembre 2026, qui relève un déséquilibre entre l'offre et la demande ainsi qu'une baisse du stock de certificats (environ 4 413 000 fin 2025, contre 4 987 976 fin 2024). L'adaptation vise à rétablir l'équilibre sur le marché des certificats verts. L'arrêté entre en vigueur le 1er janvier 2027 et a été publié au Moniteur belge le 11 décembre 2026."
+   ],
+   "scope": "Arrêté ministériel du 19 novembre 2026 modifiant l'article 25, § 3, 25° et 26°, de l'arrêté du Gouvernement wallon du 30 novembre 2006 (quota de certificats verts 2027-2028)",
+   "dates": {
+    "adopted": "2026-11-19",
+    "published": "2026-12-11",
+    "in_force": "2027-01-01"
+   },
+   "u": [
+    [
+     "Arrêté ministériel modifiant l'arrêté du Gouvernement wallon du 30 novembre 2006 relatif à la promotion de l'électricité produite au moyen d",
+     "https://wallex.wallonie.be/eli/arrete/2026/11/19/2026009111/2027/01/01"
+    ]
+   ],
+   "inbox": [
+    "wallex:143738"
    ],
    "by": "claude-sonnet-5-5",
    "written": "2026-12-11"

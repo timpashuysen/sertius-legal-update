@@ -91777,7 +91777,8 @@
 ],
 "reason": "Changes Walloon green certificate quota for renewable electricity and cogeneration obligations.",
 "confidence": "high",
-"at": "2026-12-11"
+"at": "2026-12-11",
+"written": "d-wallex-143738"
 },
 "eu:32026R2730": {
 "v": 4,
@@ -91815,7 +91816,7 @@
 "relevant": 673,
 "not_relevant": 7330,
 "excluded_by_rule": 1001,
-"this_run": 3,
+"this_run": 0,
 "last_run": {
 "council": {
 "assessed": 0,
@@ -91830,7 +91831,7 @@
 "relevant": 0
 },
 "eurlex": {
-"assessed": 3,
+"assessed": 0,
 "relevant": 0
 },
 "wallex": {
@@ -91855,18 +91856,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-10T20:11:34+00:00",
-"by": {}
-},
-{
-"at": "2026-12-10T20:24:15+00:00",
-"by": {}
-},
-{
-"at": "2026-12-10T20:54:56+00:00",
-"by": {}
-},
 {
 "at": "2026-12-10T21:57:30+00:00",
 "by": {}
@@ -92034,13 +92023,17 @@
 "relevant": 0
 }
 }
+},
+{
+"at": "2026-12-11T21:54:08+00:00",
+"by": {}
 }
 ],
 "api": {
-"calls": 1,
-"input_tokens": 1203,
-"output_tokens": 209,
-"usd": 0.0002,
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0,
 "route": "anthropic"
 },
 "key_present": true,
@@ -92048,15 +92041,15 @@
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 0,
+"this_run": 1,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
-"waiting": 3,
+"waiting": 2,
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0,
+"calls": 1,
+"input_tokens": 3153,
+"output_tokens": 1569,
+"usd": 0.022,
 "route": "anthropic"
 },
 "updated": "2026-12-11"
