@@ -1,21 +1,71 @@
 {
  "stage": "dev",
  "next": "staging",
- "sha": "bb4514711ed478dfe8a8a88e681912115d3c0578",
- "short": "bb45147",
- "built_at": "2026-12-10T23:03:05Z",
+ "sha": "c13df29dc02a7927c8e58a30d66be97fcffe2d4b",
+ "short": "c13df29",
+ "built_at": "2026-12-11T00:57:41Z",
  "passed": true,
  "checks": {
   "pipeline": "passed",
   "site": "passed",
   "database": "passed",
-  "security": "passed"
+  "security": "passed",
+  "review": "passed"
  },
- "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48668362036",
- "base": "bb4514711ed478dfe8a8a88e681912115d3c0578",
- "merge_base": "bb4514711ed478dfe8a8a88e681912115d3c0578",
- "commits": [],
- "files": [],
- "review": null,
- "notes": null
+ "run_url": "https://github.com/timpashuysen/sertius-legal-update/actions/runs/48685882245",
+ "base": "587e3ed895410faed69daf53b5bb06afb1597af3",
+ "merge_base": "3c89fa552c56f815a64e257d7bac4f14b4dcf081",
+ "commits": [
+  {
+   "sha": "c13df29dc02a7927c8e58a30d66be97fcffe2d4b",
+   "short": "c13df29",
+   "message": "Scaleway production gets the data from heartbeat-started collection runs (#48)",
+   "author": "timpashuysen",
+   "date": "2026-12-11T01:55:57+01:00"
+  }
+ ],
+ "files": [
+  {
+   "path": ".github/workflows/collect.yml",
+   "status": "M"
+  },
+  {
+   "path": ".github/workflows/hosting.yml",
+   "status": "M"
+  }
+ ],
+ "review": {
+  "verdict": "concerns",
+  "summary": "After a collection run that adds new data, this change starts a production deploy automatically, filling a gap where heartbeat-started runs never reached the Scaleway server. Nothing here is a security hole or data-loss risk. However, the new \"skip if already live\" switch is declared but nothing shown reads it, and some runs may now start two production deploys at once; both are worth checking before promoting.",
+  "findings": [
+   {
+    "severity": "medium",
+    "file": ".github/workflows/hosting.yml",
+    "text": "The new skip_if_live dispatch input is declared but no job or step in the diff reads inputs.skip_if_live. Unless existing logic already reads it, every dispatched deploy will run in full. It is also missing from the workflow_call inputs, so promote and rollback callers cannot pass it."
+   },
+   {
+    "severity": "medium",
+    "file": ".github/workflows/collect.yml",
+    "text": "Collection runs not started by the heartbeat (schedule, manual or user token) still trigger hosting.yml through workflow_run, and now also through this dispatch. That gives two concurrent production deploys for the same push. Check that hosting.yml has a concurrency group for production; otherwise two OpenTofu or deploy runs may race, and the skip check cannot help because neither sees the content as live yet."
+   },
+   {
+    "severity": "medium",
+    "file": ".github/workflows/collect.yml",
+    "text": "The step comment says it 'deploys main's code with this data'. If production is meant to serve only promoted release code, a dispatch with --ref main and action=deploy could put unreleased main code on production, bypassing staging promotion. Confirm that the production deploy path pins the released version rather than main's HEAD."
+   },
+   {
+    "severity": "low",
+    "file": ".github/workflows/collect.yml",
+    "text": "gh workflow run with github.token needs the actions: write permission in collect.yml. The failure is swallowed with '|| echo ::warning::', so a missing permission would silently leave production without new data. A warning annotation is easy to overlook."
+   }
+  ],
+  "parts": 1,
+  "model": "claude-opus-5-5",
+  "at": "2026-12-11T00:57:37Z"
+ },
+ "notes": {
+  "technical": "- collect.yml: the commit step now records whether it pushed new data (`pushed=yes/no` output). Only when it did, and on main, it dispatches hosting.yml with env=production, action=deploy, skip_if_live=true.\n- Reason: collection runs started by the heartbeat use github.token, so they do not trigger hosting.yml through workflow_run. Production on Scaleway therefore missed their data until the next normal run.\n- hosting.yml: new boolean input `skip_if_live` (default false) so a manual dispatch does nothing when production already serves the same content and settings. Only the input and a comment are in this diff; the skip logic is assumed to exist already.\n- Risk: if the dispatch fails, the step only logs a warning and the run stays green. Production then lags until the next collection run. Check the run annotations for 'could not start the Scaleway deploy'.\n- Follow-up: confirm the workflow token is allowed to dispatch workflows (actions: write permission) in collect.yml; otherwise the call will always fail with a warning.",
+  "customer": null,
+  "model": "claude-sonnet-5-5"
+ }
 }
