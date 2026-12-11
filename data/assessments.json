@@ -91658,7 +91658,9 @@
 "topics": [],
 "reason": "Amends a repository implementing regulation; subject unclear from title, needs checking.",
 "confidence": "low",
-"at": "2026-12-11"
+"at": "2026-12-11",
+"written": "no",
+"second_look": "Concerns the EASA civil-aviation information repository and its dissemination rules; no environmental obligations for companies, developers or authorities."
 },
 "eu:32026D2734": {
 "v": 4,
@@ -91679,7 +91681,9 @@
 ],
 "reason": "Authorises export of fluorinated-gas heat pump stocks under the F-gas Regulation.",
 "confidence": "medium",
-"at": "2026-12-11"
+"at": "2026-12-11",
+"written": "no",
+"second_look": "Individual export derogation for two named undertakings' heat pump stock, addressed to France; creates no obligations for Belgian companies or authorities."
 },
 "eu:32026R2724": {
 "v": 4,
@@ -91698,17 +91702,26 @@
 "reason": "German VAT derogation; tax.",
 "confidence": "high",
 "at": "2026-12-11"
+},
+"eu:32026D06441": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Internal Commission decision on research fund insurance and accounting systems, not environmental rules.",
+"confidence": "high",
+"at": "2026-12-11"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 8992,
-"assessed": 8992,
+"in_scope": 8993,
+"assessed": 8993,
 "waiting": 0,
 "relevant": 671,
-"not_relevant": 7325,
+"not_relevant": 7326,
 "excluded_by_rule": 996,
-"this_run": 9,
+"this_run": 1,
 "last_run": {
 "codex": {
 "assessed": 0,
@@ -91719,8 +91732,8 @@
 "relevant": 0
 },
 "eurlex": {
-"assessed": 9,
-"relevant": 2
+"assessed": 1,
+"relevant": 0
 },
 "council": {
 "assessed": 0,
@@ -91748,19 +91761,6 @@
 }
 },
 "recent": [
-{
-"at": "2026-12-10T11:24:13+00:00",
-"by": {
-"eurlex": {
-"assessed": 21,
-"relevant": 0
-},
-"wallex": {
-"assessed": 5,
-"relevant": 1
-}
-}
-},
 {
 "at": "2026-12-10T13:12:46+00:00",
 "by": {
@@ -91937,13 +91937,22 @@
 "relevant": 2
 }
 }
+},
+{
+"at": "2026-12-11T13:03:39+00:00",
+"by": {
+"eurlex": {
+"assessed": 1,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
 "calls": 1,
-"input_tokens": 1835,
-"output_tokens": 1243,
-"usd": 0.0008,
+"input_tokens": 923,
+"output_tokens": 68,
+"usd": 0.0001,
 "route": "anthropic"
 },
 "key_present": true,
@@ -91952,14 +91961,14 @@
 },
 "writer": {
 "this_run": 0,
-"found_not_relevant_on_reading": 0,
+"found_not_relevant_on_reading": 2,
 "failed": 0,
-"waiting": 4,
+"waiting": 2,
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0,
+"calls": 2,
+"input_tokens": 11634,
+"output_tokens": 438,
+"usd": 0.0276,
 "route": "anthropic"
 },
 "updated": "2026-12-11"
