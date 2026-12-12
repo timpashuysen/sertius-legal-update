@@ -91966,7 +91966,7 @@
 "relevant": 675,
 "not_relevant": 7339,
 "excluded_by_rule": 1001,
-"this_run": 10,
+"this_run": 0,
 "last_run": {
 "council": {
 "assessed": 0,
@@ -92001,15 +92001,11 @@
 "relevant": 0
 },
 "rvvb": {
-"assessed": 10,
-"relevant": 2
+"assessed": 0,
+"relevant": 0
 }
 },
 "recent": [
-{
-"at": "2026-12-11T07:46:07+00:00",
-"by": {}
-},
 {
 "at": "2026-12-11T09:32:27+00:00",
 "by": {
@@ -92182,13 +92178,17 @@
 "relevant": 2
 }
 }
+},
+{
+"at": "2026-12-12T07:47:35+00:00",
+"by": {}
 }
 ],
 "api": {
-"calls": 12,
-"input_tokens": 183231,
-"output_tokens": 6846,
-"usd": 0.0967,
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0,
 "route": "anthropic"
 },
 "key_present": true,
@@ -92196,15 +92196,15 @@
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 2,
+"this_run": 0,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
 "waiting": 2,
 "api": {
-"calls": 2,
-"input_tokens": 38062,
-"output_tokens": 8476,
-"usd": 0.1609,
+"calls": 0,
+"input_tokens": 0,
+"output_tokens": 0,
+"usd": 0.0,
 "route": "anthropic"
 },
 "updated": "2026-12-12"
