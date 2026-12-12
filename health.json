@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-12T07:35:49Z",
+ "checked_at": "2026-12-12T09:21:08Z",
  "overall": "red",
  "lights": [
   {
@@ -25,9 +25,9 @@
     "fr": "Collectes"
    },
    "text": {
-    "en": "Last run 12/12/26 06:58, finished without errors.",
-    "nl": "Laatste ronde 12/12/26 06:58, zonder fouten afgerond.",
-    "fr": "Dernière collecte 12/12/26 06:58, terminée sans erreur."
+    "en": "Last run 12/12/26 08:48, finished without errors.",
+    "nl": "Laatste ronde 12/12/26 08:48, zonder fouten afgerond.",
+    "fr": "Dernière collecte 12/12/26 08:48, terminée sans erreur."
    }
   },
   {
@@ -39,9 +39,9 @@
     "fr": "Sources"
    },
    "text": {
-    "en": "3 of 9 sources need attention: Belgisch Staatsblad, Council of State, Wallex.",
-    "nl": "3 van 9 bronnen vragen aandacht: Belgisch Staatsblad, Raad van State, Wallex.",
-    "fr": "3 sources sur 9 demandent attention : Moniteur belge, Conseil d'État, Wallex."
+    "en": "2 of 9 sources need attention: Belgisch Staatsblad, Council of State.",
+    "nl": "2 van 9 bronnen vragen aandacht: Belgisch Staatsblad, Raad van State.",
+    "fr": "2 sources sur 9 demandent attention : Moniteur belge, Conseil d'État."
    },
    "action": {
     "en": "A source that stays silent needs a fix or a new route. The status page shows the details per source.",
@@ -153,24 +153,24 @@
       "fr": "Raad voor Vergunningsbetwistingen"
      },
      "text": {
-      "en": "Raad voor Vergunningsbetwistingen: up to date, newest publication 5/11/26.",
-      "nl": "Raad voor Vergunningsbetwistingen: bijgewerkt, recentste publicatie 5/11/26.",
-      "fr": "Raad voor Vergunningsbetwistingen : à jour, publication la plus récente le 5/11/26."
+      "en": "Raad voor Vergunningsbetwistingen: up to date, newest publication 12/11/26.",
+      "nl": "Raad voor Vergunningsbetwistingen: bijgewerkt, recentste publicatie 12/11/26.",
+      "fr": "Raad voor Vergunningsbetwistingen : à jour, publication la plus récente le 12/11/26."
      },
      "action": null
     },
     {
      "id": "wallex",
-     "light": "amber",
+     "light": "green",
      "name": {
       "en": "Wallex",
       "nl": "Wallex",
       "fr": "Wallex"
      },
      "text": {
-      "en": "Wallex: failing since 12/12/26 05:05 (2 runs in a row).",
-      "nl": "Wallex: mislukt sinds 12/12/26 05:05 (2 rondes na elkaar).",
-      "fr": "Wallex : en échec depuis le 12/12/26 05:05 (2 collectes de suite)."
+      "en": "Wallex: up to date, newest publication 3/12/26.",
+      "nl": "Wallex: bijgewerkt, recentste publicatie 3/12/26.",
+      "fr": "Wallex : à jour, publication la plus récente le 3/12/26."
      },
      "action": null
     },
@@ -200,13 +200,13 @@
     "fr": "Coûts Claude"
    },
    "text": {
-    "en": "Today 0.00 dollars, this month 0.14 dollars. Limits: 25 a day, 150 a month.",
-    "nl": "Vandaag 0.00 dollar, deze maand 0.14 dollar. Grenzen: 25 per dag, 150 per maand.",
-    "fr": "Aujourd'hui 0.00 dollars, ce mois-ci 0.14 dollars. Limites : 25 par jour, 150 par mois."
+    "en": "Today 0.09 dollars, this month 0.23 dollars. Limits: 25 a day, 150 a month.",
+    "nl": "Vandaag 0.09 dollar, deze maand 0.23 dollar. Grenzen: 25 per dag, 150 per maand.",
+    "fr": "Aujourd'hui 0.09 dollars, ce mois-ci 0.23 dollars. Limites : 25 par jour, 150 par mois."
    },
    "facts": {
-    "today_usd": 0.0,
-    "month_usd": 0.14
+    "today_usd": 0.09,
+    "month_usd": 0.23
    }
   },
   {
