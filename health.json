@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-12T05:50:38Z",
+ "checked_at": "2026-12-12T07:35:49Z",
  "overall": "red",
  "lights": [
   {
@@ -25,9 +25,9 @@
     "fr": "Collectes"
    },
    "text": {
-    "en": "Last run 12/12/26 05:14, finished without errors.",
-    "nl": "Laatste ronde 12/12/26 05:14, zonder fouten afgerond.",
-    "fr": "Dernière collecte 12/12/26 05:14, terminée sans erreur."
+    "en": "Last run 12/12/26 06:58, finished without errors.",
+    "nl": "Laatste ronde 12/12/26 06:58, zonder fouten afgerond.",
+    "fr": "Dernière collecte 12/12/26 06:58, terminée sans erreur."
    }
   },
   {
@@ -168,9 +168,9 @@
       "fr": "Wallex"
      },
      "text": {
-      "en": "Wallex: failed in the last run; tried again on the next.",
-      "nl": "Wallex: mislukt in de laatste ronde; wordt opnieuw geprobeerd.",
-      "fr": "Wallex : échec lors de la dernière collecte ; nouvel essai à la suivante."
+      "en": "Wallex: failing since 12/12/26 05:05 (2 runs in a row).",
+      "nl": "Wallex: mislukt sinds 12/12/26 05:05 (2 rondes na elkaar).",
+      "fr": "Wallex : en échec depuis le 12/12/26 05:05 (2 collectes de suite)."
      },
      "action": null
     },
