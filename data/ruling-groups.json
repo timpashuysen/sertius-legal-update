@@ -1,9 +1,9 @@
 {
-"key": "520b49f974bcc7ca146fd1ca18370ea719f2f88e",
+"key": "97ada29d6293e157e195d1c862179681f8254054",
 "version": 1,
 "groups": [
 {
-"point": "Under Article 15/1 OVD, as incompletely transposing Article 9bis EIA Directive (CJEU C-236/24), the municipality's own screening-liable projects go to the deputation, not the college or municipal offi",
+"point": "Art. 9bis EIA Directive (CJEU C-236/24): art. 15/1 OVD set aside; screening-liable projects initiated by the municipality go to the deputatie, not the college or municipal officer.",
 "lead": "rvs:265582",
 "members": [
 {
@@ -105,7 +105,7 @@
 ]
 },
 {
-"point": "A municipality that co-initiates a screening-liable project (cooperation agreement, social housing company) is co-initiator under Article 9bis, so the deputation decides in first instance.",
+"point": "Art. 9bis EIA Directive and art. 15/1 OVD: a municipality that is co-initiator or co-owner of a project makes the deputatie competent at first instance.",
 "lead": "rvvb:RVVB.2526.0881",
 "members": [
 {
@@ -135,7 +135,7 @@
 ]
 },
 {
-"point": "For screening-liable projects initiated by the province or deputation, the provincial officer lacks autonomy; the Flemish Government is competent.",
+"point": "Art. 9bis EIA Directive and art. 15/1 OVD: for screening-liable projects initiated by the province or deputatie, the provincial officer lacks autonomy and a different authority must decide.",
 "lead": "rvvb:RVVB.2526.0901",
 "members": [
 {
@@ -159,25 +159,7 @@
 ]
 },
 {
-"point": "Repeated annulments for insufficient reasoning do not show exhausted discretion, so the RvVb cannot substitute its ruling under Article 37 §2 DBRC.",
-"lead": "rvs:267315",
-"members": [
-{
-"id": "rvs:267315",
-"d": "2026-07-02",
-"url": "https://www.raadvst-consetat.be/arresten/267315",
-"ref": "Raad van State / Conseil d'État, nr. 267315"
-},
-{
-"id": "rvvb:RVVB.2526.0689",
-"d": "2026-04-16",
-"url": "https://www.dbrc.be/sites/default/files/2026-05/RVVB.2526.0689.pdf",
-"ref": "RVVB.2526.0689"
-}
-]
-},
-{
-"point": "Article 7 of the 1993 Brussels Collège d'Environnement decree: on re-decision after withdrawal, continuity excuses departed members, not still-serving members absent from the hearing.",
+"point": "Art. 7 Collège d'environnement decree: on re-decision after withdrawal, continuity of public service excuses departed members only, not still-serving members absent from the hearing.",
 "lead": "rvs:267225",
 "members": [
 {
@@ -207,7 +189,7 @@
 ]
 },
 {
-"point": "After annulment of a pre-1 June 2017 certificat d'urbanisme n° 2, the authority must return the application for refiling under CoDT (D.IV.110 al. 3); no implicit refusal arises.",
+"point": "Art. D.IV.110 CoDT transitional rule: after annulment of a pre-June 2017 certificat d'urbanisme n° 2, the authority returns the application for refiling; no implicit refusal arises.",
 "lead": "rvs:265686",
 "members": [
 {
@@ -225,7 +207,7 @@
 ]
 },
 {
-"point": "Article D.IV.110 al. 1 CoDT is read restrictively; changes to regulatory instruments (building regulation, SDC) are not covered by the transitional rule.",
+"point": "Art. D.IV.110 al. 1 CoDT is read restrictively: changes to regulatory instruments are not covered, so pending applications follow ordinary rules.",
 "lead": "rvs:265940",
 "members": [
 {
@@ -243,7 +225,7 @@
 ]
 },
 {
-"point": "Recognition as Nationaal Park Vlaanderen under the Parkendecreet has no binding effects on third parties and is not a challengeable act.",
+"point": "Recognition as Nationaal Park Vlaanderen under the Parkendecreet has no binding effect on third parties and is not a challengeable act.",
 "lead": "rvs:267580",
 "members": [
 {
@@ -267,7 +249,7 @@
 ]
 },
 {
-"point": "The Ventilus GRUP's 0.4 microtesla contour maps are a binding maximum for permits under articles 6.2 and 7.2.",
+"point": "GRUP Ventilus art. 6.2 and 7.2: the 0.4 microtesla contour on the contour maps is a binding maximum for permits.",
 "lead": "rvs:268334",
 "members": [
 {
@@ -285,7 +267,79 @@
 ]
 },
 {
-"point": "In administrative appeal of the simplified permit procedure, amendments to the application are allowed only if no public inquiry becomes necessary (arts 45 and 64 OVD).",
+"point": "Art. R.IV.40-2 §1, 2° CoDT: a public road breaks parcel contiguity and alignment, so no project announcement is required.",
+"lead": "rvs:268073",
+"members": [
+{
+"id": "rvs:268073",
+"d": "2026-10-19",
+"url": "https://www.raadvst-consetat.be/arresten/268073",
+"ref": "Raad van State / Conseil d'État, nr. 268073"
+},
+{
+"id": "rvs:268074",
+"d": "2026-10-19",
+"url": "https://www.raadvst-consetat.be/arresten/268074",
+"ref": "Raad van State / Conseil d'État, nr. 268074"
+}
+]
+},
+{
+"point": "Art. 73 Walloon Forestry Code: 'adjudication publique' requires the sale session to be open to the public; closed-door sessions breach it.",
+"lead": "rvs:267949",
+"members": [
+{
+"id": "rvs:267949",
+"d": "2026-10-07",
+"url": "https://www.raadvst-consetat.be/arresten/267949",
+"ref": "Raad van State / Conseil d'État, nr. 267949"
+},
+{
+"id": "rvs:267950",
+"d": "2026-10-07",
+"url": "https://www.raadvst-consetat.be/arresten/267950",
+"ref": "Raad van State / Conseil d'État, nr. 267950"
+}
+]
+},
+{
+"point": "Art. 5.6.8 VCRO: a water-sensitive open space area (WORG) designation may include hard-zoned areas; art. 6.1.1, 5° VCRO does not limit this.",
+"lead": "rvs:266013",
+"members": [
+{
+"id": "rvs:266013",
+"d": "2026-03-13",
+"url": "https://www.raadvst-consetat.be/arresten/266013",
+"ref": "Raad van State / Conseil d'État, nr. 266013"
+},
+{
+"id": "rvs:266240",
+"d": "2026-03-31",
+"url": "https://www.raadvst-consetat.be/arresten/266240",
+"ref": "Raad van State / Conseil d'État, nr. 266240"
+}
+]
+},
+{
+"point": "Art. 37 §2 DBRC: repeated annulments for insufficient reasoning do not suffice for RvVb substitution; discretion must be truly exhausted.",
+"lead": "rvs:267315",
+"members": [
+{
+"id": "rvs:267315",
+"d": "2026-07-02",
+"url": "https://www.raadvst-consetat.be/arresten/267315",
+"ref": "Raad van State / Conseil d'État, nr. 267315"
+},
+{
+"id": "rvvb:RVVB.2526.0689",
+"d": "2026-04-16",
+"url": "https://www.dbrc.be/sites/default/files/2026-05/RVVB.2526.0689.pdf",
+"ref": "RVVB.2526.0689"
+}
+]
+},
+{
+"point": "Arts. 45 and 64 OVD: in administrative appeal of the simplified procedure, plan amendments may not require a public inquiry; the art. 64 test applies.",
 "lead": "rvvb:RVVB.A.2526.0480",
 "members": [
 {
@@ -321,7 +375,7 @@
 ]
 },
 {
-"point": "The modification loop in administrative appeal (art. 64 OVD) is no right; the authority may refuse changes without reasons, requiring a new application.",
+"point": "Art. 64 OVD modification loop in administrative appeal is no right: the authority may refuse changes without reasons and require a new application.",
 "lead": "rvvb:RVVB.A.2526.0412",
 "members": [
 {
@@ -339,7 +393,49 @@
 ]
 },
 {
-"point": "The applicable procedure (simplified or ordinary) is judged on the application as filed; the appeal authority must verify it, and conditions or amendments cannot cure it.",
+"point": "Art. 4.4.1/0 VCRO applies without transitional rule to pending files: derogations need a reasoned applicant request.",
+"lead": "rvvb:RVVB.A.2526.0677",
+"members": [
+{
+"id": "rvvb:RVVB.A.2526.0677",
+"d": "2026-04-09",
+"url": "https://www.dbrc.be/sites/default/files/2026-05/RVVB.A.2526.0677.pdf",
+"ref": "RVVB.A.2526.0677"
+},
+{
+"id": "rvvb:RVVB.2526.0770",
+"d": "2026-05-07",
+"url": "https://www.dbrc.be/sites/default/files/2026-05/RVVB.2526.0770.pdf",
+"ref": "RVVB.2526.0770"
+},
+{
+"id": "rvvb:RVVB.2526.1024",
+"d": "2026-08-06",
+"url": "https://www.dbrc.be/sites/default/files/2026-08/RVVB.2526.1024.pdf",
+"ref": "RVVB.2526.1024"
+}
+]
+},
+{
+"point": "Art. 4.4.9/1 VCRO: the exclusion of 'wegenis' from derogations from old BPAs is read broadly and covers public roads.",
+"lead": "rvs:266562",
+"members": [
+{
+"id": "rvs:266562",
+"d": "2026-04-30",
+"url": "https://www.raadvst-consetat.be/arresten/266562",
+"ref": "Raad van State / Conseil d'État, nr. 266562"
+},
+{
+"id": "rvvb:RVVB.A.2526.0491",
+"d": "2026-02-12",
+"url": "https://www.dbrc.be/sites/default/files/2026-03/RVVB.A.2526.0491.pdf",
+"ref": "RVVB.A.2526.0491"
+}
+]
+},
+{
+"point": "Art. 13 Omgevingsvergunningsbesluit: the simplified or ordinary procedure is judged on the application as filed; conditions or amendments in appeal cannot cure a wrong procedure.",
 "lead": "rvvb:RVVB.2526.0815",
 "members": [
 {
@@ -363,55 +459,7 @@
 ]
 },
 {
-"point": "Article 4.4.1/0 VCRO requires a reasoned applicant request for derogations and applies immediately to pending files.",
-"lead": "rvvb:RVVB.A.2526.0677",
-"members": [
-{
-"id": "rvvb:RVVB.A.2526.0677",
-"d": "2026-04-09",
-"url": "https://www.dbrc.be/sites/default/files/2026-05/RVVB.A.2526.0677.pdf",
-"ref": "RVVB.A.2526.0677"
-},
-{
-"id": "rvvb:RVVB.2526.0770",
-"d": "2026-05-07",
-"url": "https://www.dbrc.be/sites/default/files/2026-05/RVVB.2526.0770.pdf",
-"ref": "RVVB.2526.0770"
-},
-{
-"id": "rvvb:RVVB.2526.1024",
-"d": "2026-08-06",
-"url": "https://www.dbrc.be/sites/default/files/2026-08/RVVB.2526.1024.pdf",
-"ref": "RVVB.2526.1024"
-},
-{
-"id": "rvvb:RVVB.2627.0114",
-"d": "2026-10-08",
-"url": "https://www.dbrc.be/sites/default/files/2026-11/RVVB.2627.0114.pdf",
-"ref": "RVVB.2627.0114"
-}
-]
-},
-{
-"point": "Article 4.4.9/1 VCRO excludes derogations concerning 'wegenis' (public roads) from the 15-year BPA derogation, read broadly or restrictively.",
-"lead": "rvs:266562",
-"members": [
-{
-"id": "rvs:266562",
-"d": "2026-04-30",
-"url": "https://www.raadvst-consetat.be/arresten/266562",
-"ref": "Raad van State / Conseil d'État, nr. 266562"
-},
-{
-"id": "rvvb:RVVB.A.2526.0491",
-"d": "2026-02-12",
-"url": "https://www.dbrc.be/sites/default/files/2026-03/RVVB.A.2526.0491.pdf",
-"ref": "RVVB.A.2526.0491"
-}
-]
-},
-{
-"point": "Article 5 of the 5% ammonia reduction under Article 8 PAS/Stikstofdecreet for cattle farms is measured against the permitted situation, not the actual one.",
+"point": "Art. 8 PAS/Stikstofdecreet: the 5% ammonia reduction for cattle farms is measured against the permitted situation.",
 "lead": "rvvb:RVVB.2526.0731",
 "members": [
 {
@@ -429,25 +477,25 @@
 ]
 },
 {
-"point": "The non-normative standard provisions of the Typevoorschriftenbesluit are not binding planning regulations and do not override a plan's own text.",
-"lead": "rvs:266269",
+"point": "Art. 11 Besluit Zonevreemde Functiewijzigingen: 'woningbijgebouw' is read restrictively as housing-complementary use, excluding the agricultural function.",
+"lead": "rvvb:RVVB.A.2526.0535",
 "members": [
 {
-"id": "rvs:266269",
-"d": "2026-04-02",
-"url": "https://www.raadvst-consetat.be/arresten/266269",
-"ref": "Raad van State / Conseil d'État, nr. 266269"
+"id": "rvvb:RVVB.A.2526.0535",
+"d": "2026-02-26",
+"url": "https://www.dbrc.be/sites/default/files/2026-03/RVVB.A.2526.0535.pdf",
+"ref": "RVVB.A.2526.0535"
 },
 {
-"id": "rvvb:RVVB.A.2526.0577",
+"id": "rvvb:RVVB.A.2526.0573",
 "d": "2026-03-12",
-"url": "https://www.dbrc.be/sites/default/files/2026-04/RVVB.A.2526.0577.pdf",
-"ref": "RVVB.A.2526.0577"
+"url": "https://www.dbrc.be/sites/default/files/2026-04/RVVB.A.2526.0573.pdf",
+"ref": "RVVB.A.2526.0573"
 }
 ]
 },
 {
-"point": "A municipal RUP deviating from the directional part of the municipal structure plan without proper justification breaches art. 2.1.2 §3 VCRO.",
+"point": "Art. 2.1.2 §3 VCRO: a municipal RUP may not deviate from the directional part of the structure plan without proper motivation.",
 "lead": "rvs:265844",
 "members": [
 {
@@ -465,7 +513,7 @@
 ]
 },
 {
-"point": "Plan-MER screening of a RUP must rest on the planological comparison of provisions, not merely on the factual situation (art. 4.2.3 §3 DABM).",
+"point": "Art. 4.2.3 §3 DABM: plan-MER screening of a RUP must rest on the planological test, not the factual situation.",
 "lead": "rvs:265756",
 "members": [
 {
@@ -483,25 +531,25 @@
 ]
 },
 {
-"point": "A WORG designation under art. 5.6.8 VCRO may include areas with hard zoning; art. 6.1.1, 5° VCRO does not limit this.",
-"lead": "rvs:266013",
+"point": "The non-normative Typevoorschriftenbesluit standard provisions are not binding zoning regulations and cannot override or be used to test against plan text.",
+"lead": "rvs:266269",
 "members": [
 {
-"id": "rvs:266013",
-"d": "2026-03-13",
-"url": "https://www.raadvst-consetat.be/arresten/266013",
-"ref": "Raad van State / Conseil d'État, nr. 266013"
+"id": "rvs:266269",
+"d": "2026-04-02",
+"url": "https://www.raadvst-consetat.be/arresten/266269",
+"ref": "Raad van State / Conseil d'État, nr. 266269"
 },
 {
-"id": "rvs:266240",
-"d": "2026-03-31",
-"url": "https://www.raadvst-consetat.be/arresten/266240",
-"ref": "Raad van State / Conseil d'État, nr. 266240"
+"id": "rvvb:RVVB.A.2526.0577",
+"d": "2026-03-12",
+"url": "https://www.dbrc.be/sites/default/files/2026-04/RVVB.A.2526.0577.pdf",
+"ref": "RVVB.A.2526.0577"
 }
 ]
 },
 {
-"point": "The Walloon Territory minister alone cannot decide permis unique appeals; the retroactive decree of 10 October 2024 is disapplied under art. 159 Constitution.",
+"point": "Walloon permis unique appeals: the Territory minister alone cannot decide; the retroactive AGW of 10 Oct 2024 is disapplied under art. 159 Constitution.",
 "lead": "rvs:265964",
 "members": [
 {
@@ -517,51 +565,16 @@
 "ref": "Raad van State / Conseil d'État, nr. 267656"
 }
 ]
-},
-{
-"point": "Under R.IV.40-2 §1 2° CoDT, a public road breaks parcel contiguity and alignment, so no project announcement is required.",
-"lead": "rvs:268073",
-"members": [
-{
-"id": "rvs:268073",
-"d": "2026-10-19",
-"url": "https://www.raadvst-consetat.be/arresten/268073",
-"ref": "Raad van State / Conseil d'État, nr. 268073"
-},
-{
-"id": "rvs:268074",
-"d": "2026-10-19",
-"url": "https://www.raadvst-consetat.be/arresten/268074",
-"ref": "Raad van State / Conseil d'État, nr. 268074"
-}
-]
-},
-{
-"point": "'Adjudication publique' in art. 73 Walloon Forestry Code requires the sale session to be open to the public; closed-door sessions are unlawful.",
-"lead": "rvs:267949",
-"members": [
-{
-"id": "rvs:267949",
-"d": "2026-10-07",
-"url": "https://www.raadvst-consetat.be/arresten/267949",
-"ref": "Raad van State / Conseil d'État, nr. 267949"
-},
-{
-"id": "rvs:267950",
-"d": "2026-10-07",
-"url": "https://www.raadvst-consetat.be/arresten/267950",
-"ref": "Raad van State / Conseil d'État, nr. 267950"
-}
-]
 }
 ],
-"rulings": 178,
-"updated": "2026-12-03",
+"rulings": 180,
+"updated": "2026-12-12",
 "by": "claude-sonnet-5-5",
 "api": {
 "calls": 1,
-"input_tokens": 24139,
-"output_tokens": 4508,
-"usd": 0.0934
+"input_tokens": 24407,
+"output_tokens": 3981,
+"usd": 0.0886,
+"route": "anthropic"
 }
 }

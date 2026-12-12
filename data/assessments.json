@@ -91815,17 +91815,158 @@
 "reason": "Mobility and public transport rules, not environmental compliance.",
 "confidence": "high",
 "at": "2026-12-12"
+},
+"rvvb:RVVB.2627.0222": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [
+"permitting"
+],
+"ground": "",
+"provision": "",
+"reason": "Applies Council of State rulings on the same local RUP; rejects pleas on equality, legal certainty and scope; no annulment of the RUP and no new general interpretation.",
+"confidence": "medium",
+"at": "2026-12-12"
+},
+"rvvb:RVVB.2627.0220": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Annuls one permit for insufficient reasoning and unanswered objections; standing and motivation duties restate settled case law; no general instrument annulled and no new interpretation.",
+"confidence": "high",
+"at": "2026-12-12"
+},
+"rvvb:RVVB.2627.0217": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Application of settled UDN suspension principles to one permit; no new interpretation or instrument annulled.",
+"confidence": "high",
+"at": "2026-12-12"
+},
+"rvvb:RVVB.2627.0216": {
+"v": 4,
+"rv": 2,
+"verdict": "relevant",
+"by": "claude-sonnet-5-5",
+"basis": "full text",
+"topics": [
+"permitting",
+"environmental-law"
+],
+"ground": "B",
+"provision": "Article 9bis Project-MER Directive and article 15/1 Omgevingsvergunningsdecreet (conflict of interest, applying HvJ C-236/24 SoGent)",
+"reason": "Court examines ex officio whether the municipal college's competence conflicts with article 9bis where a municipality-controlled woonmaatschappij applies for an MER-relevant project, extending SoGent ",
+"confidence": "medium",
+"at": "2026-12-12",
+"written": "d-rvvb-rvvb-2627-0216"
+},
+"rvvb:RVVB.2627.0213": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Annulment of a single omgevingsvergunning for failed assessment of facts, reasons and application of existing VCRO zonevreemde basisrechten; settled principles applied, no new general interpretation.",
+"confidence": "high",
+"at": "2026-12-12"
+},
+"rvvb:RVVB.2627.0212": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Annuls one permit and a municipal road decision on case-specific grounds: an insufficient rooilijnplan under art. 16 Gemeentewegendecreet and a reading of 'straat' in one BPA. Applies settled principl",
+"confidence": "medium",
+"at": "2026-12-12"
+},
+"rvvb:RVVB.2627.0211": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Interlocutory ruling only raises an ex officio competence question under art. 15/1 OVD; it settles nothing and annuls no instrument.",
+"confidence": "medium",
+"at": "2026-12-12"
+},
+"rvvb:RVVB.2627.0209": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [],
+"ground": "",
+"provision": "",
+"reason": "Annuls one omgevingsvergunning for a local RUP. Reads RUP 'Oude Vest' terms case-specifically, applying settled interpretation principles; no general-application instrument or new rule.",
+"confidence": "medium",
+"at": "2026-12-12"
+},
+"rvvb:RVVB.2627.0208": {
+"v": 4,
+"rv": 2,
+"verdict": "relevant",
+"by": "claude-sonnet-5-5",
+"basis": "full text",
+"topics": [
+"permitting"
+],
+"ground": "B",
+"provision": "Art. 4.4.23, eerste lid, 3° VCRO (with art. 8 and 11 Besluit Zonevreemde Functiewijzigingen)",
+"reason": "Interprets the new 2024 condition: impact on neighbouring farms must be examined concretely and independently, and nearby zonevreemde buildings do not suffice. Storage is a separate function from woni",
+"confidence": "medium",
+"at": "2026-12-12",
+"written": "d-rvvb-rvvb-2627-0208"
+},
+"rvvb:RVVB.2627.0207": {
+"v": 4,
+"rv": 2,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"basis": "full text",
+"topics": [
+"permitting"
+],
+"ground": "",
+"provision": "",
+"reason": "Annuls one 38-flat permit for insufficient reasoning on ruimtelijk rendement and art. 64 OVD amendments; applies settled principles to this file.",
+"confidence": "medium",
+"at": "2026-12-12"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 9005,
-"assessed": 9005,
+"in_scope": 9015,
+"assessed": 9015,
 "waiting": 0,
-"relevant": 673,
-"not_relevant": 7331,
+"relevant": 675,
+"not_relevant": 7339,
 "excluded_by_rule": 1001,
-"this_run": 0,
+"this_run": 10,
 "last_run": {
 "council": {
 "assessed": 0,
@@ -91860,19 +92001,11 @@
 "relevant": 0
 },
 "rvvb": {
-"assessed": 0,
-"relevant": 0
+"assessed": 10,
+"relevant": 2
 }
 },
 "recent": [
-{
-"at": "2026-12-11T06:05:08+00:00",
-"by": {}
-},
-{
-"at": "2026-12-11T06:16:11+00:00",
-"by": {}
-},
 {
 "at": "2026-12-11T07:46:07+00:00",
 "by": {}
@@ -92040,13 +92173,22 @@
 {
 "at": "2026-12-12T05:57:35+00:00",
 "by": {}
+},
+{
+"at": "2026-12-12T07:40:54+00:00",
+"by": {
+"rvvb": {
+"assessed": 10,
+"relevant": 2
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0,
+"calls": 12,
+"input_tokens": 183231,
+"output_tokens": 6846,
+"usd": 0.0967,
 "route": "anthropic"
 },
 "key_present": true,
@@ -92054,15 +92196,15 @@
 "rulings_to_rescreen": 0
 },
 "writer": {
-"this_run": 0,
+"this_run": 2,
 "found_not_relevant_on_reading": 0,
 "failed": 0,
 "waiting": 2,
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0,
+"calls": 2,
+"input_tokens": 38062,
+"output_tokens": 8476,
+"usd": 0.1609,
 "route": "anthropic"
 },
 "updated": "2026-12-12"
