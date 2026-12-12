@@ -91806,24 +91806,33 @@
 "reason": "DRC implementing sanctions decision on named persons; not environmental.",
 "confidence": "high",
 "at": "2026-12-11"
+},
+"codex:1042560": {
+"v": 4,
+"verdict": "not relevant",
+"by": "claude-haiku-5-5",
+"topics": [],
+"reason": "Mobility and public transport rules, not environmental compliance.",
+"confidence": "high",
+"at": "2026-12-12"
 }
 },
 "summary": {
 "scope_from": "2026-01-01",
-"in_scope": 9004,
-"assessed": 9004,
+"in_scope": 9005,
+"assessed": 9005,
 "waiting": 0,
 "relevant": 673,
-"not_relevant": 7330,
+"not_relevant": 7331,
 "excluded_by_rule": 1001,
-"this_run": 0,
+"this_run": 1,
 "last_run": {
 "council": {
 "assessed": 0,
 "relevant": 0
 },
 "codex": {
-"assessed": 0,
+"assessed": 1,
 "relevant": 0
 },
 "gwh": {
@@ -92027,13 +92036,22 @@
 {
 "at": "2026-12-12T00:05:30+00:00",
 "by": {}
+},
+{
+"at": "2026-12-12T00:17:33+00:00",
+"by": {
+"codex": {
+"assessed": 1,
+"relevant": 0
+}
+}
 }
 ],
 "api": {
-"calls": 0,
-"input_tokens": 0,
-"output_tokens": 0,
-"usd": 0.0,
+"calls": 1,
+"input_tokens": 941,
+"output_tokens": 58,
+"usd": 0.0001,
 "route": "anthropic"
 },
 "key_present": true,
